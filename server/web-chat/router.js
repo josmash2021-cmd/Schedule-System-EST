@@ -65,17 +65,18 @@ function fallbackError(idioma) {
     'Sorry, I had trouble answering just now. Could you send that again in a moment? If it’s urgent, tap WhatsApp or Call below.')];
 }
 
-// La respuesta de la IA llega con ||| entre burbujas (máximo 3; lo que sobre
-// se junta en la tercera, como en Instagram). Si la IA repite la nota de la
-// página, se quita.
+// En la página cada respuesta va en UNA sola burbuja (decisión del dueño): si
+// la IA igual parte el texto con ||| (la convención de Instagram/WhatsApp),
+// las partes se juntan con un salto de línea. Si repite la nota de la página,
+// se quita.
 function aBurbujas(texto) {
-  const partes = String(texto || '')
+  const unida = String(texto || '')
     .replace(/^\s*\[P[áa]gina:[^\]]*\]\s*/i, '')
     .split('|||')
     .map((s) => s.trim())
-    .filter(Boolean);
-  if (partes.length > 3) partes.splice(2, partes.length, partes.slice(2).join('\n\n'));
-  return partes;
+    .filter(Boolean)
+    .join('\n\n');
+  return unida ? [unida] : [];
 }
 
 function pensandoAhora(ip) {

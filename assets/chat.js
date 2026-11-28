@@ -53,7 +53,9 @@
     '.chat-burbuja a{color:' + ORO + ';text-decoration:underline;text-underline-offset:2px}' +
     '.chat-yo a{color:#0a0a0c}' +
     '.chat-burbuja b{font-weight:700}' +
-    '.chat-fotos{align-self:flex-start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(86%,280px)}' +
+    '.chat-con-fotos{width:min(86%,290px)}' +
+    '.chat-fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}' +
+    '.chat-fotos:first-child{margin-top:0}' +
     '.chat-fotos a{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--line,rgba(255,255,255,.1))}' +
     '.chat-fotos img{width:100%;height:100%;object-fit:cover;display:block}' +
     '.chat-escribiendo{align-self:flex-start;display:flex;gap:4px;padding:13px 14px;background:rgba(255,255,255,.07);border:1px solid var(--line,rgba(255,255,255,.1));border-radius:16px 16px 16px 5px}' +
@@ -201,20 +203,21 @@
     function urlFoto(u) { return SITIO.test(u) ? (u.replace(SITIO, '') || '/') : u; }
     function bajar() { cuerpo.scrollTop = cuerpo.scrollHeight; }
 
+    // Un mensaje = UNA burbuja (decisión del dueño); las fotos van dentro.
     function pintarMensaje(m) {
-        if (m.f && m.f.length) {
-            var g = document.createElement('div');
-            g.className = 'chat-fotos';
-            g.innerHTML = m.f.map(function (f) {
+        var fotos = m.f && m.f.length ? m.f : null;
+        if (!m.t && !fotos) return;
+        var b = document.createElement('div');
+        b.className = 'chat-burbuja ' + (m.de === 'yo' ? 'chat-yo' : m.de === 'err' ? 'chat-err' : 'chat-bot') +
+            (fotos ? ' chat-con-fotos' : '');
+        var html = m.t ? formato(m.t) : '';
+        if (fotos) {
+            html += '<div class="chat-fotos">' + fotos.map(function (f) {
                 var u = esc(urlFoto(f.url));
                 return '<a href="' + u + '" target="_blank" rel="noopener"><img src="' + u + '" alt="' + esc(f.caption || '') + '" loading="lazy"></a>';
-            }).join('');
-            cuerpo.appendChild(g);
+            }).join('') + '</div>';
         }
-        if (!m.t) return;
-        var b = document.createElement('div');
-        b.className = 'chat-burbuja ' + (m.de === 'yo' ? 'chat-yo' : m.de === 'err' ? 'chat-err' : 'chat-bot');
-        b.innerHTML = formato(m.t);
+        b.innerHTML = html;
         cuerpo.appendChild(b);
     }
 
@@ -323,31 +326,14 @@
         })();
     }
 
-    // La respuesta se guarda completa de una vez (si el cliente cambia de
-    // página no se pierde nada) y se muestra burbuja por burbuja, como
-    // alguien que escribe seguido.
+    // Cada respuesta sale en UNA sola burbuja (texto + fotos). El servidor ya
+    // la manda unida; si llegaran varias partes, se juntan aquí también.
     function entregar(burbujas, fotos, esError) {
-        var nuevos = burbujas.map(function (t) { return { de: esError ? 'err' : 'bot', t: t }; });
-        if (fotos.length) nuevos.push({ de: 'bot', t: '', f: fotos });
-        nuevos.forEach(function (m) { estado.msgs.push(m); });
-        if (panel.hidden) estado.nuevos = (estado.nuevos || 0) + burbujas.length;
-        guardar();
+        var m = { de: esError ? 'err' : 'bot', t: burbujas.join('\n\n') };
+        if (fotos.length) m.f = fotos;
+        if (panel.hidden) estado.nuevos = (estado.nuevos || 0) + 1;
+        agregar(m);
         pintarNuevos();
-        var mia = rondaActual;   // "Empezar de nuevo" corta la animación
-        var i = 0;
-        (function siguiente() {
-            if (mia !== rondaActual) return;
-            mostrarEscribiendo(false);
-            var m = nuevos[i++];
-            if (!m) return;
-            pintarMensaje(m);
-            bajar();
-            var prox = nuevos[i];
-            if (!prox) return;
-            var demora = reducedMotion || panel.hidden || !prox.t ? 0 : Math.min(1400, 350 + prox.t.length * 8);
-            if (demora) mostrarEscribiendo(true);
-            setTimeout(siguiente, demora);
-        })();
     }
 
     function enviar(texto) {

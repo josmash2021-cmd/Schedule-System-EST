@@ -1261,8 +1261,11 @@ Antes solo abría un panel con WhatsApp / SMS / Reservar cita.
 - **Página:** `assets/chat.js` reescrito (estilos autocontenidos, lo cargan
   todas las páginas menos `track.html`). Saludo fijo + sugerencias (en una
   página de producto, primero "¿Este equipo sigue disponible?"),
-  "escribiendo…", burbujas una tras otra, fotos en cuadrícula, enlaces del
-  sitio cortos (`/macbook-air-13`) y en la misma pestaña, `*negritas*`.
+  "escribiendo…", **UNA sola burbuja por respuesta** (decisión del dueño,
+  2026-11-28: el prompt web dice "UNA SOLA BURBUJA, no uses |||", el router
+  junta con salto de línea cualquier `|||` que la IA mande igual, y las fotos
+  van en cuadrícula DENTRO de esa burbuja), enlaces del sitio cortos
+  (`/macbook-air-13`) y en la misma pestaña, `*negritas*`.
   La conversación vive en `localStorage['est_chat_v1']` 24 h: sigue al
   cambiar de página y retoma una respuesta en camino. Con el chat cerrado,
   numerito dorado de mensajes nuevos. ↺ = empezar de nuevo. Pie: "Asistente
