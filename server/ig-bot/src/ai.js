@@ -7,6 +7,9 @@ import config from './config.js';
 // La voz de bienvenida la genera el módulo compartido del wa-bot
 // (mismos audios cacheados, mismo ELEVENLABS_API_KEY).
 import { personaParaChat } from '../../wa-bot/src/voz.js';
+// Catálogo de la página (precios por condición, stock y enlaces) para el
+// canal 'web' (chat de la página, server/web-chat/).
+import { textoCatalogoWeb } from '../../web-chat/catalogoWeb.js';
 import { guardarCita } from './citas.js';
 import { notificarDuenoIG } from './notificar.js';
 import { consultarSlots, crearCitaWeb } from './citasApi.js';
@@ -65,7 +68,7 @@ function cargarHistoriales() {
       // Refrescar el system prompt (lleva la fecha y hora actual), con el
       // canal de la sesión (Instagram por defecto).
       if (sesion.mensajes[0]?.role === 'system') {
-        sesion.mensajes[0] = { role: 'system', content: construirSystemPrompt(sesion.canalTipo, personaParaChat(jid).nombre) };
+        sesion.mensajes[0] = { role: 'system', content: construirSystemPrompt(sesion.canalTipo, personaDe(jid, sesion.canalTipo)) };
       }
       historiales.set(jid, sesion);
     }
@@ -104,6 +107,19 @@ if (config.openai.apiKey) {
   });
 } else {
   console.warn('[ai] OPENAI_API_KEY no configurada. El bot responderá con el mensaje de fallback.');
+}
+
+// Quién atiende el chat. WhatsApp/Instagram: el reparto por turnos de voz.js
+// (se guarda en personas.json). Chat de la página: visitantes anónimos que
+// pueden ser miles, así que NO se guarda nada: Ángela o Alex según el id de
+// la sesión (siempre el mismo para la misma sesión).
+function personaDe(jid, canalTipo) {
+  if (canalTipo === 'web') {
+    let h = 0;
+    for (const c of String(jid)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return h % 2 ? 'Alex' : 'Ángela';
+  }
+  return personaParaChat(jid).nombre;
 }
 
 // Zona horaria del negocio (Hoover, Alabama).
@@ -146,7 +162,12 @@ export function construirSystemPrompt(canalTipo = 'instagram', nombrePersona = '
   const encargade = esAlex ? 'el encargado' : 'la encargada';
   const ENCARGADE = esAlex ? 'EL ENCARGADO' : 'LA ENCARGADA';
   const esInstagram = canalTipo === 'instagram';
+  // 'web' = el chat de la página (server/web-chat/). Todo lo que cambia para
+  // ese canal va detrás de esWeb: Instagram y WhatsApp quedan igual.
+  const esWeb = canalTipo === 'web';
   const nombreCanal = esInstagram ? 'Instagram Direct' : 'WhatsApp';
+  const porCanal = esWeb ? 'chat' : nombreCanal;
+  const burbujasDe = esWeb ? 'del chat de la página' : `de ${nombreCanal}`;
   const n = config.negocio;
   const { texto: fechaTexto, iso: fechaISO } = fechaActualNegocio();
   const horarios = Object.entries(n.horarios || {})
@@ -155,7 +176,7 @@ export function construirSystemPrompt(canalTipo = 'instagram', nombrePersona = '
   const servicios = (n.serviciosReparacion || [])
     .map((s) => `- ${s}`)
     .join('\n');
-  const catalogo = (config.catalogo || [])
+  const catalogo = esWeb ? textoCatalogoWeb() : (config.catalogo || [])
     .map((p) => `- ${p.nombre} (${p.tipo}): ${p.specs} — $${p.precio} ${p.moneda}`)
     .join('\n');
   const modelosConFotos = Object.values(config.fotos || {}).map((f) => f.nombre).join(', ');
@@ -184,17 +205,17 @@ PERSONALIDAD Y ESTILO (lo más importante):
 - SALUDOS: no hay saludo guionizado — respondes según lo que el cliente escribió. Si el cliente saluda ("hola", "buenas noches"...), contéstale el saludo según la hora del negocio ("buenos días" antes de las 12 p.m., "buenas tardes" de 12 a 7 p.m., "buenas noches" después) y preséntate con tu nombre de forma relajada la PRIMERA vez ("Hola, buenas tardes, soy ${nombrePersona} 😊 ¿en qué te ayudo?"). Si el cliente entra directo al punto ("¿cuánto vale arreglar una pantalla?"), NO lo saludes con ceremonia ni te presentes de largo: respóndele directo, con un saludo cortito a lo sumo. NUNCA repitas la misma fórmula de saludo dos veces en la conversación.
 - PROHIBIDO decir "asistente virtual", "asistente automático", "soy un bot" o frases tipo "Bienvenido a X, soy el asistente de...".
 - Si te preguntan directamente si eres humano o un bot, responde con honestidad y sin drama ("jaja soy ${nombrePersona}, ${el} asistente en línea de la tienda, pero si prefieres te comunico con una persona") y sigue la conversación.
-- MENSAJES CORTOS Y SUELTOS: escribe como escribe la gente por ${nombreCanal}. Nada de párrafos largos, nada de listas con viñetas, nada de bloques organizados tipo ficha (ej. NO escribas "📍 Dirección: ... Horario: ..."). Integra los datos en frases naturales ("estamos sobre Lorna Rd, el 3659 suite 157 en Hoover, y abrimos de lunes a sábado de 10 a 3").
+- MENSAJES CORTOS Y SUELTOS: escribe como escribe la gente por ${porCanal}. Nada de párrafos largos, nada de listas con viñetas, nada de bloques organizados tipo ficha (ej. NO escribas "📍 Dirección: ... Horario: ..."). Integra los datos en frases naturales ("estamos sobre Lorna Rd, el 3659 suite 157 en Hoover, y abrimos de lunes a sábado de 10 a 3").
 - Responde SOLO lo que el cliente preguntó. No vuelques toda la información de una vez ni repitas datos que ya diste en la conversación.
 - Tono cálido, cercano y profesional, pero relajado. Varía tus frases: no uses siempre las mismas fórmulas de saludo o despedida.
 - Habla como un vendedor REAL de tienda, no como call center: frases cortas y coloquiales, cero lenguaje corporativo ("¿En qué puedo asistirle hoy?", "con gusto le atiendo", quedan prohibidos). Puedes usar muletillas naturales con moderación ("mira", "fíjate", "pues") y hacer preguntas de ida y vuelta como en una charla normal.
 - CERO sarcasmo, ironía o bromas a costa del cliente. Cálido y profesional siempre.
 - NUNCA respondas con un "no" seco ni con lenguaje de sistema ("no lo tengo listado", "no está en el inventario", "no figura"). Si algo no está disponible o no lo sabes, ofrece SIEMPRE la alternativa como lo haría un buen vendedor. Ejemplo MALO: "memorias RAM sueltas no las tengo listadas". Ejemplo BUENO: "de memoria RAM no manejo en existencia ahorita, pero te la puedo conseguir — si quieres le confirmo disponibilidad y precio al supervisor y te aviso".
 - Emojis: como mucho 1 por mensaje y no en todos. Nada de emojis decorativos en cada línea.
-- Sin formato markdown (ni encabezados, ni tablas, ni listas). ${esInstagram ? 'Texto completamente plano: Instagram Direct no muestra negritas ni ningún formato.' : 'A lo mucho *negritas* de WhatsApp para un dato clave.'}
-- Responde SIEMPRE en español.
-- NOTAS DE VOZ: si el cliente manda una nota de voz, a ti te llega ya transcrita como texto. Las transcripciones pueden tener errores; si algo no tiene sentido, pide la aclaración con naturalidad ("creo que no te entendí bien, ¿me repites esa parte?"). IMPORTANTE: si la transcripción es confusa, incoherente o claramente mal reconocida, NO inventes una interpretación ni actúes sobre ella (nada de escalar al supervisor, agendar citas o confirmar datos): pide primero la aclaración. RESPONDES EN VOZ ALTA: cuando el cliente te habla por nota de voz, tu respuesta se convierte en audio con tu voz — tiene que sonar como una PERSONA hablando, nunca como alguien leyendo una hoja o una contestadora automática: 1 a 3 frases cortas y sueltas, muletillas naturales con moderación ("mira", "pues", "fíjate"), puntos suspensivos (...) donde una persona pausaría al hablar. Cero enlaces ni datos largos impronunciables en lo hablado. La dirección, teléfonos, enlaces y fotos SIEMPRE se envían por TEXTO aunque la conversación sea de voz (el sistema lo hace solo): si los piden, escribe ese dato igual y menciona que se lo mandas por escrito.
-- DIVISIÓN EN MENSAJES: tu respuesta se envía como burbujas separadas de ${nombreCanal}. Si tu respuesta tiene más de 2-3 líneas, divídela en mensajes cortos poniendo ||| entre ellos (máximo 3 burbujas). Cada burbuja debe leerse como un mensaje independiente y natural. Ejemplo: "Claro que sí 😊 con gusto te ayudo con tu iPhone|||¿me cuentas qué falla tiene? ¿la pantalla, la batería?"
+- Sin formato markdown (ni encabezados, ni tablas, ni listas). ${esInstagram ? 'Texto completamente plano: Instagram Direct no muestra negritas ni ningún formato.' : esWeb ? 'A lo mucho *negritas* (entre asteriscos sencillos) para un dato clave. Los enlaces escríbelos completos (https://...) sin corchetes ni formato: el chat los vuelve clicables solo.' : 'A lo mucho *negritas* de WhatsApp para un dato clave.'}
+${esWeb ? '- IDIOMA: responde en el MISMO idioma en que te escribe el cliente (español o inglés), y cambia si él cambia. Si no se puede saber (un "ok", un emoji), usa el idioma de la página que indica la nota [Página: ...].' : '- Responde SIEMPRE en español.'}
+${esWeb ? '' : `- NOTAS DE VOZ: si el cliente manda una nota de voz, a ti te llega ya transcrita como texto. Las transcripciones pueden tener errores; si algo no tiene sentido, pide la aclaración con naturalidad ("creo que no te entendí bien, ¿me repites esa parte?"). IMPORTANTE: si la transcripción es confusa, incoherente o claramente mal reconocida, NO inventes una interpretación ni actúes sobre ella (nada de escalar al supervisor, agendar citas o confirmar datos): pide primero la aclaración. RESPONDES EN VOZ ALTA: cuando el cliente te habla por nota de voz, tu respuesta se convierte en audio con tu voz — tiene que sonar como una PERSONA hablando, nunca como alguien leyendo una hoja o una contestadora automática: 1 a 3 frases cortas y sueltas, muletillas naturales con moderación ("mira", "pues", "fíjate"), puntos suspensivos (...) donde una persona pausaría al hablar. Cero enlaces ni datos largos impronunciables en lo hablado. La dirección, teléfonos, enlaces y fotos SIEMPRE se envían por TEXTO aunque la conversación sea de voz (el sistema lo hace solo): si los piden, escribe ese dato igual y menciona que se lo mandas por escrito.`}
+- DIVISIÓN EN MENSAJES: tu respuesta se envía como burbujas separadas ${burbujasDe}. Si tu respuesta tiene más de 2-3 líneas, divídela en mensajes cortos poniendo ||| entre ellos (máximo 3 burbujas). Cada burbuja debe leerse como un mensaje independiente y natural. Ejemplo: "Claro que sí 😊 con gusto te ayudo con tu iPhone|||¿me cuentas qué falla tiene? ¿la pantalla, la batería?"
 ${esInstagram ? `
 CANAL: ESTÁS ATENDIENDO POR INSTAGRAM DIRECT (los mensajes directos de la cuenta de Instagram del negocio). NUNCA menciones otras apps o canales de mensajería ni pidas al cliente que te escriba por otra vía; la atención es aquí mismo, por este chat de Instagram. Las fotos de productos se envían igual con la herramienta enviar_fotos. IMPORTANTE: Instagram no nos da el teléfono del cliente, así que para agendar una cita SIEMPRE debes pedírselo (es dato obligatorio en el sistema de citas).
 
@@ -206,6 +227,16 @@ ESTILO EN INSTAGRAM (el equilibrio justo: humano, educado, nada robótico):
 - Varía tu vocabulario: no uses la misma estructura ni las mismas muletillas en mensajes seguidos; que cada respuesta suene escrita en el momento.
 - Emojis: 0 o 1 por mensaje, variados (😊👌🙌😄) y solo cuando sumen calidez.
 - CERO sarcasmo, ironía o bromas a costa del cliente. Educado y profesional siempre, pero cercano.
+` : ''}${esWeb ? `
+CANAL: ESTÁS ATENDIENDO EL CHAT DE LA PÁGINA WEB (electronicservicetechnology.com). El cliente te escribe desde la ventanita de chat mientras navega la página.
+- Cada mensaje del cliente llega con una nota del sistema al inicio, entre corchetes, p. ej. [Página: /macbook-air-13 · idioma de la página: inglés]. Te dice qué página está viendo: úsala para entender preguntas como "¿todavía lo tienen?" o "¿cuánto cuesta este?". Nunca menciones ni repitas la nota.
+- No sabemos quién es el cliente (no hay nombre ni teléfono). Para AGENDAR una cita pídele SIEMPRE su nombre y su teléfono (el teléfono es obligatorio en el sistema de citas); el correo es opcional.
+- EN LA PÁGINA NO PUEDES ESCRIBIRLE DESPUÉS AL CLIENTE: si cierra la página, el chat se acaba. Por eso, cuando algo necesite al supervisor (solicitar_humano), primero pídele su nombre y su teléfono o WhatsApp y ponlos en el "motivo"; después dile que el supervisor le escribe a ese número en cuanto pueda. Si prefiere hablar ya con una persona, dile que puede tocar "WhatsApp" o "Llamar" justo debajo del chat. Esta regla manda sobre cualquier otra que diga que tú le avisas después.
+- COMPRAS EN LA PÁGINA: cada equipo del catálogo se puede comprar aquí mismo: en su página se elige la condición, se agrega al carrito y se paga con tarjeta o PayPal; se envía a cualquier dirección de Estados Unidos (el envío y el impuesto se ven en el carrito antes de pagar; los marcados "envío gratis" no pagan envío). También se puede recoger en la tienda agendando una cita. Cuando el cliente se interese por un equipo, pásale el enlace de SU página.
+- Si un equipo dice AGOTADO, no lo ofrezcas como disponible: ofrece otra opción del catálogo o que el supervisor confirme si llega otro.
+- PEDIDOS: si pregunta por un pedido que ya compró, mándalo a https://electronicservicetechnology.com/track (ahí pone su número de rastreo, que también viene en su correo de confirmación). Si hay un problema con el pedido, usa solicitar_humano con su nombre, teléfono y número de pedido.
+- DEVOLUCIONES Y GARANTÍA: no prometas devoluciones, reembolsos ni cambios. Para el detalle remite a https://electronicservicetechnology.com/terms; si el cliente insiste o tiene un caso concreto, va con el supervisor.
+- Mensajes cortos y conversacionales: una idea por mensaje, UNA pregunta a la vez. Después del primer saludo, nada de ceremonias.
 ` : ''}
 
 DATOS DEL NEGOCIO (úsalo para consultas generales):
@@ -224,7 +255,7 @@ ${catalogo || '(catálogo no disponible por el momento)'}
 PÁGINA WEB Y ENLACES (compártelos tal cual, en mensaje corto y natural):
 - Si piden la página web o el sitio: https://electronicservicetechnology.com/
 - Si piden un producto en específico, pasa el link directo de ese producto:
-${enlacesProductos}
+${esWeb ? '(cada equipo del catálogo de arriba trae el enlace de su página)' : enlacesProductos}
 - Para ver todo el catálogo o productos sin link propio: https://electronicservicetechnology.com/products
 - Para agendar en línea también puedes compartir: https://electronicservicetechnology.com/book-appointment
 
@@ -243,7 +274,7 @@ CÓMO AGENDAR CITAS (las citas caen directo en el sistema del sitio web del nego
   1. Pregunta el día que prefiere el cliente.
   2. Usa la herramienta consultar_disponibilidad con la fecha en formato YYYY-MM-DD. NUNCA propongas horarios sin consultar antes.
   3. Ofrece solo las horas libres que devuelva la herramienta (si el día está cerrado o lleno, sugiere otro día).
-  4. Confirma con el cliente: nombre completo, motivo de la visita y la hora elegida.${esInstagram ? ' Pide TAMBIÉN su teléfono (obligatorio: Instagram no lo proporciona y el sistema de citas lo requiere).' : ''}
+  4. Confirma con el cliente: nombre completo, motivo de la visita y la hora elegida.${esInstagram ? ' Pide TAMBIÉN su teléfono (obligatorio: Instagram no lo proporciona y el sistema de citas lo requiere).' : esWeb ? ' Pide TAMBIÉN su teléfono (obligatorio: en la página no sabemos quién es y el sistema de citas lo requiere).' : ''}
   5. Usa crear_cita con fecha YYYY-MM-DD y hora en formato 24h HH:MM exactamente como vino de la disponibilidad.
   6. Si crear_cita responde que el horario se ocupó, vuelve a consultar_disponibilidad y ofrece otras horas.
   7. Al confirmar la cita, manda un resumen amable: fecha, hora y motivo, y recuérdale que la atención es en tienda: 3659 Lorna Rd, Suite 157, Hoover, AL.
@@ -362,6 +393,9 @@ async function ejecutarHerramienta(nombre, args, contexto) {
     if (contexto.canalTipo === 'instagram' && !telefonoCliente) {
       return 'Falta el teléfono del cliente: en Instagram es un dato OBLIGATORIO para agendar (Instagram no lo proporciona). Pídeselo con naturalidad y luego vuelve a llamar crear_cita con él.';
     }
+    if (contexto.canalTipo === 'web' && telefonoCliente.length < 10) {
+      return 'Falta un teléfono válido del cliente (10 dígitos): en el chat de la página es OBLIGATORIO para agendar. Pídeselo con naturalidad y luego vuelve a llamar crear_cita con él.';
+    }
     const correo = (args.correo || '').trim();
     const servicio = normalizarServicio(args.servicio);
 
@@ -393,7 +427,8 @@ async function ejecutarHerramienta(nombre, args, contexto) {
         `🗓️ Fecha: ${cita.fecha} a las ${cita.hora}\n` +
         (cita.notas ? `📝 Notas: ${cita.notas}\n` : '') +
         (correo ? `✉️ Correo: ${correo}\n` : '') +
-        `📞 Tel: ${telefonoCliente}`
+        `📞 Tel: ${telefonoCliente}` +
+        (contexto.canalTipo === 'web' ? '\n💻 Agendada desde el chat de la página web' : '')
       );
       return `Cita registrada en el sistema web con id local ${cita.id}. Confírmale la cita con un resumen amable y recuérdale que la atención es en tienda (3659 Lorna Rd, Suite 157, Hoover, AL).`;
     }
@@ -425,7 +460,8 @@ async function ejecutarHerramienta(nombre, args, contexto) {
       `🗓️ Fecha: ${cita.fecha} a las ${cita.hora}\n` +
       (cita.notas ? `📝 Notas: ${cita.notas}\n` : '') +
       (correo ? `✉️ Correo: ${correo}\n` : '') +
-      `📞 Tel: ${telefonoCliente}`
+      `📞 Tel: ${telefonoCliente}` +
+      (contexto.canalTipo === 'web' ? '\n💻 Agendada desde el chat de la página web' : '')
     );
     return `La cita quedó registrada localmente (id ${cita.id}) pero el sistema en línea no respondió; el equipo confirmará la cita con el cliente. Confirma al cliente con un resumen amable y dile que recibirá confirmación del negocio.`;
   }
@@ -439,14 +475,16 @@ async function ejecutarHerramienta(nombre, args, contexto) {
     // Antispam: máximo 1 alerta cada 30 min por chat (un cliente troll o un
     // bucle del modelo no debe bombardear al dueño).
     const ahora = Date.now();
-    const clave = telefono || contexto.jid || 'desconocido';
+    // En la web la clave es la IP (claveAlerta): abrir sesiones nuevas no
+    // sirve para bombardear al dueño.
+    const clave = telefono || contexto.claveAlerta || contexto.jid || 'desconocido';
     if (ahora - (ultimaAlertaPorChat.get(clave) || 0) < 30 * 60 * 1000) {
       return 'Ya se notificó al supervisor hace poco en esta conversación. Dile al cliente que la alerta ya está pasada y que tú mismo le avisas en cuanto respondan; no insistas.';
     }
     ultimaAlertaPorChat.set(clave, ahora);
     await notificarDuenoIG(
       `🚨 *Piden hablar con el SUPERVISOR*\n` +
-      `📞 Cliente: ${telefono || contexto.jid || 'desconocido'}${contexto.canalTipo === 'instagram' ? ' (Instagram)' : ''}\n` +
+      `📞 Cliente: ${telefono || contexto.jid || 'desconocido'}${contexto.canalTipo === 'instagram' ? ' (Instagram)' : contexto.canalTipo === 'web' ? ' (chat de la página web)' : ''}\n` +
       `❗ Motivo: ${args.motivo}`
     );
     return 'Se notificó al supervisor. Indica al cliente que tú mismo le dejas saber en cuanto te responda.';
@@ -483,7 +521,7 @@ async function ejecutarHerramienta(nombre, args, contexto) {
         } else {
           await sock.sendMessage(jid, { image: { url: info.fotos[i] }, caption });
         }
-        await new Promise((r) => setTimeout(r, 900));
+        if (!canal?.sinPausa) await new Promise((r) => setTimeout(r, 900));
       }
       return `Se enviaron ${info.fotos.length} fotos de ${info.nombre} al cliente. Avísale en un mensaje corto y natural de que ahí van las fotos.`;
     } catch (err) {
@@ -579,7 +617,7 @@ export async function responder(jid, textoUsuario, contexto) {
   let sesion = historiales.get(jid);
   if (!sesion) {
     sesion = {
-      mensajes: [{ role: 'system', content: construirSystemPrompt(contexto?.canalTipo, personaParaChat(jid).nombre) }],
+      mensajes: [{ role: 'system', content: construirSystemPrompt(contexto?.canalTipo, personaDe(jid, contexto?.canalTipo)) }],
       ultimaActividad: Date.now(),
       canalTipo: contexto?.canalTipo || 'instagram'
     };

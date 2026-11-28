@@ -52,6 +52,13 @@ import('./ig-bot/igWebhook.js')
   .then((m) => app.use(m.default || m.router))
   .catch((err) => console.error('[ig] No se pudo montar el webhook de Instagram:', err.message));
 
+// Chat inteligente de la página (botón 24/7, assets/chat.js): mismo cerebro
+// que Instagram con el canal 'web' (server/web-chat/, módulo ESM). Nunca debe
+// tumbar el servidor.
+import('./web-chat/router.js')
+  .then((m) => app.use('/api/chat', m.crearRouter({ pool: require('./db').pool })))
+  .catch((err) => console.error('[web-chat] No se pudo montar el chat de la página:', err.message));
+
 // Servir frontend estático desde server/public/
 app.use(express.static(path.join(__dirname, 'public')));
 

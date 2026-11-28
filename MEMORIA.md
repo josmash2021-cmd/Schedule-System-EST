@@ -1223,3 +1223,54 @@ los mensajes de "ocupado" coinciden), pero solo Express tiene `/api/auth/login`.
 - Nuevo en el servidor: `shop_settings` (clave→JSON) con `dropoffs` (oficina
   de cada paquetería, Ajustes del panel), `online_orders.delivered_at`, y el
   payload público con `shipped_at`, `delivered_at` y `dropoff`.
+
+## 23. Chat inteligente de la página (botón 24/7) — 2026-11-28
+
+El dueño pidió que el botón flotante 24/7 fuera "un chatbot inteligente".
+Antes solo abría un panel con WhatsApp / SMS / Reservar cita.
+
+- **Mismo cerebro que Instagram** (`server/ig-bot/src/ai.js`) con un canal
+  nuevo `canalTipo: 'web'`: misma IA (Kimi, `OPENAI_*` de Railway), mismas
+  herramientas (consultar_disponibilidad, crear_cita reales en el sistema de
+  citas, enviar_fotos, solicitar_humano por CallMeBot) y misma persona
+  (Ángela o Alex). TODO lo del canal web va detrás de `esWeb` en
+  `construirSystemPrompt`; se comprobó que el prompt de Instagram y WhatsApp
+  sale idéntico al de antes. Diferencias del canal web:
+  - catálogo de la PÁGINA (`server/web-chat/catalogoWeb.js`: sale de
+    `server/catalog.js` con condición, precio, "envío gratis", enlace a su
+    página y stock del inventario por `invId`, refrescado cada 5 min) en vez
+    de `config/catalogo.json` del bot (que estaba viejo);
+  - responde en el idioma en que escribe el cliente (o el de la página);
+  - cada mensaje llega con la nota `[Página: /ruta · idioma de la página: …]`;
+  - teléfono OBLIGATORIO para agendar (≥10 dígitos) y, para escalar al
+    supervisor, pide nombre y teléfono (en la web no se le puede escribir
+    después al cliente); remite a WhatsApp/Llamar debajo del chat;
+  - compras: carrito + tarjeta/PayPal con envío en EE. UU. o recoger en
+    tienda; pedidos → `/track`; devoluciones → `/terms` (no prometer nada);
+  - la persona se elige por hash de la sesión (`personaDe`), sin guardar en
+    `personas.json` (los visitantes anónimos lo inflarían);
+  - los avisos al dueño dicen "(chat de la página web)".
+- **Servidor:** `server/web-chat/router.js` (ESM, con su `package.json`
+  `{"type":"module"}`), montado en `server/index.js` como `/api/chat` con
+  `import()` (si falla, la web sigue). `POST /mensaje` deja el turno
+  "pensando" y devuelve su número; `GET /respuesta` es long-poll de 15 s
+  (Vercel proxifica `/api/*` y una respuesta de la IA puede tardar);
+  `POST /reiniciar` olvida la conversación. Límites: 30 mensajes/hora y
+  120/día por IP real (`x-vercel-forwarded-for`), 400/hora por IP del proxy,
+  80/día por sesión, 2000/día en total, 8 respuestas a la vez (2 por IP).
+- **Página:** `assets/chat.js` reescrito (estilos autocontenidos, lo cargan
+  todas las páginas menos `track.html`). Saludo fijo + sugerencias (en una
+  página de producto, primero "¿Este equipo sigue disponible?"),
+  "escribiendo…", burbujas una tras otra, fotos en cuadrícula, enlaces del
+  sitio cortos (`/macbook-air-13`) y en la misma pestaña, `*negritas*`.
+  La conversación vive en `localStorage['est_chat_v1']` 24 h: sigue al
+  cambiar de página y retoma una respuesta en camino. Con el chat cerrado,
+  numerito dorado de mensajes nuevos. ↺ = empezar de nuevo. Pie: "Asistente
+  con IA, puede equivocarse" + WhatsApp · Llamar. En teléfono el panel ocupa
+  la pantalla y el textarea va a 16 px (iOS no hace zoom).
+- **Prueba local sin producción:** arnés con una IA falsa compatible con
+  OpenAI (que pide herramientas de verdad) + slots falsos + el router real +
+  el sitio de `server/public`; `DATA_DIR(_IG)` a una carpeta temporal y SIN
+  claves de CallMeBot/ElevenLabs. NUNCA correr `server/index.js` local con el
+  `.env` de producción: arrancaría el bot de WhatsApp y chocaría con el de
+  Railway.

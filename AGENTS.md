@@ -173,6 +173,12 @@ cambies estructura, flujos o convenciones.
   `preview/macbook-pro/` comparte esos mismos assets y no se copia al deploy.
 - JS/CSS compartido: `assets/` (`site.js`, `cart.js`, `site-v3.css`,
   `transitions.js`, `i18n.js`, `security.js`).
+- **Chat inteligente 24/7 (2026-11-28):** `assets/chat.js` (botón flotante,
+  estilos autocontenidos; en todas las páginas menos `track.html`) es un chat
+  con la IA de la tienda (Ángela/Alex) contra `/api/chat` — ver backend
+  `server/web-chat/` y MEMORIA.md §23. Conversación en
+  `localStorage['est_chat_v1']` (24 h, sigue entre páginas); pie con
+  WhatsApp · Llamar para hablar con una persona.
 - **Tras editar cualquier página/asset del sitio:** `node server/scripts/copy-frontend.js`
   (copia a `server/public/`, que va commiteada para Railway). Si agregas o
   renombras una página, actualiza también `htmlRoutes` en `server/index.js` y
@@ -417,6 +423,13 @@ cambies estructura, flujos o convenciones.
   `shipped_at` y `tracking_id` (idéntico vocabulario que `online_orders`).
 - Bots: `server/wa-bot/` (WhatsApp), `server/ig-bot/` (Instagram) —
   artefactos locales gitignored.
+- **Chat de la página:** `server/web-chat/` (ESM, `package.json` propio) —
+  `router.js` montado como `/api/chat` (`POST /mensaje` → turno; `GET
+  /respuesta` long-poll 15 s; `POST /reiniciar`; límites por IP/sesión/día) y
+  `catalogoWeb.js` (catálogo de `server/catalog.js` + stock por `invId`).
+  Usa el cerebro de Instagram (`server/ig-bot/src/ai.js`) con `canalTipo:
+  'web'`; todo lo del canal web va detrás de `esWeb` — no tocar el prompt de
+  Instagram/WhatsApp al cambiarlo. Detalle en MEMORIA.md §23.
 
 ### Dashboard del panel (composición actual, 2026-11-26)
 `admin-app/src/pages/Dashboard.jsx` responde "¿cuánto vendí? / ¿qué necesita
