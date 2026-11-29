@@ -171,38 +171,46 @@ luz blanca animada (`@keyframes ctaLight` en `::before`) y campo de puntos
 (`backdrop-filter: blur(18px)`) con botones + QR de citas (`qr-cita.png`).
 Sección **"Visítanos"** (`#visitanos`, 2026-11-29) — reemplazó a "Dónde
 operamos" (MapLibre + Carto, con Alabama/Sur de Florida, flechita y leyenda;
-ese código y sus notas se borraron). El dueño eligió el **diseño B**: mapa de
-**Mapbox GL JS v3.9.4** a lo ancho (estilo Standard, `lightPreset: 'night'` a
-color, 3D, no interactivo) con una **tarjeta de vidrio** encima. Archivos:
-`assets/cobertura.css|js` (prefijo `cb-`); la llave pública es la misma de
-`track.html`.
+ese código y sus notas se borraron). El dueño eligió el **diseño B**: mapa a lo
+ancho (Mapbox Standard, `lightPreset: 'night'` a color, 3D) con una tarjeta
+oscura encima. Archivos: `assets/cobertura.css|js` (prefijo `cb-`).
+- **El mapa es un VIDEO, no Mapbox en vivo (2026-11-29).** Primero se puso
+  Mapbox GL JS en vivo y el dueño reportó que la página "se queda pegada": con
+  la tarjeta de video real (Intel Iris Plus) la portada iba a 15 cuadros/s con
+  el procesador al 100 % mientras la cámara giraba, y al cargar el mapa 3D se
+  congelaba ~6 s. Como el mapa es decorativo (no se toca), se grabó como video
+  con la animación incluida: `assets/video/visitanos-entrada-{pc,tel}.mp4`
+  (5 s, una vez: la cámara baja de zoom 13.2 a 16 inclinándose a 60°, cae el
+  punto dorado con onda, sube la luz y aparece la dirección) y
+  `visitanos-bucle-{pc,tel}.mp4` (6 s en bucle: ondas cada 3 s, chispas cada
+  2 s, la luz respira cada 3 s; su primer cuadro = el último de la entrada, por
+  eso el cambio no se nota). Resultado: 55–60 cuadros/s y 0 tareas largas al
+  cargar y durante la animación; ya no se descarga Mapbox en la portada.
+  Herramientas para regrabar: `herramientas/visitanos-video/` (LEEME.md).
+- Versiones: **pc** 1920×720 con la tienda en x = 1190 (62 %; el CSS usa
+  `object-fit: cover` + `object-position: 62% 50%`, así queda a la derecha de
+  la tarjeta de 1024 a 2560 px de ancho) y **tel** 780×760 (mapa de 380 px en
+  ≤700 px, la tarjeta sube −90 px encima). Imágenes `assets/img/visitanos/`:
+  `inicio-*` (póster antes de reproducir) y `final-*` (imagen quieta).
+- `cobertura.js`: descarga los videos a 800 px de la sección; la entrada
+  arranca al verse (35 %); al terminar pasa al bucle (aparece encima en su
+  evento `playing`); fuera de pantalla se pausa y al volver sigue (la entrada no
+  se repite). Sin video (reducir movimiento, ahorro de datos, error o autoplay
+  bloqueado, p. ej. iPhone en bajo consumo) → la imagen final quieta.
+- Crédito obligatorio en el sitio: "© Mapbox © OpenStreetMap" (`.cb-credito`).
 - **Tarjeta (bilingüe con `data-en`, inglés por defecto):** "Visítanos ·
   Estamos en Hoover.", dirección, horario Lun–Sáb 10 a.m.–3 p.m. con
   **abierto/cerrado en vivo** (hora de America/Chicago, `#cbEstado`), el
   número **(385) 461-2042 "Solo mensajes"** (`sms:`; pedido del dueño — el
   resto del sitio sigue con el (205) 573-7840 hasta que diga), "Envío a todo
   EE. UU. o recoge gratis", botones **Cómo llegar** (Apple Maps en
-  iPhone/iPad, Google Maps en lo demás) y **Agenda tu visita**. Ya NO menciona
-  el sur de Florida (pendiente de que el dueño confirme si atiende allá).
+  iPhone/iPad, Google Maps en lo demás) y **Agenda tu visita**. Sin
+  `backdrop-filter` (caro). Ya NO menciona el sur de Florida (pendiente de que
+  el dueño confirme si atiende allá).
 - **Marca de la tienda (el dueño rechazó la burbuja con logo y la píldora con
-  el nombre):** ondas doradas acostadas en el piso (`pitchAlignment: 'map'`),
-  un punto, una **luz dorada** que sube con chispas y la **dirección arriba**
-  de la luz en texto suelto, sin cuadro. OJO: no poner `position` en
-  `.cb-ondas`/`.cb-faro` (Mapbox posiciona los marcadores; con `relative`
-  quedaban corridos), y el contenedor usa `.cb .cb-mapa` porque
-  `mapbox-gl.css` (cargado después) pone `.mapboxgl-map { position: relative }`
-  y dejaba el mapa con alto 0.
-- **Animación (función pura del tiempo `pintar(t)`, movida por
-  requestAnimationFrame):** la cámara baja de zoom 13.2 a 16 inclinándose a
-  60° en 2.8 s → a los 2 s cae el punto con rebote y onda → 2.3–3.2 s sube la
-  luz → 3–3.7 s aparece la dirección → ondas cada 3 s, chispas, la luz
-  respira y la cámara gira 2.6°/s. **No se reinicia** (pedido del dueño): el
-  tiempo solo avanza mientras la sección se ve y sigue donde iba al volver.
-  Reducir movimiento → vista final quieta (`pintar(4200)`).
-- **Carga perezosa:** Mapbox (JS+CSS) se descarga solo cuando el cliente está a
-  600 px de la sección — cada carga del mapa cuenta en el plan de Mapbox.
-- Teléfono (≤700px): mapa de 380 px arriba y la tarjeta sube encima (−90 px),
-  luz más corta (110 px) para que la dirección no choque con el borde.
+  el nombre):** ondas doradas en el piso, un punto, una **luz dorada** que sube
+  con chispas y la **dirección arriba** de la luz en texto suelto, sin cuadro.
+  Va dentro del video.
 Footer con datos de la tienda.
 
 ### `productos.html` — catálogo (misma hoja oscura)

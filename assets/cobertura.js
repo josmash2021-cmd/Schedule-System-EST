@@ -1,14 +1,23 @@
 /* ============================================================
    ElectronicST — "Visítanos" de la portada (#visitanos)
-   - Mapbox GL (Standard, noche a color, 3D) se descarga solo cuando
-     el cliente se acerca a la sección (cada carga cuenta en Mapbox).
-   - Entrada UNA sola vez: la cámara baja desde arriba, cae el punto
-     dorado con una onda, sube la luz y aparece la dirección arriba.
-     Después: ondas cada 3 s, chispas, la luz respira y la cámara gira
-     muy despacio. Todo se pausa si la sección no se ve (no se reinicia).
+   RENDIMIENTO (2026-11-29): el dueño reportó que la página se trababa.
+   El mapa 3D en vivo de Mapbox congelaba la página 5–6 s al cargar y
+   la tenía al 100 % de CPU mientras giraba. Como el mapa es solo
+   decorativo (no se toca), ahora es un VIDEO grabado del mismo mapa
+   (Mapbox Standard, noche a color) con la animación incluida:
+     1) visitanos-entrada-*.mp4 (5 s, una sola vez): la cámara baja,
+        cae el punto dorado, sube la luz y aparece la dirección.
+     2) visitanos-bucle-*.mp4 (6 s, en bucle sin salto): ondas,
+        chispas y la luz que respira; su primer cuadro = el último de 1.
+   El video lo decodifica la tarjeta de video: 60 cuadros por segundo
+   sin trabajo del procesador. Variantes "pc" (1920×720) y "tel"
+   (780×760, mapa de 380 px de alto en ≤700 px).
+   - Se descarga al acercarse (800 px antes).
+   - Fuera de pantalla se pausa; al volver sigue donde iba (no reinicia).
+   - Ahorro de datos, reducir movimiento o autoplay bloqueado (iPhone
+     en modo de bajo consumo): se queda la imagen final quieta.
    - "Abierto ahora / Cerrado" con la hora de Hoover (America/Chicago).
    - "Cómo llegar": Apple Maps en iPhone/iPad, Google Maps en lo demás.
-   - Reducir movimiento: vista final quieta, sin animación.
    ============================================================ */
 (function () {
     'use strict';
@@ -18,10 +27,8 @@
     var ES = (window.EST_LANG || document.documentElement.lang || 'en') === 'es';
     var T = function (es, en) { return ES ? es : en; };
     var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var TIENDA = [-86.7996, 33.3809];
+    var ahorro = !!(navigator.connection && navigator.connection.saveData);
     var DIRECCION = '3659 Lorna Rd Suite 157, Hoover, AL 35216';
-    var TOKEN = 'pk.eyJ1Ijoicm95YWxwdXJwbGVjb3JwIiwiYSI6ImNtdGwxcXptNzBtMHkyeW9rZGVrc2p1MnkifQ.RJxI_ihU92XRkJA5UWXY9A';
-    var MAPBOX = 'https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl';
 
     /* ---------- Abierto / cerrado (lun–sáb 10 a.m.–3 p.m., hora de Hoover) ---------- */
     function estado() {
@@ -55,145 +62,66 @@
     var hayIO = 'IntersectionObserver' in window;
     if (hayIO && !reducido) raiz.classList.add('cb-listo');
 
-    /* ---------- Mapa ---------- */
-    var tel = function () { return window.innerWidth <= 700; };
-    var mapa = null, listo = false, visible = false, t = 0, ultimo = null, raf = null;
-    var piezas = {};
+    /* ---------- Video del mapa ---------- */
+    var entrada = raiz.querySelector('.cb-entrada');
+    var bucle = raiz.querySelector('.cb-bucle');
+    var usarVideo = !!(entrada && bucle && hayIO && !reducido && !ahorro && entrada.canPlayType && entrada.canPlayType('video/mp4'));
+    var cargado = false, visible = false, fase = 'espera';     // espera → entrada → bucle
+    var tamano = function () { return window.matchMedia('(max-width: 700px)').matches ? 'tel' : 'pc'; };
 
-    function cargarMapbox(hecho) {
-        if (window.mapboxgl) return hecho();
-        var css = document.createElement('link');
-        css.rel = 'stylesheet'; css.href = MAPBOX + '.css';
-        document.head.appendChild(css);
-        var js = document.createElement('script');
-        js.src = MAPBOX + '.js';
-        js.onload = hecho;
-        js.onerror = function () { raiz.classList.add('cb-sin-mapa'); };
-        document.head.appendChild(js);
+    function sinVideo() {
+        fase = 'quieto';
+        raiz.classList.remove('cb-video');
+        try { entrada.pause(); bucle.pause(); } catch (err) { /* nada */ }
     }
-
-    function el(html, cls) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; }
-    var cl = function (x) { return Math.max(0, Math.min(1, x)); };
-    var suave = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-    var sale = function (x) { return 1 - Math.pow(1 - x, 3); };
-    var rebote = function (x) { var c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-
-    // Cámara: alta y derecha sobre Hoover → baja e inclina en 2.8 s → gira despacio.
-    var BAJADA = 2800, Z0 = 13.2, P1 = 60, B0 = 30, B1 = -28, GIRO = 2.6; // grados por segundo
-    function zFinal() { return tel() ? 15.4 : 16; }
-
-    function margen() {
-        if (tel()) return { top: 190, bottom: 60, left: 0, right: 0 };
-        var tarjeta = raiz.querySelector('.cb-tarjeta').getBoundingClientRect();
-        var caja = raiz.getBoundingClientRect();
-        return { top: 40, bottom: 0, right: 0, left: Math.max(0, Math.min(caja.width * .6, tarjeta.right - caja.left + 20)) };
+    function cargar() {
+        if (cargado) return;
+        cargado = true;
+        var t = tamano();
+        entrada.poster = '/assets/img/visitanos/inicio-' + t + '.jpg';
+        entrada.src = '/assets/video/visitanos-entrada-' + t + '.mp4';
+        bucle.src = '/assets/video/visitanos-bucle-' + t + '.mp4';
+        entrada.preload = 'auto';
+        bucle.preload = 'auto';
+        entrada.addEventListener('loadeddata', function () { raiz.classList.add('cb-video-listo'); });
+        entrada.addEventListener('error', sinVideo);
+        bucle.addEventListener('error', sinVideo);
+        entrada.load(); bucle.load();
     }
-
-    // Todo depende del tiempo t (ms) de animación ya corrida; no se reinicia.
-    function pintar(t) {
-        var k = suave(cl(t / BAJADA));
-        var z1 = zFinal();
-        var bearing = t < BAJADA ? B0 + (B1 - B0) * k : B1 + (t - BAJADA) / 1000 * GIRO;
-        mapa.jumpTo({ center: TIENDA, zoom: Z0 + (z1 - Z0) * k, pitch: P1 * k, bearing: bearing });
-
-        var pt = cl((t - 2000) / 520);
-        piezas.punto.style.transform = 'scale(' + (pt > 0 ? rebote(pt) : 0) + ')';
-        var ch = cl((t - 2120) / 900);
-        piezas.choque.style.opacity = ch > 0 && ch < 1 ? 1 - ch : 0;
-        piezas.choque.style.transform = 'scale(' + (.1 + 1.25 * sale(ch)) + ')';
-
-        var lz = sale(cl((t - 2300) / 900));
-        var resp = t > 3200 ? .82 + .18 * Math.sin((t - 3200) / 1400 * Math.PI) : 1;
-        piezas.rayo.style.height = (lz * (tel() ? 110 : 160)) + 'px';
-        piezas.rayo.style.opacity = lz;
-        piezas.brillo.style.height = (lz * (tel() ? 130 : 185)) + 'px';
-        piezas.brillo.style.opacity = lz * resp;
-
-        var d = sale(cl((t - 3000) / 700));
-        piezas.dir.style.opacity = d;
-        piezas.dir.style.transform = 'translate(-50%,' + (1 - d) * 10 + 'px)';
-
-        Array.prototype.forEach.call(piezas.anillos, function (r, i) {
-            var tt = t - 2800 - i * 1000;
-            if (tt < 0) { r.style.opacity = 0; return; }
-            var f = (tt / 3000) % 1;
-            r.style.opacity = (1 - f) * .95;
-            r.style.transform = 'scale(' + (.12 + .88 * f) + ')';
+    function reproducir(v) {
+        var pr = v.play();
+        if (pr && pr.catch) pr.catch(function () { if (v.paused) sinVideo(); });   // autoplay bloqueado
+    }
+    function seguir() {
+        if (!usarVideo || !cargado || !visible) return;
+        if (fase === 'espera') { fase = 'entrada'; reproducir(entrada); }
+        else if (fase === 'entrada') reproducir(entrada);
+        else if (fase === 'bucle') reproducir(bucle);
+    }
+    if (usarVideo) {
+        raiz.classList.add('cb-video');
+        // Al terminar la entrada, el bucle (cuyo primer cuadro es el último de la
+        // entrada) aparece encima en cuanto empieza a moverse: no se nota el cambio.
+        entrada.addEventListener('ended', function () {
+            fase = 'bucle';
+            bucle.currentTime = 0;
+            reproducir(bucle);
         });
-        Array.prototype.forEach.call(piezas.chispas, function (c, i) {
-            var tt = t - 3200 - i * 440;
-            if (tt < 0) { c.style.opacity = 0; return; }
-            var f = (tt / 2200) % 1;
-            c.style.opacity = Math.sin(f * Math.PI) * .95;
-            c.style.transform = 'translate(' + Math.sin(f * 6 + i) * 4 + 'px,' + (-f * 150) + 'px)';
-        });
+        bucle.addEventListener('playing', function () { if (fase === 'bucle') raiz.classList.add('cb-en-bucle'); });
     }
 
-    function paso(ahora) {
-        raf = null;
-        if (!visible || !listo) { ultimo = null; return; }
-        if (ultimo !== null) t += Math.min(100, ahora - ultimo);   // si la pestaña se durmió, no salta
-        ultimo = ahora;
-        pintar(t);
-        raf = requestAnimationFrame(paso);
-    }
-    function arrancar() {
-        if (!listo) return;
-        if (reducido) { pintar(4200); return; }                    // vista final, quieta
-        if (visible && raf === null) raf = requestAnimationFrame(paso);
-    }
-
-    function crearMapa() {
-        try {
-            mapboxgl.accessToken = TOKEN;
-            mapa = new mapboxgl.Map({
-                container: 'cbMapa', style: 'mapbox://styles/mapbox/standard',
-                config: { basemap: { lightPreset: 'night', showPointOfInterestLabels: false, showTransitLabels: false } },
-                center: TIENDA, zoom: Z0, pitch: 0, bearing: B0,
-                interactive: false, attributionControl: true, fadeDuration: 0
-            });
-        } catch (err) { raiz.classList.add('cb-sin-mapa'); return; }
-        mapa.on('error', function () { /* teselas que fallan: el mapa sigue */ });
-
-        var ondas = el('<b></b><b></b><b></b><s></s>', 'cb-ondas');
-        var faro = el('<span class="cb-brillo"></span><span class="cb-rayo"></span><i></i><i></i><i></i><i></i><i></i><span class="cb-punto"></span>' +
-            '<span class="cb-dir"><b>3659 Lorna Rd, Suite 157</b><small>Hoover, AL 35216</small></span>', 'cb-faro');
-        piezas = {
-            anillos: ondas.querySelectorAll('b'), choque: ondas.querySelector('s'),
-            brillo: faro.querySelector('.cb-brillo'), rayo: faro.querySelector('.cb-rayo'),
-            punto: faro.querySelector('.cb-punto'), chispas: faro.querySelectorAll('i'), dir: faro.querySelector('.cb-dir')
-        };
-
-        mapa.on('style.load', function () {
-            mapa.jumpTo({ padding: margen() });
-            new mapboxgl.Marker({ element: ondas, pitchAlignment: 'map', rotationAlignment: 'map' }).setLngLat(TIENDA).addTo(mapa);
-            new mapboxgl.Marker({ element: faro, anchor: 'bottom', offset: [0, 8] }).setLngLat(TIENDA).addTo(mapa);
-            pintar(0);
-        });
-        mapa.once('idle', function () { listo = true; arrancar(); });
-        window.addEventListener('resize', function () {
-            if (!mapa) return;
-            mapa.jumpTo({ padding: margen() });
-            if (!raf && listo) pintar(reducido ? 4200 : t);
-        });
-    }
-
-    if (!hayIO) {
-        raiz.classList.add('cb-in');
-        visible = true;
-        cargarMapbox(crearMapa);
-        return;
-    }
-    // Se descarga el mapa al acercarse (600 px antes de llegar).
+    if (!hayIO) { raiz.classList.add('cb-in'); return; }
+    // Se descarga al acercarse.
     var cerca = new IntersectionObserver(function (es) {
         if (!es[0].isIntersecting) return;
         cerca.disconnect();
-        cargarMapbox(crearMapa);
-    }, { rootMargin: '600px 0px' });
+        if (usarVideo) { cargar(); seguir(); }
+    }, { rootMargin: '800px 0px' });
     cerca.observe(raiz);
-    // La animación corre solo mientras la sección se ve.
+    // Corre solo mientras se ve; fuera de pantalla se pausa y luego sigue.
     new IntersectionObserver(function (es) {
         visible = es[0].isIntersecting;
-        if (visible) { raiz.classList.add('cb-in'); arrancar(); }
+        if (visible) { raiz.classList.add('cb-in'); seguir(); }
+        else if (usarVideo) { entrada.pause(); bucle.pause(); }
     }, { threshold: 0.35 }).observe(raiz);
 })();

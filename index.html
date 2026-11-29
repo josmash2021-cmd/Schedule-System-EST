@@ -535,7 +535,17 @@
              3D) con tarjeta de vidrio; la tienda se marca con una luz dorada y la
              dirección arriba. El número es solo para mensajes. -->
         <section class="cb" id="visitanos" aria-labelledby="cbTitulo">
-            <div class="cb-mapa" id="cbMapa" aria-hidden="true"></div>
+            <!-- El mapa es un video grabado (Mapbox Standard, noche a color) para que la página
+                 no se trabe; ver assets/cobertura.js. La imagen es el cuadro final, por si no hay video. -->
+            <div class="cb-mapa" id="cbMapa" aria-hidden="true">
+                <picture>
+                    <source media="(max-width: 700px)" srcset="assets/img/visitanos/final-tel.jpg">
+                    <img class="cb-final" src="assets/img/visitanos/final-pc.jpg" alt="" loading="lazy" decoding="async">
+                </picture>
+                <video class="cb-entrada" muted playsinline preload="none"></video>
+                <video class="cb-bucle" muted playsinline loop preload="none"></video>
+            </div>
+            <span class="cb-credito">© Mapbox © OpenStreetMap</span>
             <div class="cb-wrap">
                 <div class="cb-tarjeta">
                     <span class="eyebrow cb-a" data-en="Visit us">Visítanos</span>

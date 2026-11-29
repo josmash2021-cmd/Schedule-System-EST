@@ -1,29 +1,35 @@
 /* ============================================================
    ElectronicST — "Visítanos" de la portada (prefijo cb-)
-   Diseño B elegido por el dueño (2026-11-29): mapa de Mapbox a lo
-   ancho (Standard, noche a color, 3D) con una tarjeta de vidrio
-   encima; la tienda se marca con ondas doradas en el piso, un punto,
-   una luz dorada que sube y la dirección arriba (sin cuadro).
-   La animación la mueve assets/cobertura.js.
+   Diseño B elegido por el dueño (2026-11-29): mapa a lo ancho (Mapbox
+   Standard, noche a color) con una tarjeta oscura encima; la tienda se
+   marca con ondas doradas, un punto, una luz dorada que sube y la
+   dirección arriba. El mapa es un VIDEO grabado (ver cobertura.js):
+   el mapa 3D en vivo trababa la página.
    ============================================================ */
 .cb { position: relative; height: 680px; margin: 40px 0 0; overflow: hidden; background: #000; }
-/* .cb .cb-mapa (2 clases): mapbox-gl.css pone .mapboxgl-map { position: relative }
-   y, cargado después, le ganaba a una sola clase: el mapa quedaba con alto 0. */
-.cb .cb-mapa { position: absolute; inset: 0; }
+/* Fondo azul noche (del color del mapa) mientras carga el video. */
+.cb .cb-mapa { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(60% 70% at 62% 50%, #232842, #06070b 78%); }
+.cb-mapa img, .cb-mapa video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; display: block; }
+/* Sin JavaScript o sin video: la imagen final del mapa, quieta. */
+.cb-video .cb-final { opacity: 0; }
+.cb-mapa video { opacity: 0; transition: opacity .8s ease; }
+.cb-video.cb-video-listo .cb-entrada { opacity: 1; }
+.cb-video .cb-bucle { transition: none; }
+.cb-video.cb-en-bucle .cb-bucle { opacity: 1; }
+.cb-credito { position: absolute; right: 12px; bottom: 10px; z-index: 2; font-size: 10.5px; letter-spacing: .02em; color: rgba(255, 255, 255, .5); pointer-events: none; }
+
 .cb::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
     background:
         linear-gradient(90deg, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .55) 34%, rgba(0, 0, 0, 0) 60%),
         linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0) 12%, rgba(0, 0, 0, 0) 88%, #000 100%);
 }
-.cb-sin-mapa .cb-mapa { background: radial-gradient(60% 70% at 70% 50%, #141a2e, #000 75%); }
-.cb .mapboxgl-ctrl-bottom-left, .cb .mapboxgl-ctrl-bottom-right { z-index: 2; }
 
 .cb-wrap { position: relative; z-index: 2; height: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; pointer-events: none; }
 .cb-tarjeta {
     pointer-events: auto; width: 470px; max-width: 100%; padding: 34px 34px 32px; border-radius: 28px;
-    background: rgba(12, 12, 15, .62); border: 1px solid rgba(255, 255, 255, .12);
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    /* Sin backdrop-filter: difuminar lo que está detrás en cada cuadro es caro. */
+    background: linear-gradient(180deg, rgba(20, 20, 25, .9), rgba(10, 10, 13, .92)); border: 1px solid rgba(255, 255, 255, .12);
     box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .9);
 }
 .cb-tarjeta h2 { font-size: clamp(36px, 4vw, 46px); font-weight: 800; letter-spacing: -.04em; line-height: 1.04; margin: 14px 0 14px; }
@@ -51,34 +57,17 @@
 .cb-listo.cb-in .cb-tarjeta { opacity: 1; transform: none; transition: opacity .7s var(--ease) .25s, transform .7s var(--ease) .25s; }
 .cb-listo.cb-in .cb-a { opacity: 1; transform: none; transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(.45s + var(--i, 0) * 80ms); }
 
-/* Marca de la tienda: ondas en el piso + luz dorada con chispas + dirección.
-   OJO: no poner position en .cb-ondas/.cb-faro (Mapbox los posiciona). */
-.cb-ondas { width: 170px; height: 170px; pointer-events: none; }
-.cb-ondas b, .cb-ondas s { position: absolute; inset: 0; border-radius: 50%; opacity: 0; }
-.cb-ondas b { border: 4px solid #f0cd6e; background: radial-gradient(circle, rgba(226, 184, 74, .32), rgba(226, 184, 74, 0) 62%); box-shadow: 0 0 18px rgba(240, 205, 110, .55); }
-.cb-ondas s { border: 6px solid #fff2c2; box-shadow: 0 0 30px rgba(255, 220, 130, .95), inset 0 0 26px rgba(255, 220, 130, .6); }
-.cb-faro { width: 70px; height: 250px; pointer-events: none; }
-.cb-faro .cb-brillo { position: absolute; bottom: 0; left: 50%; width: 44px; margin-left: -22px; height: 0; background: linear-gradient(to top, rgba(255, 214, 110, .6), rgba(255, 214, 110, 0)); filter: blur(9px); border-radius: 50%; }
-.cb-faro .cb-rayo { position: absolute; bottom: 5px; left: 50%; width: 4px; margin-left: -2px; height: 0; background: linear-gradient(to top, #fff8dc, rgba(255, 226, 140, .9) 35%, rgba(255, 226, 140, 0)); border-radius: 4px; box-shadow: 0 0 12px rgba(255, 214, 110, .9); }
-.cb-faro i { position: absolute; bottom: 0; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 8px 2px rgba(255, 214, 110, .9); opacity: 0; }
-.cb-faro .cb-punto { position: absolute; bottom: -1px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff4cf; box-shadow: 0 0 0 3px #e2b84a, 0 0 22px 6px rgba(255, 214, 110, .9); transform: scale(0); }
-.cb-faro .cb-dir { position: absolute; left: 50%; bottom: 178px; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; white-space: nowrap; text-align: center; opacity: 0; font-family: Inter, system-ui, sans-serif; }
-.cb-faro .cb-dir b { color: #fff; font-size: 16px; font-weight: 700; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0, 0, 0, .95), 0 0 3px rgba(0, 0, 0, .9); }
-.cb-faro .cb-dir small { color: #f0d47a; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; text-shadow: 0 2px 10px rgba(0, 0, 0, .95), 0 0 3px rgba(0, 0, 0, .9); }
-
-/* Teléfono: el mapa arriba y la tarjeta sube encima. */
+/* Teléfono: el mapa (380 px) arriba y la tarjeta sube encima. */
 @media (max-width: 700px) {
     .cb { height: auto; margin-top: 20px; }
     .cb .cb-mapa { position: relative; height: 380px; }
+    .cb-mapa img, .cb-mapa video { object-position: 50% 50%; }
     .cb::after { bottom: auto; height: 380px; background: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 62%, #000 100%); }
+    .cb-credito { top: 10px; bottom: auto; }
     .cb-wrap { display: block; height: auto; margin-top: -90px; padding: 0 16px 10px; }
     .cb-tarjeta { width: 100%; padding: 26px 22px; }
     .cb-btn { flex: 1 1 100%; }
-    .cb .mapboxgl-ctrl-bottom-left, .cb .mapboxgl-ctrl-bottom-right { bottom: 96px; }
     .cb-listo .cb-tarjeta { transform: translateY(40px); }
-    .cb-faro .cb-dir { bottom: 126px; }
-    .cb-faro .cb-dir b { font-size: 14.5px; }
-    .cb-faro .cb-dir small { font-size: 11.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .cb-listo .cb-tarjeta, .cb-listo .cb-a { opacity: 1; transform: none; }

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animación cobertura</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js"></script>
+<style>
+  :root { --text: #f5f5f7; --muted: #86868b; --muted-2: #a1a1aa; --line: rgba(255,255,255,.12); --oro: #c8a24b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, system-ui, sans-serif; background: #000; color: var(--text); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+  h2 { font-size: 46px; font-weight: 800; letter-spacing: -.04em; line-height: 1.04; margin: 14px 0 14px; }
+  .sub { color: var(--muted); font-size: 16.5px; line-height: 1.55; }
+  .datos { list-style: none; display: grid; gap: 15px; margin: 24px 0 26px; }
+  .datos li { display: grid; grid-template-columns: 24px 1fr; gap: 14px; align-items: start; font-size: 16px; line-height: 1.45; }
+  .datos svg { width: 22px; height: 22px; color: var(--oro); margin-top: 1px; }
+  .datos b { font-weight: 600; display: block; }
+  .datos span { color: var(--muted-2); }
+  .estado.cerrado { color: #ff6b5f; font-weight: 600; }
+  .estado.abierto { color: #34c759; font-weight: 600; }
+  .botones { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 52px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 15.5px; text-decoration: none; }
+  .btn svg { width: 18px; height: 18px; }
+  .btn-blanco { background: #fff; color: #000; }
+  .btn-oscuro { background: rgba(255,255,255,.07); color: #fff; border: 1px solid rgba(255,255,255,.16); }
+
+  .B { position: relative; height: 100vh; }
+  .B .fondo { position: absolute; inset: 0; }
+  .B .fondo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.55) 34%, rgba(0,0,0,0) 60%), linear-gradient(180deg, #000 0%, rgba(0,0,0,0) 12%, rgba(0,0,0,0) 88%, #000 100%); }
+  .mapa { position: absolute; inset: 0; }
+  .B .wrap { position: relative; height: 100%; display: flex; align-items: center; pointer-events: none; }
+  .tarjeta { width: 470px; padding: 34px 34px 32px; border-radius: 28px; background: rgba(12,12,15,.62); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 40px 80px -30px rgba(0,0,0,.9); }
+
+  /* Marca de la tienda: ondas en el piso + punto + luz que sube con chispas. */
+  .ondas { width: 170px; height: 170px; pointer-events: none; }
+  .ondas b, .ondas s { position: absolute; inset: 0; border-radius: 50%; opacity: 0; }
+  .ondas b { border: 4px solid #f0cd6e; background: radial-gradient(circle, rgba(226,184,74,.32), rgba(226,184,74,0) 62%); box-shadow: 0 0 18px rgba(240,205,110,.55); }
+  .ondas s { border: 6px solid #fff2c2; box-shadow: 0 0 30px rgba(255,220,130,.95), inset 0 0 26px rgba(255,220,130,.6); }
+  .faro { width: 70px; height: 250px; pointer-events: none; }
+  /* La dirección arriba de la luz: texto suelto, sin cuadro. */
+  .faro .dir { position: absolute; left: 50%; bottom: 178px; transform: translateX(-50%); display: grid; justify-items: center; gap: 2px; white-space: nowrap; text-align: center; opacity: 0; }
+  .faro .dir b { color: #fff; font-size: 16px; font-weight: 700; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.9); }
+  .faro .dir small { color: #f0d47a; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; text-shadow: 0 2px 10px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.9); }
+  .faro .brillo { position: absolute; bottom: 0; left: 50%; width: 44px; margin-left: -22px; height: 0; background: linear-gradient(to top, rgba(255,214,110,.6), rgba(255,214,110,0)); filter: blur(9px); border-radius: 50%; }
+  .faro .rayo { position: absolute; bottom: 5px; left: 50%; width: 4px; margin-left: -2px; height: 0; background: linear-gradient(to top, #fff8dc, rgba(255,226,140,.9) 35%, rgba(255,226,140,0)); border-radius: 4px; box-shadow: 0 0 12px rgba(255,214,110,.9); }
+  .faro i { position: absolute; bottom: 0; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 8px 2px rgba(255,214,110,.9); opacity: 0; }
+  .faro .punto { position: absolute; bottom: -1px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff4cf; box-shadow: 0 0 0 3px #e2b84a, 0 0 22px 6px rgba(255,214,110,.9); transform: scale(0); }
+
+  @media (max-width: 700px) {
+    .B { height: auto; min-height: 100vh; }
+    .B .fondo { position: relative; height: 380px; }
+    .B .fondo::after { background: linear-gradient(180deg, #000 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 62%, #000 100%); }
+    .B .wrap { display: block; margin-top: -90px; }
+    .tarjeta { width: 100%; padding: 26px 22px; }
+    h2 { font-size: 36px; }
+    .btn { flex: 1 1 100%; }
+    .mapboxgl-ctrl-bottom-left, .mapboxgl-ctrl-bottom-right { bottom: 96px; }
+    .faro .dir { bottom: 126px; }
+    .faro .dir b { font-size: 14.5px; }
+    .faro .dir small { font-size: 11.5px; }
+  }
+  .solo .wrap, .solo .B .fondo::after, .solo .mapboxgl-control-container { display: none !important; }
+  .solo .B, .solo .B .fondo { position: fixed; inset: 0; height: auto; margin: 0; }
+</style>
+</head>
+<body>
+<section class="B">
+  <div class="fondo"><div class="mapa" id="m"></div></div>
+  <div class="wrap"><div class="tarjeta" id="tarjeta"></div></div>
+</section>
+<script>
+(function () {
+  var TIENDA = [-86.7996, 33.3809];
+
+  // Idioma: inglés por defecto; español si el teléfono o navegador está en español.
+  var ES = /^es\b/i.test(navigator.language || '');
+  var T = function (es, en) { return ES ? es : en; };
+  var ICO = {
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    reloj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    msj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5h13A2.5 2.5 0 0 1 21 7v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5v-3.5h-1A2.5 2.5 0 0 1 3 15V7a2.5 2.5 0 0 1 2.5-2.5z"/><circle cx="8.3" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="15.7" cy="11" r="1" fill="currentColor" stroke="none"/></svg>',
+    camion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 16.5v-9A1.5 1.5 0 0 1 4 6h8a1.5 1.5 0 0 1 1.5 1.5v10"/><path d="M13.5 10h3.4a2 2 0 0 1 1.7 1l1.9 3.2a2 2 0 0 1 .3 1v1.3a1 1 0 0 1-1 1h-.8M2.5 16.5a1 1 0 0 0 1 1h1.5M9 17.5h6"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg>',
+    ruta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
+    flecha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
+  };
+  document.getElementById('tarjeta').innerHTML =
+    '<span class="eyebrow a">' + T('Visítanos', 'Visit us') + '</span>' +
+    '<h2 class="a">' + T('Estamos en Hoover.', 'We’re in Hoover.') + '</h2>' +
+    '<p class="sub a">' + T('Ven a ver tu equipo antes de comprarlo o trae el tuyo a reparar. Si estás lejos, te lo enviamos.',
+                            'Come see your device before you buy it, or bring yours in for repair. Far away? We’ll ship it to you.') + '</p>' +
+    '<ul class="datos">' +
+      '<li class="a">' + ICO.pin + '<div><b>3659 Lorna Rd, Suite 157</b><span>Hoover, AL 35216</span></div></li>' +
+      '<li class="a">' + ICO.reloj + '<div><b>' + T('Lun–Sáb · 10 a.m.–3 p.m.', 'Mon–Sat · 10 a.m.–3 p.m.') + '</b><span><span class="estado abierto">● ' + T('Abierto ahora', 'Open now') + '</span> · ' + T('cierra a las 3 p.m.', 'closes at 3 p.m.') + '</span></div></li>' +
+      '<li class="a">' + ICO.msj + '<div><b>(385) 461-2042</b><span>' + T('Solo mensajes', 'Text messages only') + '</span></div></li>' +
+      '<li class="a">' + ICO.camion + '<div><b>' + T('Envío a todo EE. UU.', 'We ship anywhere in the U.S.') + '</b><span>' + T('o recoge gratis en la tienda', 'or pick it up free at the store') + '</span></div></li>' +
+    '</ul>' +
+    '<div class="botones a"><a class="btn btn-blanco" href="#">' + ICO.ruta + T('Cómo llegar', 'Get directions') + '</a>' +
+      '<a class="btn btn-oscuro" href="#">' + T('Agenda tu visita', 'Book a visit') + ' ' + ICO.flecha + '</a></div>';
+  var SOLO = new URLSearchParams(location.search).get('solo');
+  if (SOLO) document.body.classList.add('solo');
+  var tel = SOLO ? SOLO === 'tel' : window.innerWidth <= 700;
+  mapboxgl.accessToken = 'pk.eyJ1Ijoicm95YWxwdXJwbGVjb3JwIiwiYSI6ImNtdGwxcXptNzBtMHkyeW9rZGVrc2p1MnkifQ.RJxI_ihU92XRkJA5UWXY9A';
+
+  // Cámara: empieza alta y derecha sobre Hoover, baja inclinándose en 2.8 s y
+  // después gira muy despacio alrededor de la tienda.
+  var BAJADA = 2800, Z0 = 13.2, Z1 = tel ? 15.4 : 16, P1 = 60, B0 = 30, B1 = -28, GIRO = 0; // grados por segundo
+  var m = new mapboxgl.Map({
+    container: 'm', style: 'mapbox://styles/mapbox/standard',
+    config: { basemap: { lightPreset: 'night', showPointOfInterestLabels: false, showTransitLabels: false } },
+    center: TIENDA, zoom: Z0, pitch: 0, bearing: B0, interactive: false, fadeDuration: 0
+  });
+  window.__map = m;
+
+  function el(html, cls) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; }
+  var ondas = el('<b></b><b></b><b></b><s></s>', 'ondas');
+  var faro = el('<span class="brillo"></span><span class="rayo"></span><i></i><i></i><i></i><i></i><i></i><span class="punto"></span>' +
+    '<span class="dir"><b>3659 Lorna Rd, Suite 157</b><small>Hoover, AL 35216</small></span>', 'faro');
+  var dir = faro.querySelector('.dir');
+  var anillos = ondas.querySelectorAll('b'), choque = ondas.querySelector('s');
+  var brillo = faro.querySelector('.brillo'), rayo = faro.querySelector('.rayo'), punto = faro.querySelector('.punto'), chispas = faro.querySelectorAll('i');
+  var tarjeta = document.getElementById('tarjeta'), partes = tarjeta.querySelectorAll('.a');
+
+  var cl = function (x) { return Math.max(0, Math.min(1, x)); };
+  var suave = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  var sale = function (x) { return 1 - Math.pow(1 - x, 3); };
+  var rebote = function (x) { var c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+  // Todo depende solo del tiempo t (ms): en la página lo mueve requestAnimationFrame;
+  // para el video se llama cuadro por cuadro.
+  window.__pintar = function (t) {
+    var k = suave(cl(t / BAJADA));
+    var bearing = t < BAJADA ? B0 + (B1 - B0) * k : B1 + (t - BAJADA) / 1000 * GIRO;
+    m.jumpTo({ center: TIENDA, zoom: Z0 + (Z1 - Z0) * k, pitch: P1 * k, bearing: bearing });
+
+    // Tarjeta: entra de la izquierda (de abajo en el teléfono) y sus líneas una por una.
+    var a = sale(cl((t - 250) / 700));
+    tarjeta.style.opacity = a;
+    tarjeta.style.transform = tel ? 'translateY(' + (1 - a) * 40 + 'px)' : 'translateX(' + (1 - a) * -40 + 'px)';
+    partes.forEach(function (p, i) {
+      var b = sale(cl((t - 450 - i * 80) / 600));
+      p.style.opacity = b; p.style.transform = 'translateY(' + (1 - b) * 12 + 'px)';
+    });
+
+    // El punto cae con un rebote a los 2.0 s, con una onda de choque.
+    var pt = cl((t - 2000) / 520);
+    punto.style.transform = 'scale(' + (pt > 0 ? rebote(pt) : 0) + ')';
+    var ch = cl((t - 2120) / 900);
+    choque.style.opacity = ch > 0 && ch < 1 ? (1 - ch) : 0;
+    choque.style.transform = 'scale(' + (.1 + 1.25 * sale(ch)) + ')';
+
+    // La luz sube de 2.3 a 3.2 s y luego respira.
+    var lz = sale(cl((t - 2300) / 900));
+    var resp = t > 3200 ? .82 + .18 * Math.sin((t - 3200) / 1500 * Math.PI) : 1;
+    rayo.style.height = (lz * (tel ? 110 : 160)) + 'px';
+    brillo.style.height = (lz * (tel ? 130 : 185)) + 'px';
+    brillo.style.opacity = lz * resp;
+    rayo.style.opacity = lz;
+
+    // La dirección aparece arriba de la luz cuando termina de subir (3.0 a 3.7 s).
+    var d = sale(cl((t - 3000) / 700));
+    dir.style.opacity = d;
+    dir.style.transform = 'translate(-50%,' + (1 - d) * 10 + 'px)';
+
+    // Ondas en el piso cada 3 s, desde los 2.8 s.
+    anillos.forEach(function (r, i) {
+      var tt = t - 2800 - i * 1000;
+      if (tt < 0) { r.style.opacity = 0; return; }
+      var f = (tt / 3000) % 1;
+      r.style.opacity = (1 - f) * .95;
+      r.style.transform = 'scale(' + (.12 + .88 * f) + ')';
+    });
+
+    // Chispas que suben por la luz.
+    chispas.forEach(function (c, i) {
+      var tt = t - 3200 - i * 400;
+      if (tt < 0) { c.style.opacity = 0; return; }
+      var f = (tt / 2000) % 1;
+      c.style.opacity = Math.sin(f * Math.PI) * .95;
+      c.style.transform = 'translate(' + Math.sin(f * 6 + i) * 4 + 'px,' + (-f * (tel ? 104 : 150)) + 'px)';
+    });
+  };
+
+  m.on('style.load', function () {
+    if (SOLO === 'pc') m.jumpTo({ padding: { left: 460, top: 40, right: 0, bottom: 0 } });
+    else if (!tel) m.jumpTo({ padding: { left: Math.min(620, window.innerWidth * .45), top: 40, right: 0, bottom: 0 } });
+    else m.jumpTo({ padding: { top: 190, bottom: 60, left: 0, right: 0 } });
+    new mapboxgl.Marker({ element: ondas, pitchAlignment: 'map', rotationAlignment: 'map' }).setLngLat(TIENDA).addTo(m);
+    new mapboxgl.Marker({ element: faro, anchor: 'bottom', offset: [0, 8] }).setLngLat(TIENDA).addTo(m);
+    window.__pintar(0);
+  });
+  m.once('idle', function () { window.__listo = true; });
+
+  // Modo en vivo (como sería en la página).
+  if (/auto=1/.test(location.search)) {
+    var t0 = null;
+    m.once('idle', function () { requestAnimationFrame(function paso(now) { if (t0 === null) t0 = now; window.__pintar(now - t0); requestAnimationFrame(paso); }); });
+  }
+})();
+</script>
+</body>
+</html>
