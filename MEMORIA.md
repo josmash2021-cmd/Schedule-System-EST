@@ -1277,7 +1277,9 @@ Antes solo abría un panel con WhatsApp / SMS / Reservar cita.
   negra con estrella que cambia de forma, y al final prefirió el botón blanco
   de siempre ("24/7" + punto verde) con un ícono de soporte moderno →
   audífonos con micrófono (`ICO_SOPORTE`; el encabezado del chat sigue con
-  el globo `ICO_CHAT`). Eligió la opción 4, que suma el **saludo**: globito
+  el globo `ICO_CHAT`). Luego pidió quitar el punto verde y el "24/7": el
+  botón queda como círculo blanco solo con el ícono (27 px). Eligió la
+  opción 4, que suma el **saludo**: globito
   blanco arriba del botón a los 4 s, una vez por visita (`sessionStorage
   ['est_chat_saludo']`; sin storage no sale), se va solo a los 12 s, × lo
   cierra, tocarlo abre el chat, y no sale si ya hay conversación o el chat

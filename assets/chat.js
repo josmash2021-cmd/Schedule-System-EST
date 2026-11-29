@@ -19,13 +19,10 @@
     var css = '' +
     '.chat-widget{position:fixed;right:22px;bottom:22px;z-index:120;font-family:inherit}' +
     '.chat-widget *{box-sizing:border-box}' +
-    '.chat-fab{font:inherit;position:relative;width:58px;height:58px;border-radius:50%;cursor:pointer;background:#fff;border:1px solid rgba(255,255,255,.9);color:#0a0a0c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 14px 34px rgba(0,0,0,.55);transition:transform .25s,box-shadow .25s}' +
+    '.chat-fab{font:inherit;position:relative;width:58px;height:58px;border-radius:50%;cursor:pointer;background:#fff;border:1px solid rgba(255,255,255,.9);color:#0a0a0c;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 14px 34px rgba(0,0,0,.55);transition:transform .25s,box-shadow .25s}' +
     '.chat-fab:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(0,0,0,.65)}' +
-    '.chat-fab svg{width:22px;height:22px}' +
-    '.chat-fab-247{font-size:8.5px;font-weight:800;letter-spacing:.1em}' +
-    '.chat-fab-dot{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #fff;animation:chatDotPulse 1.8s ease-out infinite}' +
+    '.chat-fab svg{width:27px;height:27px}' +
     '.chat-fab-nuevo{position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:' + ORO + ';color:#0a0a0c;font-size:11px;font-weight:800;line-height:20px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.4)}' +
-    '@keyframes chatDotPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}' +
     /* Saludo (opción 4 del dueño): globito blanco arriba del botón, una vez por visita */
     '.chat-saludo{position:absolute;right:0;bottom:72px;width:240px;max-width:calc(100vw - 32px);background:#fff;color:#111113;border-radius:18px 18px 5px 18px;box-shadow:0 14px 34px rgba(0,0,0,.5);transform-origin:100% 100%;animation:chatSaludo .5s cubic-bezier(.34,1.56,.64,1)}' +
     '.chat-saludo[hidden]{display:none}' +
@@ -97,7 +94,7 @@
         '.chat-widget.chat-abierto .chat-fab{display:none}' +
         '.chat-texto{font-size:16px}' +   /* 16px: iOS no hace zoom al escribir */
     '}' +
-    '@media (prefers-reduced-motion:reduce){.chat-fab-dot,.chat-panel,.chat-burbuja,.chat-escribiendo i,.chat-saludo{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){.chat-panel,.chat-burbuja,.chat-escribiendo i,.chat-saludo{animation:none}}';
     var style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);
@@ -135,8 +132,6 @@
     wrap.innerHTML =
         '<button type="button" class="chat-fab" aria-label="' + T('Abrir chat 24/7', 'Open 24/7 chat') + '" aria-expanded="false">' +
             ICO_SOPORTE +
-            '<span class="chat-fab-247">24/7</span>' +
-            '<span class="chat-fab-dot" aria-hidden="true"></span>' +
         '</button>' +
         '<div class="chat-saludo" hidden>' +
             '<button type="button" class="chat-saludo-txt">' + T('¡Hola! 👋 ¿Buscas un equipo o una reparación?', 'Hi! 👋 Looking for a device or a repair?') + '</button>' +
