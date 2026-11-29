@@ -182,7 +182,13 @@ cambies estructura, flujos o convenciones.
   (dueño, 2026-11-29):** lo de la IA va SIN burbuja, suelto, con el logo
   redondo de la tienda al lado (`assets/img/chat-avatar.jpg`, 96 px; también
   en "escribiendo…" con puntitos dorados); solo el cliente lleva burbuja
-  gris `#26262b`. Una respuesta = un mensaje, fotos dentro.
+  gris `#26262b`. Una respuesta = un mensaje, fotos dentro. **Botón
+  flotante (dueño, 2026-11-29):** círculo blanco con ícono de soporte
+  (audífonos con micrófono, `ICO_SOPORTE`) + "24/7" + punto verde, y
+  **saludo** (opción 4): globito blanco "¡Hola! 👋 ¿Buscas un equipo o una
+  reparación?" a los 4 s, una vez por visita (`sessionStorage
+  ['est_chat_saludo']`), se va a los 12 s, × para cerrarlo, tocarlo abre el
+  chat; no sale si ya hay conversación.
 - **Tras editar cualquier página/asset del sitio:** `node server/scripts/copy-frontend.js`
   (copia a `server/public/`, que va commiteada para Railway). Si agregas o
   renombras una página, actualiza también `htmlRoutes` en `server/index.js` y

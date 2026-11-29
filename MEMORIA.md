@@ -1273,6 +1273,15 @@ Antes solo abría un panel con WhatsApp / SMS / Reservar cita.
   `#26262b` redondeada 20 px; separación de 14 px entre mensajes. Encaja con
   la regla de "nada encerrado". La URL del logo es absoluta (`/assets/…`)
   porque el CSS se inyecta igual en todas las páginas.
+  **Botón flotante (2026-11-29):** el dueño vio 5 diseños y una gota de agua
+  negra con estrella que cambia de forma, y al final prefirió el botón blanco
+  de siempre ("24/7" + punto verde) con un ícono de soporte moderno →
+  audífonos con micrófono (`ICO_SOPORTE`; el encabezado del chat sigue con
+  el globo `ICO_CHAT`). Eligió la opción 4, que suma el **saludo**: globito
+  blanco arriba del botón a los 4 s, una vez por visita (`sessionStorage
+  ['est_chat_saludo']`; sin storage no sale), se va solo a los 12 s, × lo
+  cierra, tocarlo abre el chat, y no sale si ya hay conversación o el chat
+  está abierto.
   La conversación vive en `localStorage['est_chat_v1']` 24 h: sigue al
   cambiar de página y retoma una respuesta en camino. Con el chat cerrado,
   numerito dorado de mensajes nuevos. ↺ = empezar de nuevo. Pie: "Asistente

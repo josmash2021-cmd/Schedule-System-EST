@@ -26,6 +26,15 @@
     '.chat-fab-dot{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #fff;animation:chatDotPulse 1.8s ease-out infinite}' +
     '.chat-fab-nuevo{position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:' + ORO + ';color:#0a0a0c;font-size:11px;font-weight:800;line-height:20px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.4)}' +
     '@keyframes chatDotPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}' +
+    /* Saludo (opción 4 del dueño): globito blanco arriba del botón, una vez por visita */
+    '.chat-saludo{position:absolute;right:0;bottom:72px;width:240px;max-width:calc(100vw - 32px);background:#fff;color:#111113;border-radius:18px 18px 5px 18px;box-shadow:0 14px 34px rgba(0,0,0,.5);transform-origin:100% 100%;animation:chatSaludo .5s cubic-bezier(.34,1.56,.64,1)}' +
+    '.chat-saludo[hidden]{display:none}' +
+    '.chat-saludo-txt{display:block;width:100%;background:none;border:0;margin:0;padding:12px 36px 12px 14px;font:inherit;font-size:14.5px;line-height:1.4;color:inherit;text-align:left;cursor:pointer;border-radius:inherit}' +
+    '.chat-saludo-x{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;background:none;color:#8a8a92;font:inherit;font-size:19px;line-height:1;cursor:pointer;border-radius:50%;padding:0}' +
+    '.chat-saludo-x:hover{color:#111113;background:#f0f0f2}' +
+    '.chat-saludo.saliendo{animation:chatSaludoSale .25s ease-in forwards}' +
+    '@keyframes chatSaludo{from{opacity:0;transform:scale(.6) translateY(10px)}to{opacity:1;transform:none}}' +
+    '@keyframes chatSaludoSale{to{opacity:0;transform:scale(.85) translateY(6px)}}' +
 
     '.chat-panel{position:absolute;right:0;bottom:72px;width:380px;max-width:calc(100vw - 44px);height:min(600px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--panel,#17181d);border:1px solid var(--line,rgba(255,255,255,.1));border-radius:22px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6);transform-origin:bottom right;animation:chatPanelIn .34s cubic-bezier(.22,1.2,.36,1);color:var(--text,#f2f3f5)}' +
     '.chat-panel[hidden]{display:none}' +
@@ -83,12 +92,12 @@
     '.chat-pie a:hover{color:' + ORO + '}' +
 
     '@media (max-width:720px){' +
-        '.chat-widget{right:16px;bottom:16px}.chat-fab{width:54px;height:54px}' +
+        '.chat-widget{right:16px;bottom:16px}.chat-fab{width:54px;height:54px}.chat-saludo{bottom:66px}' +
         '.chat-panel{position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-width:none;height:auto;border-radius:20px;transform-origin:bottom center}' +
         '.chat-widget.chat-abierto .chat-fab{display:none}' +
         '.chat-texto{font-size:16px}' +   /* 16px: iOS no hace zoom al escribir */
     '}' +
-    '@media (prefers-reduced-motion:reduce){.chat-fab-dot,.chat-panel,.chat-burbuja,.chat-escribiendo i{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){.chat-fab-dot,.chat-panel,.chat-burbuja,.chat-escribiendo i,.chat-saludo{animation:none}}';
     var style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);
@@ -118,15 +127,21 @@
     ]);
 
     var ICO_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+    // Botón flotante: audífonos con micrófono = "soporte" (decisión del dueño, 2026-11-29)
+    var ICO_SOPORTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M5.6 13.5H7.5v6H5.6A1.6 1.6 0 0 1 4 17.9v-2.8a1.6 1.6 0 0 1 1.6-1.6z"/><path d="M18.4 13.5h-1.9v6h1.9a1.6 1.6 0 0 0 1.6-1.6v-2.8a1.6 1.6 0 0 0-1.6-1.6z"/><path d="M20 18.5v.5a3 3 0 0 1-3 3h-3.2"/></svg>';
 
     var wrap = document.createElement('div');
     wrap.className = 'chat-widget';
     wrap.innerHTML =
         '<button type="button" class="chat-fab" aria-label="' + T('Abrir chat 24/7', 'Open 24/7 chat') + '" aria-expanded="false">' +
-            ICO_CHAT +
+            ICO_SOPORTE +
             '<span class="chat-fab-247">24/7</span>' +
             '<span class="chat-fab-dot" aria-hidden="true"></span>' +
         '</button>' +
+        '<div class="chat-saludo" hidden>' +
+            '<button type="button" class="chat-saludo-txt">' + T('¡Hola! 👋 ¿Buscas un equipo o una reparación?', 'Hi! 👋 Looking for a device or a repair?') + '</button>' +
+            '<button type="button" class="chat-saludo-x" aria-label="' + T('Cerrar saludo', 'Close greeting') + '">×</button>' +
+        '</div>' +
         '<div class="chat-panel" role="dialog" aria-label="' + T('Chat de ElectronicST', 'ElectronicST chat') + '" hidden>' +
             '<div class="chat-head">' +
                 '<span class="chat-avatar" aria-hidden="true">' + ICO_CHAT + '</span>' +
@@ -404,9 +419,47 @@
     });
     wrap.querySelector('.chat-nuevo').addEventListener('click', reiniciar);
 
+    /* ---------- Saludo arriba del botón (una vez por visita) ---------- */
+    // Sale a los 4 s si el cliente no ha abierto el chat ni tiene conversación;
+    // se va solo a los 12 s. "Visita" = sessionStorage (la pestaña abierta).
+    var saludo = wrap.querySelector('.chat-saludo');
+    var SALUDO_CLAVE = 'est_chat_saludo';
+    var saludoTimer = null;
+    function saludoVisto() {
+        try { return sessionStorage.getItem(SALUDO_CLAVE) === '1'; } catch (err) { return true; }
+    }
+    function ocultarSaludo(yaMismo) {
+        clearTimeout(saludoTimer);
+        if (saludo.hidden) return;
+        if (yaMismo || reducedMotion) { saludo.hidden = true; return; }
+        saludo.classList.add('saliendo');
+        saludo.addEventListener('animationend', function fin() {
+            saludo.removeEventListener('animationend', fin);
+            saludo.classList.remove('saliendo');
+            saludo.hidden = true;
+        });
+    }
+    if (!saludoVisto() && !estado.msgs.length) {
+        setTimeout(function () {
+            if (!panel.hidden || saludoVisto() || estado.msgs.length) return;
+            try { sessionStorage.setItem(SALUDO_CLAVE, '1'); } catch (err) { /* sin storage */ }
+            saludo.hidden = false;
+            saludoTimer = setTimeout(function () { ocultarSaludo(false); }, 12000);
+        }, 4000);
+    }
+    saludo.querySelector('.chat-saludo-txt').addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(true);
+    });
+    saludo.querySelector('.chat-saludo-x').addEventListener('click', function (e) {
+        e.stopPropagation();
+        ocultarSaludo(false);
+    });
+
     /* ---------- Abrir / cerrar ---------- */
     function setOpen(open) {
         if (open) {
+            ocultarSaludo(true);
             panel.classList.remove('closing');
             panel.hidden = false;
             wrap.classList.add('chat-abierto');
