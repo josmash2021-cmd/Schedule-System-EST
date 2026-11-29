@@ -183,9 +183,9 @@ cambies estructura, flujos o convenciones.
   redondo de la tienda al lado (`assets/img/chat-avatar.jpg`, 96 px; también
   en "escribiendo…" con puntitos dorados); solo el cliente lleva burbuja
   gris `#26262b`. Una respuesta = un mensaje, fotos dentro. **Botón
-  flotante (dueño, 2026-11-29):** círculo blanco SOLO con el ícono de
-  soporte (audífonos con micrófono, `ICO_SOPORTE`, 27 px; sin "24/7" ni
-  punto verde — el dueño los quitó), y
+  flotante (dueño, 2026-11-29):** círculo blanco SOLO con el ícono "dos
+  globos" de conversación (`ICO_SOPORTE`, 27 px, elegido entre 6; sin "24/7"
+  ni punto verde — el dueño los quitó), y
   **saludo** (opción 4): globito blanco "¡Hola! 👋 ¿Buscas un equipo o una
   reparación?" a los 4 s, una vez por visita (`sessionStorage
   ['est_chat_saludo']`), se va a los 12 s, × para cerrarlo, tocarlo abre el

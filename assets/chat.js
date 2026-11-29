@@ -124,8 +124,8 @@
     ]);
 
     var ICO_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
-    // Botón flotante: audífonos con micrófono = "soporte" (decisión del dueño, 2026-11-29)
-    var ICO_SOPORTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M5.6 13.5H7.5v6H5.6A1.6 1.6 0 0 1 4 17.9v-2.8a1.6 1.6 0 0 1 1.6-1.6z"/><path d="M18.4 13.5h-1.9v6h1.9a1.6 1.6 0 0 0 1.6-1.6v-2.8a1.6 1.6 0 0 0-1.6-1.6z"/><path d="M20 18.5v.5a3 3 0 0 1-3 3h-3.2"/></svg>';
+    // Botón flotante: "dos globos" = conversación (el dueño lo eligió entre 6, 2026-11-29)
+    var ICO_SOPORTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3.5h9a2 2 0 0 1 2 2V11a2 2 0 0 1-2 2H8.5L5 15.8V13h-.5a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2z"/><path d="M18.5 8.5h1a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2H19v2.8L15.5 18h-4a2 2 0 0 1-2-2v-.5"/></svg>';
 
     var wrap = document.createElement('div');
     wrap.className = 'chat-widget';
