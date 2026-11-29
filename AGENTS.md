@@ -178,7 +178,11 @@ cambies estructura, flujos o convenciones.
   con la IA de la tienda (Ángela/Alex) contra `/api/chat` — ver backend
   `server/web-chat/` y MEMORIA.md §23. Conversación en
   `localStorage['est_chat_v1']` (24 h, sigue entre páginas); pie con
-  WhatsApp · Llamar para hablar con una persona.
+  WhatsApp · Llamar para hablar con una persona. **Diseño de mensajes "3"
+  (dueño, 2026-11-29):** lo de la IA va SIN burbuja, suelto, con el logo
+  redondo de la tienda al lado (`assets/img/chat-avatar.jpg`, 96 px; también
+  en "escribiendo…" con puntitos dorados); solo el cliente lleva burbuja
+  gris `#26262b`. Una respuesta = un mensaje, fotos dentro.
 - **Tras editar cualquier página/asset del sitio:** `node server/scripts/copy-frontend.js`
   (copia a `server/public/`, que va commiteada para Railway). Si agregas o
   renombras una página, actualiza también `htmlRoutes` en `server/index.js` y

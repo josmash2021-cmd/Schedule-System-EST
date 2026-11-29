@@ -1266,6 +1266,13 @@ Antes solo abría un panel con WhatsApp / SMS / Reservar cita.
   junta con salto de línea cualquier `|||` que la IA mande igual, y las fotos
   van en cuadrícula DENTRO de esa burbuja), enlaces del sitio cortos
   (`/macbook-air-13`) y en la misma pestaña, `*negritas*`.
+  **Diseño de los mensajes = opción 3** (elegida por el dueño 2026-11-29
+  entre 5 en la página de muestra): la IA SIN burbuja ni borde, con su logo
+  (`assets/img/chat-avatar.jpg`) en `::before` de `.chat-bot` y de
+  `.chat-escribiendo` (puntitos dorados); el cliente en burbuja gris
+  `#26262b` redondeada 20 px; separación de 14 px entre mensajes. Encaja con
+  la regla de "nada encerrado". La URL del logo es absoluta (`/assets/…`)
+  porque el CSS se inyecta igual en todas las páginas.
   La conversación vive en `localStorage['est_chat_v1']` 24 h: sigue al
   cambiar de página y retoma una respuesta en camino. Con el chat cerrado,
   numerito dorado de mensajes nuevos. ↺ = empezar de nuevo. Pie: "Asistente

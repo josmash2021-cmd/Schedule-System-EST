@@ -44,22 +44,25 @@
     '.chat-icono:hover{color:#fff;background:rgba(255,255,255,.08)}' +
     '.chat-icono svg{width:18px;height:18px}' +
 
-    '.chat-cuerpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 8px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}' +
-    '.chat-burbuja{max-width:86%;padding:10px 13px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;white-space:normal;animation:chatBurbuja .28s ease-out}' +
-    '@keyframes chatBurbuja{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
-    '.chat-bot{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid var(--line,rgba(255,255,255,.1));border-radius:16px 16px 16px 5px}' +
-    '.chat-yo{align-self:flex-end;background:#fff;color:#0a0a0c;border-radius:16px 16px 5px 16px}' +
+    '.chat-cuerpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 8px;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin}' +
+    '.chat-burbuja{max-width:86%;padding:10px 13px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;white-space:normal;animation:chatBurbuja .5s cubic-bezier(.22,1,.36,1)}' +
+    '@keyframes chatBurbuja{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+    /* Diseño 3 (decisión del dueño, 2026-11-29): lo de Ángela va suelto, sin
+       burbuja, con el logo de la tienda al lado; solo el cliente lleva burbuja. */
+    '.chat-bot{align-self:flex-start;position:relative;max-width:100%;padding:2px 0 0 38px;background:none;border:0}' +
+    '.chat-bot::before,.chat-escribiendo::before{content:"";position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#000 url(/assets/img/chat-avatar.jpg) center/cover no-repeat;box-shadow:0 0 0 1px rgba(200,162,75,.55)}' +
+    '.chat-yo{align-self:flex-end;background:#26262b;color:var(--text,#f2f3f5);border-radius:20px;padding:9px 15px}' +
     '.chat-err{align-self:flex-start;color:var(--muted,#9aa0a8);background:transparent;border:1px dashed rgba(255,255,255,.18);border-radius:14px;font-size:13px}' +
     '.chat-burbuja a{color:' + ORO + ';text-decoration:underline;text-underline-offset:2px}' +
-    '.chat-yo a{color:#0a0a0c}' +
+    '.chat-yo a{color:inherit}' +
     '.chat-burbuja b{font-weight:700}' +
-    '.chat-con-fotos{width:min(86%,290px)}' +
+    '.chat-con-fotos{width:min(100%,328px)}' +
     '.chat-fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}' +
     '.chat-fotos:first-child{margin-top:0}' +
     '.chat-fotos a{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--line,rgba(255,255,255,.1))}' +
     '.chat-fotos img{width:100%;height:100%;object-fit:cover;display:block}' +
-    '.chat-escribiendo{align-self:flex-start;display:flex;gap:4px;padding:13px 14px;background:rgba(255,255,255,.07);border:1px solid var(--line,rgba(255,255,255,.1));border-radius:16px 16px 16px 5px}' +
-    '.chat-escribiendo i{width:7px;height:7px;border-radius:50%;background:var(--muted,#9aa0a8);animation:chatPunto 1.2s infinite ease-in-out}' +
+    '.chat-escribiendo{align-self:flex-start;position:relative;display:flex;gap:4px;min-height:28px;padding:11px 0 0 38px}' +
+    '.chat-escribiendo i{width:7px;height:7px;border-radius:50%;background:' + ORO + ';animation:chatPunto 1.2s infinite ease-in-out}' +
     '.chat-escribiendo i:nth-child(2){animation-delay:.15s}.chat-escribiendo i:nth-child(3){animation-delay:.3s}' +
     '@keyframes chatPunto{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}' +
 
