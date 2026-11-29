@@ -169,66 +169,40 @@ final (`.cta-banner`): fondo transparente para mostrar la seda de la página;
 luz blanca animada (`@keyframes ctaLight` en `::before`) y campo de puntos
 (`::after`) por encima. `.cta-card` de vidrio más translúcido
 (`backdrop-filter: blur(18px)`) con botones + QR de citas (`qr-cita.png`).
-Sección "Dónde operamos" (antes "Where we operate"; todo el texto pasó a
-español el 2026-07-20: eyebrow "Nuestra cobertura", tarjetas "Alabama —
-Sede principal y cobertura en todo el estado" y "Sur de Florida", leyenda
-"Áreas de cobertura"): mapa 3D con **MapLibre GL JS 4.7.1** (desde
-2026-07-20; reemplazó a Leaflet) usando el estilo vectorial CartoDB
-`dark-matter-gl-style` (source `carto`), teñido azul navy vía filtro CSS en
-`.maplibregl-canvas` (`brightness(.9) sepia(.6) hue-rotate(185deg)
-saturate(1.7)`; fondo del contenedor `#0b1426`). Alabama: anillo GeoJSON
-como capa `line` SOLO con borde dorado `#d4af37` (sin relleno). Edificios
-3D: capa `fill-extrusion` sobre `source-layer: building` de Carto
-(alturas `render_height`, minzoom 13, insertada antes de la primera capa
-`symbol`). OJO con el filtro navy del canvas: ROTA los colores 185°, así
-que los colores de las capas se compensan a la inversa — los edificios
-usan `#3c2606` (marrón oscuro) que tras el filtro SE VE `#1b2a4a` (azul
-oscuro), y el borde de Alabama declarado `#d4af37` en realidad SE VE
-`#8cacff` (azul claro); un dorado real no es alcanzable con este filtro
-(lo más cercano sería un cobrizo). El marcador y el swatch de la leyenda
-sí son dorados reales (son DOM, no pasan por el filtro). Los edificios
-APARECEN FLUIDOS (2026-07-20): altura, base y opacidad interpoladas por
-zoom (`interpolate linear` 13.8→15.5/15.2), así crecen desde el suelo
-durante el flyTo en vez de aparecer de golpe. SIN marcador sobre la tienda (2026-07-20: el dueño pidió quitar el dot —
-antes hubo pin tipo aguja y dot 3D, ambos rechazados; no reintroducir).
-La dirección + horario se muestran en una tarjeta fija `.store-card`
-(HTML estático dentro de `.operate-map`, arriba-centro,
-`pointer-events: none`, mismo estilo vidrio+dorado `.sp-*`) que aparece
-con transición al terminar el vuelo (`showStoreCard` en `moveend`). La
-flechita dorada `.map-arrow` es un MARCADOR de MapLibre anclado por la
-punta en la coordenada exacta de la tienda (`anchor: 'bottom'`; el rebote
-va en el SVG hijo para no chocar con el posicionamiento de MapLibre,
-`@keyframes arrowBounce`, off con `prefers-reduced-motion`); aparece con
-fade junto a la tarjeta. Ya NO
-es un popup de MapLibre, así el autopan nunca descentra la cámara (ese
-bug dejaba el marcador pegado al borde izquierdo). El mapa es 100% NO
-interactivo para el usuario
-(2026-07-20): `dragPan`, `scrollZoom`, `boxZoom`, `dragRotate`,
-`doubleClickZoom`, `touchZoomRotate`, `touchPitch`, `pitchWithRotate` y
-`keyboard` todos en `false`; solo corre la animación automática de
-entrada.
-Responsive (2026-07-20): `.operate` y `.values` tienen padding lateral
-propio (24px base; 30px en ≤720px) — antes su shorthand `padding: X 0`
-anulaba el padding lateral del `.container` y el mapa y las tarjetas
-quedaban pegados a los bordes en pantallas < ~1228px. Mismo fix en la
-página de producto: `.product-detail` (base y su regla ≤860px),
-`.components`, `.product-gallery` y `.testimonials` (24px; 30px en
-≤720px). Además en ≤720px: `.operate-map` pasa a `aspect-ratio: 4/5`
-(más alto, para que la tarjeta de dirección no tape la flecha de la
-tienda). El `.coverage-legend` se mantiene también en móvil (el dueño
-pidió conservarlo tras probar ocultarlo).
-Cuadro `.coverage-legend` como HTML estático posicionado absolute en la
-esquina inferior izquierda (lista solo Alabama). `fitBounds` inicial al
-estado (2026-07-20; se retiró del mapa la zona de South Florida, aunque la
-tarjeta de texto al lado la sigue mencionando). OJO: MapLibre usa
-`[lng, lat]` (al revés que Leaflet). Atribución Carto/OSM DESACTIVADA
-(`attributionControl: false`) a petición del dueño (2026-07-20) — OJO: la
-licencia de OSM/Carto pide crédito; si hace falta, ponerlo en el footer.
-Animación (2026-07-20): al entrar el mapa en pantalla (IntersectionObserver,
-threshold .4), espera 1.2 s y hace `flyTo` 3D (4.5 s, zoom 16, pitch 55,
-bearing -20) hasta la tienda — 3659 Lorna Rd geocodificada a
-`[-86.7996, 33.3809]` vía Nominatim (antes el pin estaba ~2.5 km al norte)
-— y abre el popup al llegar. Con `prefers-reduced-motion` usa `jumpTo`.
+Sección **"Visítanos"** (`#visitanos`, 2026-11-29) — reemplazó a "Dónde
+operamos" (MapLibre + Carto, con Alabama/Sur de Florida, flechita y leyenda;
+ese código y sus notas se borraron). El dueño eligió el **diseño B**: mapa de
+**Mapbox GL JS v3.9.4** a lo ancho (estilo Standard, `lightPreset: 'night'` a
+color, 3D, no interactivo) con una **tarjeta de vidrio** encima. Archivos:
+`assets/cobertura.css|js` (prefijo `cb-`); la llave pública es la misma de
+`track.html`.
+- **Tarjeta (bilingüe con `data-en`, inglés por defecto):** "Visítanos ·
+  Estamos en Hoover.", dirección, horario Lun–Sáb 10 a.m.–3 p.m. con
+  **abierto/cerrado en vivo** (hora de America/Chicago, `#cbEstado`), el
+  número **(385) 461-2042 "Solo mensajes"** (`sms:`; pedido del dueño — el
+  resto del sitio sigue con el (205) 573-7840 hasta que diga), "Envío a todo
+  EE. UU. o recoge gratis", botones **Cómo llegar** (Apple Maps en
+  iPhone/iPad, Google Maps en lo demás) y **Agenda tu visita**. Ya NO menciona
+  el sur de Florida (pendiente de que el dueño confirme si atiende allá).
+- **Marca de la tienda (el dueño rechazó la burbuja con logo y la píldora con
+  el nombre):** ondas doradas acostadas en el piso (`pitchAlignment: 'map'`),
+  un punto, una **luz dorada** que sube con chispas y la **dirección arriba**
+  de la luz en texto suelto, sin cuadro. OJO: no poner `position` en
+  `.cb-ondas`/`.cb-faro` (Mapbox posiciona los marcadores; con `relative`
+  quedaban corridos), y el contenedor usa `.cb .cb-mapa` porque
+  `mapbox-gl.css` (cargado después) pone `.mapboxgl-map { position: relative }`
+  y dejaba el mapa con alto 0.
+- **Animación (función pura del tiempo `pintar(t)`, movida por
+  requestAnimationFrame):** la cámara baja de zoom 13.2 a 16 inclinándose a
+  60° en 2.8 s → a los 2 s cae el punto con rebote y onda → 2.3–3.2 s sube la
+  luz → 3–3.7 s aparece la dirección → ondas cada 3 s, chispas, la luz
+  respira y la cámara gira 2.6°/s. **No se reinicia** (pedido del dueño): el
+  tiempo solo avanza mientras la sección se ve y sigue donde iba al volver.
+  Reducir movimiento → vista final quieta (`pintar(4200)`).
+- **Carga perezosa:** Mapbox (JS+CSS) se descarga solo cuando el cliente está a
+  600 px de la sección — cada carga del mapa cuenta en el plan de Mapbox.
+- Teléfono (≤700px): mapa de 380 px arriba y la tarjeta sube encima (−90 px),
+  luz más corta (110 px) para que la dirección no choque con el borde.
 Footer con datos de la tienda.
 
 ### `productos.html` — catálogo (misma hoja oscura)
