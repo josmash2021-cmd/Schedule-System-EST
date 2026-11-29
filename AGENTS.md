@@ -143,6 +143,12 @@ cambies estructura, flujos o convenciones.
   los `.h-in`; respaldo a 3.5 s si no arranca y tope de 6 s). Toda la portada va con **fondo negro puro** (`<body
   class="fondo-negro">`: sin la seda ni el resplandor gris de los capítulos;
   las demás páginas siguen con la seda). Detalle en `MEMORIA.md` §3.
+- **Carrusel de productos (2026-11-29):** reemplazó el capítulo del iPhone
+  16 Pro en `index.html` (`#carrusel`, "Disponibles hoy"), con
+  `assets/carrusel.css|js` (prefijo `pc-`). Tarjetas copiadas de
+  `products.html` (si cambias un producto allá, cámbialo aquí); lo agotado en
+  `/api/stock` se oculta solo y stock 1 = "Queda 1". Avanza solo cada 5 s
+  hasta que el cliente lo toca. Detalle en MEMORIA.md §3.
 - **Reseñas (2026-11-27, diseño opción 3 del dueño):** una sola lista en
   `assets/resenas-datos.js` (`googleUrl`, `productos` del catálogo y `lista` de
   {producto, foto, nombre, estrellas 1–5, fecha AAAA-MM-DD, texto, texto_en

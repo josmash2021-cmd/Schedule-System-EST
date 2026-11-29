@@ -598,6 +598,32 @@ Incluyen sección SMS (`/terminos#sms`) y política de NO devoluciones/reembolso
   cambios de estilo deben mantenerse en dos lugares: `site-v3.css` y el
   `<style>` de `solicitud-servicio.html`.
 
+### Carrusel de productos de la portada (2026-11-29)
+El dueño pidió quitar el capítulo "Titanio. Cámara Pro. Pura potencia." (iPhone
+16 Pro / A18 Pro, `assets/img/iphone-chapter.jpg` ya sin uso) y poner un
+carrusel moderno de los productos. Está en `index.html` (`#carrusel`, sección
+"Disponibles hoy · Listos para llevar.") con `assets/carrusel.css|js`, prefijo
+`pc-`.
+- **Datos:** las 12 tarjetas se generaron desde `products.html` (foto, alt,
+  nombre, frase, etiqueta, precio, "Envío gratis") — si cambia un producto
+  allá, hay que cambiarlo también aquí. El iPhone 15 Pro (vendido) no está.
+- **Inventario:** `carrusel.js` lee `/api/stock` con el mismo cruce que
+  `stock-sync.js` (`data-inv` = SKU, o nombre): stock 0 → la tarjeta se oculta;
+  stock 1 → "Queda 1". Si todo saliera agotado o falla la conexión, se ven
+  todas. Hoy (2026-11-29) quedan 6: MacBook Pro 2020, MacBook Pro 2019, iPad
+  2025, AirPods Max, Alienware y HP Pentium.
+- **Teléfono:** tarjetas centradas (78vw), la del centro resalta (`--k` =
+  distancia al centro → escala/opacidad). **Computadora (≥641px):** la fila
+  empieza en el borde del contenido (1180px) con `scroll-snap-align: start`,
+  sin efecto de centro; al final se marca el último punto y "siguiente" vuelve
+  al inicio.
+- **Movimiento:** entrada escalonada al verse; avanza solo cada 5 s (el punto
+  activo se llena) solo mientras se ve y sin el mouse encima; se detiene para
+  siempre al tocar, arrastrar, rueda horizontal, flechas o puntos. Arrastre con
+  mouse: la captura del puntero se pide solo al moverse >5px (si no, el clic no
+  llega al enlace) y el clic tras arrastrar se cancela. Reduce motion: sin
+  avance solo ni entrada.
+
 ## 4. Backend Express (`server/`) — el vivo
 
 - `index.js`: CORS (`CORS_ORIGIN`, default `*`), JSON, `/api/health`, monta

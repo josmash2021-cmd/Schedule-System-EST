@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
     <link rel="stylesheet" href="assets/site-v3.css">
     <link rel="stylesheet" href="assets/product-viewer.css">
+    <link rel="stylesheet" href="assets/carrusel.css">
     <script src="assets/i18n.js"></script>
 </head>
 <body class="fondo-negro">
@@ -300,40 +301,231 @@
             </div>
         </section>
 
-        <!-- ================= CAPÍTULO: IPHONE ================= -->
-        <section class="chapter">
+        <!-- ================= CARRUSEL DE PRODUCTOS (assets/carrusel.css|js) =================
+             Reemplaza el capítulo del iPhone 16 Pro (2026-11-29). Los datos son los de
+             products.html; lo agotado en el inventario del panel se oculta solo. -->
+        <section class="chapter pc-section" aria-labelledby="pcTitulo">
             <div class="container">
-                <span class="eyebrow reveal" data-en="iPhone">iPhone</span>
-                <h2 class="reveal"><span data-en="Titanium. Pro camera.">Titanio. Cámara Pro.</span><br><span data-en="Pure power.">Pura potencia.</span></h2>
-                <p class="sub reveal" data-en="The iPhone 16 Pro with the A18 Pro chip takes photography, gaming, and your everyday life to another level.">El iPhone 16 Pro con chip A18 Pro lleva la fotografía, los juegos y tu día a día a otro nivel.</p>
-                <p class="price-line reveal" data-en="From $400">Desde $400</p>
-                <div class="cta-row reveal">
-                    <a href="/products" class="btn btn-blue" data-en="View iPhone">Ver iPhone</a>
-                    <a class="link-arrow" href="/book-appointment"><span data-en="Schedule your visit">Agenda tu visita</span>
+                <span class="eyebrow reveal" data-en="Available today">Disponibles hoy</span>
+                <h2 class="reveal" id="pcTitulo" data-en="Ready to take home.">Listos para llevar.</h2>
+                <p class="sub reveal" data-en="Checked in our shop, with a 30-day warranty. We ship it to you, or pick it up at the store.">Revisados en nuestro taller, con garantía de 30 días. Te lo enviamos o lo recoges en la tienda.</p>
+            </div>
+            <div class="pc-carrusel" id="carrusel">
+                <ul class="pc-track" aria-label="Equipos disponibles" data-en-aria="Available devices">
+                    <li class="pc-item" data-inv="macbook-pro-2020">
+                        <a class="pc-card" href="/macbook-pro-2020" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/macbook-pro-2020.jpg" alt="MacBook Pro 2020 abierta con la pantalla encendida" data-en-alt="MacBook Pro 2020 open with the screen on" width="1192" height="1320" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-hot" data-en="1 Left">Queda 1</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="MacBook">MacBook</span>
+                                <h3 class="pc-name" data-en="MacBook Pro 2020">MacBook Pro 2020</h3>
+                                <span class="pc-tag" data-en="16 GB RAM · No damage, not refurbished.">16 GB RAM · Sin daños, no reacondicionada.</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$350</b><small class="pc-envio" data-en="Free shipping">Envío gratis</small></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="macbook-pro-2019">
+                        <a class="pc-card" href="/macbook-pro-2019" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/macbook-pro-2019.jpg" alt="MacBook Pro 2019 de 15 pulgadas abierta con la pantalla encendida" data-en-alt="15-inch MacBook Pro 2019 open with the screen on" width="1320" height="1507" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-hot" data-en="1 Left">Queda 1</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="MacBook">MacBook</span>
+                                <h3 class="pc-name" data-en="MacBook Pro 2019 15&quot;">MacBook Pro 2019 15"</h3>
+                                <span class="pc-tag" data-en="Intel i7 · 16 GB RAM · No damage, not refurbished.">Intel i7 · 16 GB RAM · Sin daños, no reacondicionada.</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$300</b><small class="pc-envio" data-en="Free shipping">Envío gratis</small></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="macbook-neo-2026">
+                        <a class="pc-card" href="/macbook-neo-2026" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/macbook-neo-green.jpg" alt="MacBook Neo 2026 color verde" data-en-alt="MacBook Neo 2026 in green" width="1172" height="1342" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-hot" data-en="1 Left">Queda 1</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="MacBook">MacBook</span>
+                                <h3 class="pc-name" data-en="MacBook Neo 2026">MacBook Neo 2026</h3>
+                                <span class="pc-tag" data-en="Green. Open box, like new.">Verde. Open box, como nueva.</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$650</b></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="macbook-air-13">
+                        <a class="pc-card" href="/macbook-air-13" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/macbook-air-13.jpg" alt="MacBook Air 13 pulgadas" data-en-alt="13-inch MacBook Air" width="1215" height="1295" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge" data-en="Available">Disponible</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="MacBook">MacBook</span>
+                                <h3 class="pc-name" data-en="MacBook Air 13&quot;">MacBook Air 13"</h3>
+                                <span class="pc-tag" data-en="Light as air.">Ligera como el aire.</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><small data-en="from">desde</small><b>$150</b></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="ipad-2025-a16">
+                        <a class="pc-card" href="/ipad-2025-a16" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/ipad-2025-a16.jpg" alt="iPad 2025 11ª generación chip A16" data-en-alt="11th gen iPad 2025 with A16 chip" width="1086" height="1448" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-nuevo" data-en="Brand new">Nuevo</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="iPad">iPad</span>
+                                <h3 class="pc-name" data-en="iPad (11th gen) 2025">iPad (11th gen) 2025</h3>
+                                <span class="pc-tag" data-en="A16 chip · 128 GB · WiFi only">Chip A16 · 128 GB · Solo WiFi</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$350</b></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="ipad-10-2022">
+                        <a class="pc-card" href="/ipad-10-2022" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/ipad-10-pink.jpg" alt="iPad 2022 décima generación color pink" data-en-alt="10th gen iPad 2022 in pink" width="1122" height="1402" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-hot" data-en="1 Left">Queda 1</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="iPad">iPad</span>
+                                <h3 class="pc-name" data-en="iPad (10th gen) 2022">iPad (10th gen) 2022</h3>
+                                <span class="pc-tag" data-en="64 GB · Pink · Unlocked">64 GB · Pink · Liberada</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$300</b></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="ipad-air-1">
+                        <a class="pc-card" href="/ipad-air-1" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/ipad-air-1-silver.webp" alt="iPad Air primera generación color silver" data-en-alt="1st gen iPad Air in silver" width="1122" height="1402" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-hot" data-en="1 Left">Queda 1</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="iPad">iPad</span>
+                                <h3 class="pc-name" data-en="iPad Air (1st gen)">iPad Air (1st gen)</h3>
+                                <span class="pc-tag" data-en="16 GB · Silver · Unlocked">16 GB · Silver · Liberada</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$150</b></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="airpods-max-pink">
+                        <a class="pc-card" href="/airpods-max-pink" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/airpods-max-pink.jpg" alt="AirPods Max color pink" data-en-alt="AirPods Max in pink" width="1122" height="1402" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-hot" data-en="1 Left">Queda 1</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="Audio">Audio</span>
+                                <h3 class="pc-name" data-en="AirPods Max">AirPods Max</h3>
+                                <span class="pc-tag" data-en="Pink · Like New condition.">Pink · condición Like New.</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$350</b></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="alienware-16-aurora">
+                        <a class="pc-card" href="/alienware-16-aurora" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/alienware-16-aurora.jpg" alt="Laptop gamer Alienware 16 Aurora con fondo rosado" data-en-alt="Alienware 16 Aurora gaming laptop with pink background" width="1306" height="1205" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-nuevo" data-en="Brand new">Nuevo</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="Windows laptop">Laptop Windows</span>
+                                <h3 class="pc-name" data-en="Alienware 16 Aurora (2025)">Alienware 16 Aurora (2025)</h3>
+                                <span class="pc-tag" data-en="Brand new · free shipping.">Brand new · envío gratis.</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$1,400</b><small class="pc-envio" data-en="Free shipping">Envío gratis</small></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="victus-gaming">
+                        <a class="pc-card" href="/victus-gaming" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/victus-gaming.jpg" alt="Laptop gamer HP Victus 15.6 pulgadas con fondo rosado" data-en-alt="HP Victus 15.6 inch gaming laptop with pink background" width="1305" height="1205" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-hot" data-en="1 Left">Queda 1</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="Windows laptop">Laptop Windows</span>
+                                <h3 class="pc-name" data-en="Victus Gaming 15.6&quot; Ryzen 5">Victus Gaming 15.6" Ryzen 5</h3>
+                                <span class="pc-tag" data-en="RTX 3050 6 GB · Ready to play.">RTX 3050 6 GB · Lista para jugar.</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$450</b></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="hp-15-i5-13">
+                        <a class="pc-card" href="/hp-15-i5-13" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/hp-15-i5.jpg" alt="Laptop HP 15.6 pulgadas i5 13th gen" data-en-alt="HP 15.6 inch laptop i5 13th gen" width="1122" height="1402" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-hot" data-en="1 Left">Queda 1</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="Windows laptop">Laptop Windows</span>
+                                <h3 class="pc-name" data-en="HP 15.6&quot; i5 13th gen">HP 15.6" i5 13th gen</h3>
+                                <span class="pc-tag" data-en="Like new. No scratches or dents.">Like new. Sin rayones ni golpes.</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$300</b></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                    <li class="pc-item" data-inv="hp-15-pentium">
+                        <a class="pc-card" href="/hp-15-pentium" draggable="false">
+                            <span class="pc-media">
+                                <img src="assets/img/hp-15-pentium.jpg" alt="Laptop HP 15.6 pulgadas Pentium color roja" data-en-alt="HP 15.6 inch Pentium laptop in red" width="968" height="1024" loading="lazy" decoding="async" draggable="false">
+                                <span class="pc-badge pc-badge-hot" data-en="1 Left">Queda 1</span>
+                            </span>
+                            <span class="pc-body">
+                                <span class="pc-cat" data-en="Windows laptop">Laptop Windows</span>
+                                <h3 class="pc-name" data-en="HP 15.6&quot; Pentium">HP 15.6" Pentium</h3>
+                                <span class="pc-tag" data-en="Red. Like new, no scratches or dents.">Roja. Like new, sin rayones ni golpes.</span>
+                                <span class="pc-foot">
+                                    <span class="pc-precio"><b>$180</b></span>
+                                    <span class="pc-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></span>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="pc-ctrl">
+                    <button type="button" class="pc-flecha pc-prev" aria-label="Anterior" data-en-aria="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg></button>
+                    <div class="pc-puntos"></div>
+                    <button type="button" class="pc-flecha pc-next" aria-label="Siguiente" data-en-aria="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+                </div>
+                <div class="pc-todos">
+                    <a class="link-arrow" href="/products"><span data-en="See all devices">Ver todos los equipos</span>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
                     </a>
-                </div>
-            </div>
-            <div class="chapter-figure reveal-scale">
-                <div class="glow" style="--glow:#8e8e93"></div>
-                <div class="figure-media">
-                    <img draggable="false" src="assets/img/iphone-chapter.jpg" alt="iPhone junto a AirPods sobre fondo verde azulado" data-en-alt="iPhone next to AirPods on a teal background">
-                    <div class="figure-badge figure-badge-top">
-                        <span class="badge-eyebrow" data-en="Pro camera">Cámara Pro</span>
-                        <span class="badge-title" data-en="48 MP">48 MP</span>
-                    </div>
-                    <div class="figure-badge figure-badge-top-right">
-                        <span class="badge-eyebrow" data-en="A18 Pro chip">Chip A18 Pro</span>
-                        <span class="badge-title" data-en="Pure power">Pura potencia</span>
-                    </div>
-                    <div class="figure-badge figure-badge-bottom">
-                        <span class="badge-eyebrow" data-en="Aerospace-grade titanium">Titanio aeroespacial</span>
-                        <span class="badge-title" data-en="Premium design">Diseño premium</span>
-                    </div>
-                    <div class="figure-badge figure-badge-bottom-left">
-                        <span class="badge-eyebrow" data-en="Optical zoom">Zoom óptico</span>
-                        <span class="badge-title" data-en="5x">5x</span>
-                    </div>
                 </div>
             </div>
         </section>
@@ -614,6 +806,7 @@
     <script src="assets/resenas-datos.js"></script>
     <script src="assets/resenas.js"></script>
     <script src="assets/product-viewer.js" defer></script>
+    <script src="assets/carrusel.js" defer></script>
     <script src="assets/security.js" defer></script>
     <script src="assets/transitions.js" defer></script>
     <script src="assets/cart.js" defer></script>
