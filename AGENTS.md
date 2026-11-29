@@ -145,13 +145,13 @@ cambies estructura, flujos o convenciones.
   las demás páginas siguen con la seda). Detalle en `MEMORIA.md` §3.
 - **Visítanos (2026-11-29):** reemplazó "Dónde operamos" (MapLibre) en
   `index.html` (`#visitanos`), con `assets/cobertura.css|js` (prefijo `cb-`):
-  mapa a lo ancho (Mapbox Standard noche a color) con tarjeta oscura bilingüe
-  (abierto/cerrado en vivo, número (385) 461-2042 solo mensajes, Cómo llegar
-  Apple/Google Maps). **El mapa es un VIDEO grabado** (`assets/video/
-  visitanos-{entrada,bucle}-{pc,tel}.mp4`), NO Mapbox en vivo: el mapa 3D en
-  vivo trababa la página. La tienda se marca con una luz dorada y la dirección
-  arriba; la entrada no se reinicia. Regrabar: `herramientas/visitanos-video/`.
-  Detalle en MEMORIA.md §3.
+  mapa de Mapbox **en vivo y liviano** a lo ancho (estilo clásico `dark-v11`
+  recoloreado de noche + edificios 3D sencillos; NO el estilo Standard, que
+  trababa la página) con tarjeta oscura bilingüe (abierto/cerrado en vivo,
+  número (385) 461-2042 solo mensajes, Cómo llegar Apple/Google Maps). El mapa
+  se crea y aparece cuando el cliente llega, la cámara baja, cae el punto, sube
+  la luz dorada con la dirección arriba y luego gira despacio (pausa fuera de
+  pantalla, no se reinicia). Detalle en MEMORIA.md §3.
 - **Carrusel de productos (2026-11-29):** reemplazó el capítulo del iPhone
   16 Pro en `index.html` (`#carrusel`, "Disponibles hoy"), con
   `assets/carrusel.css|js` (prefijo `pc-`). Tarjetas copiadas de

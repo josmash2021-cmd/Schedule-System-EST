@@ -171,33 +171,38 @@ luz blanca animada (`@keyframes ctaLight` en `::before`) y campo de puntos
 (`backdrop-filter: blur(18px)`) con botones + QR de citas (`qr-cita.png`).
 Sección **"Visítanos"** (`#visitanos`, 2026-11-29) — reemplazó a "Dónde
 operamos" (MapLibre + Carto, con Alabama/Sur de Florida, flechita y leyenda;
-ese código y sus notas se borraron). El dueño eligió el **diseño B**: mapa a lo
-ancho (Mapbox Standard, `lightPreset: 'night'` a color, 3D) con una tarjeta
-oscura encima. Archivos: `assets/cobertura.css|js` (prefijo `cb-`).
-- **El mapa es un VIDEO, no Mapbox en vivo (2026-11-29).** Primero se puso
-  Mapbox GL JS en vivo y el dueño reportó que la página "se queda pegada": con
-  la tarjeta de video real (Intel Iris Plus) la portada iba a 15 cuadros/s con
-  el procesador al 100 % mientras la cámara giraba, y al cargar el mapa 3D se
-  congelaba ~6 s. Como el mapa es decorativo (no se toca), se grabó como video
-  con la animación incluida: `assets/video/visitanos-entrada-{pc,tel}.mp4`
-  (5 s, una vez: la cámara baja de zoom 13.2 a 16 inclinándose a 60°, cae el
-  punto dorado con onda, sube la luz y aparece la dirección) y
-  `visitanos-bucle-{pc,tel}.mp4` (6 s en bucle: ondas cada 3 s, chispas cada
-  2 s, la luz respira cada 3 s; su primer cuadro = el último de la entrada, por
-  eso el cambio no se nota). Resultado: 55–60 cuadros/s y 0 tareas largas al
-  cargar y durante la animación; ya no se descarga Mapbox en la portada.
-  Herramientas para regrabar: `herramientas/visitanos-video/` (LEEME.md).
-- Versiones: **pc** 1920×720 con la tienda en x = 1190 (62 %; el CSS usa
-  `object-fit: cover` + `object-position: 62% 50%`, así queda a la derecha de
-  la tarjeta de 1024 a 2560 px de ancho) y **tel** 780×760 (mapa de 380 px en
-  ≤700 px, la tarjeta sube −90 px encima). Imágenes `assets/img/visitanos/`:
-  `inicio-*` (póster antes de reproducir) y `final-*` (imagen quieta).
-- `cobertura.js`: descarga los videos a 800 px de la sección; la entrada
-  arranca al verse (35 %); al terminar pasa al bucle (aparece encima en su
-  evento `playing`); fuera de pantalla se pausa y al volver sigue (la entrada no
-  se repite). Sin video (reducir movimiento, ahorro de datos, error o autoplay
-  bloqueado, p. ej. iPhone en bajo consumo) → la imagen final quieta.
-- Crédito obligatorio en el sitio: "© Mapbox © OpenStreetMap" (`.cb-credito`).
+ese código y sus notas se borraron). El dueño eligió el **diseño B**: mapa de Mapbox
+en vivo a lo ancho (noche a color, 3D, gira) con una tarjeta oscura encima. Archivos: `assets/cobertura.css|js` (prefijo `cb-`).
+- **Historia del mapa (todo el 2026-11-29) y por qué quedó así:**
+  1) Mapbox en vivo con el estilo **Standard** (luces, sombras, modelos 3D) →
+  el dueño: "se queda pegada la página". Medido con tarjeta de video real
+  (Intel Iris Plus): al armarse congelaba ~2.6 s y girando iba a 15–19
+  cuadros/s con el procesador al 100 %. 2) Se cambió a **video grabado** del
+  mapa → fluido, pero el dueño: "se ve pixelado", "quiero que gire" y "que
+  aparezca cuando llega, no precargado". 3) **Quedó: Mapbox en vivo con el
+  estilo clásico `dark-v11`** recoloreado de noche + edificios 3D sencillos
+  (`fill-extrusion` sobre `composite/building`), sin luces ni sombras: armado
+  ~0.25–0.5 s (mientras el mapa aún es invisible) y girando ~54–58 cuadros/s
+  sin tareas largas. NO volver al estilo Standard en la portada.
+- **Colores (`colorear()` en cobertura.js, ~4 ms):** fondo `#1b2134`, agua
+  `#173452`, parques `#1f3d2d`, calles `#434d72`/`#5d6892`/autopistas
+  `#7f8bb8`, bordes `#141927`, edificios `#2c3453`; se ocultan las etiquetas de
+  negocios (`poi`), transporte y aeropuertos.
+- **Cuándo aparece:** el archivo de Mapbox (JS+CSS) se baja en un rato libre a
+  1200 px de la sección; el MAPA se crea solo cuando el 60 % de `#cbMapa` está
+  a la vista y aparece con un fundido (`.cb-mapa-listo`) al primer `idle`.
+- **Animación:** la cámara baja de zoom 13.2 a 16 (15.4 en teléfono) e inclina
+  a 60° con `easeTo` (3 s) mientras las animaciones CSS (`.cb-anim`) hacen caer
+  el punto, subir la luz y aparecer la dirección; al terminar (`moveend`) la
+  cámara **gira a 4°/s** (arranca suave en 1.5 s) redibujando el mapa a 30 por
+  segundo (la página sigue a 60). Fuera de pantalla (`.cb-fuera`) se pausa el
+  giro y las animaciones; al volver sigue donde iba. Reducir movimiento: se
+  crea ya en la vista final, quieto (`.cb-quieto`), sin giro.
+- OJO: Mapbox GL JS 3.9.4 **ignora la opción `pixelRatio`** (siempre usa el
+  `devicePixelRatio` de la pantalla): en Retina dibuja a 2x, se ve nítido.
+- Si Mapbox no carga: `.cb-sin-mapa` + la foto `assets/img/visitanos/
+  final-{pc,tel}.jpg` (se descarga solo en ese caso).
+- La tarjeta no usa `backdrop-filter` (difuminar el mapa que gira es caro).
 - **Tarjeta (bilingüe con `data-en`, inglés por defecto):** "Visítanos ·
   Estamos en Hoover.", dirección, horario Lun–Sáb 10 a.m.–3 p.m. con
   **abierto/cerrado en vivo** (hora de America/Chicago, `#cbEstado`), el
@@ -209,8 +214,9 @@ oscura encima. Archivos: `assets/cobertura.css|js` (prefijo `cb-`).
   el dueño confirme si atiende allá).
 - **Marca de la tienda (el dueño rechazó la burbuja con logo y la píldora con
   el nombre):** ondas doradas en el piso, un punto, una **luz dorada** que sube
-  con chispas y la **dirección arriba** de la luz en texto suelto, sin cuadro.
-  Va dentro del video.
+  con chispas y la **dirección arriba** de la luz en texto suelto, sin cuadro
+  (marcadores HTML de Mapbox con animaciones CSS; no poner `position` en
+  `.cb-ondas`/`.cb-faro`).
 Footer con datos de la tienda.
 
 ### `productos.html` — catálogo (misma hoja oscura)

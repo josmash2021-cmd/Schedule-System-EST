@@ -1,22 +1,23 @@
 /* ============================================================
    ElectronicST — "Visítanos" de la portada (prefijo cb-)
-   Diseño B elegido por el dueño (2026-11-29): mapa a lo ancho (Mapbox
-   Standard, noche a color) con una tarjeta oscura encima; la tienda se
-   marca con ondas doradas, un punto, una luz dorada que sube y la
-   dirección arriba. El mapa es un VIDEO grabado (ver cobertura.js):
-   el mapa 3D en vivo trababa la página.
+   Diseño B del dueño (2026-11-29): mapa a lo ancho (Mapbox en vivo,
+   noche a color) con una tarjeta oscura encima; la tienda se marca con
+   ondas doradas, un punto, una luz dorada que sube y la dirección
+   arriba. El mapa aparece con un fundido cuando el cliente llega, la
+   cámara baja y luego gira despacio (cobertura.js).
    ============================================================ */
 .cb { position: relative; height: 680px; margin: 40px 0 0; overflow: hidden; background: #000; }
-/* Fondo azul noche (del color del mapa) mientras carga el video. */
-.cb .cb-mapa { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(60% 70% at 62% 50%, #232842, #06070b 78%); }
-.cb-mapa img, .cb-mapa video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; display: block; }
-/* Sin JavaScript o sin video: la imagen final del mapa, quieta. */
-.cb-video .cb-final { opacity: 0; }
-.cb-mapa video { opacity: 0; transition: opacity .8s ease; }
-.cb-video.cb-video-listo .cb-entrada { opacity: 1; }
-.cb-video .cb-bucle { transition: none; }
-.cb-video.cb-en-bucle .cb-bucle { opacity: 1; }
-.cb-credito { position: absolute; right: 12px; bottom: 10px; z-index: 2; font-size: 10.5px; letter-spacing: .02em; color: rgba(255, 255, 255, .5); pointer-events: none; }
+/* .cb .cb-mapa (2 clases): mapbox-gl.css pone .mapboxgl-map { position: relative }
+   y, cargado después, le ganaba a una sola clase (el mapa quedaba con alto 0). */
+.cb .cb-mapa-caja { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(60% 70% at 62% 50%, #1b2134, #05060a 78%); }
+.cb .cb-mapa { position: absolute; inset: 0; }
+/* El mapa aparece con un fundido cuando el cliente llega (no antes). */
+.cb-mapa .mapboxgl-canvas-container, .cb-mapa .mapboxgl-marker { opacity: 0; transition: opacity 1.1s ease; }
+.cb-mapa-listo .cb-mapa .mapboxgl-canvas-container, .cb-mapa-listo .cb-mapa .mapboxgl-marker { opacity: 1; }
+.cb .mapboxgl-ctrl-bottom-left, .cb .mapboxgl-ctrl-bottom-right { z-index: 2; }
+/* Si el mapa no carga: la imagen del mapa, quieta. */
+.cb-final { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; opacity: 0; display: block; }
+.cb-sin-mapa .cb-final { opacity: 1; }
 
 .cb::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
@@ -28,7 +29,7 @@
 .cb-wrap { position: relative; z-index: 2; height: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; pointer-events: none; }
 .cb-tarjeta {
     pointer-events: auto; width: 470px; max-width: 100%; padding: 34px 34px 32px; border-radius: 28px;
-    /* Sin backdrop-filter: difuminar lo que está detrás en cada cuadro es caro. */
+    /* Sin backdrop-filter: difuminar el mapa que gira en cada cuadro es carísimo. */
     background: linear-gradient(180deg, rgba(20, 20, 25, .9), rgba(10, 10, 13, .92)); border: 1px solid rgba(255, 255, 255, .12);
     box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .9);
 }
@@ -57,17 +58,74 @@
 .cb-listo.cb-in .cb-tarjeta { opacity: 1; transform: none; transition: opacity .7s var(--ease) .25s, transform .7s var(--ease) .25s; }
 .cb-listo.cb-in .cb-a { opacity: 1; transform: none; transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(.45s + var(--i, 0) * 80ms); }
 
+/* Marca de la tienda: ondas en el piso + punto + luz dorada con chispas +
+   dirección arriba. Animaciones CSS de transform/opacity (las mueve el
+   compositor). Empiezan con .cb-anim, que cobertura.js pone UNA vez.
+   OJO: no poner position en .cb-ondas/.cb-faro (Mapbox los posiciona). */
+.cb-ondas { width: 170px; height: 170px; pointer-events: none; }
+.cb-ondas b, .cb-ondas s { position: absolute; inset: 0; border-radius: 50%; opacity: 0; }
+.cb-ondas b { border: 4px solid #f0cd6e; background: radial-gradient(circle, rgba(226, 184, 74, .32), rgba(226, 184, 74, 0) 62%); box-shadow: 0 0 18px rgba(240, 205, 110, .55); }
+.cb-ondas s { border: 6px solid #fff2c2; box-shadow: 0 0 30px rgba(255, 220, 130, .95), inset 0 0 26px rgba(255, 220, 130, .6); }
+.cb-faro { width: 70px; height: 250px; pointer-events: none; }
+.cb-faro .cb-brillo, .cb-faro .cb-rayo { position: absolute; left: 50%; transform-origin: 50% 100%; transform: scaleY(0); opacity: 0; }
+.cb-faro .cb-brillo { bottom: 0; width: 44px; margin-left: -22px; height: 185px; background: linear-gradient(to top, rgba(255, 214, 110, .6), rgba(255, 214, 110, 0)); filter: blur(9px); border-radius: 50%; }
+.cb-faro .cb-rayo { bottom: 5px; width: 4px; margin-left: -2px; height: 160px; background: linear-gradient(to top, #fff8dc, rgba(255, 226, 140, .9) 35%, rgba(255, 226, 140, 0)); border-radius: 4px; box-shadow: 0 0 12px rgba(255, 214, 110, .9); }
+.cb-faro i { position: absolute; bottom: 0; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 8px 2px rgba(255, 214, 110, .9); opacity: 0; }
+.cb-faro .cb-punto { position: absolute; bottom: -1px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #fff4cf; box-shadow: 0 0 0 3px #e2b84a, 0 0 22px 6px rgba(255, 214, 110, .9); transform: scale(0); }
+.cb-faro .cb-dir { position: absolute; left: 50%; bottom: 178px; transform: translate(-50%, 10px); display: grid; justify-items: center; gap: 2px; white-space: nowrap; text-align: center; opacity: 0; font-family: Inter, system-ui, sans-serif; }
+.cb-faro .cb-dir b { color: #fff; font-size: 16px; font-weight: 700; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0, 0, 0, .95), 0 0 3px rgba(0, 0, 0, .9); }
+.cb-faro .cb-dir small { color: #f0d47a; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; text-shadow: 0 2px 10px rgba(0, 0, 0, .95), 0 0 3px rgba(0, 0, 0, .9); }
+
+/* Línea de tiempo (desde que la cámara empieza a bajar, 3 s):
+   2.0 s cae el punto · 2.12 s onda de choque · 2.3 s sube la luz ·
+   3.0 s la dirección · 2.8 s+ ondas cada 3 s · 3.2 s+ chispas y la luz respira. */
+.cb-anim .cb-punto { animation: cbCae .52s cubic-bezier(.3, .7, .4, 1) 2s both; }
+.cb-anim .cb-ondas s { animation: cbChoque .9s cubic-bezier(.2, .8, .3, 1) 2.12s both; }
+.cb-anim .cb-rayo { animation: cbSube .9s cubic-bezier(.22, 1, .36, 1) 2.3s both; }
+.cb-anim .cb-brillo { animation: cbSube .9s cubic-bezier(.22, 1, .36, 1) 2.3s both, cbRespira 3s ease-in-out 3.2s infinite; }
+.cb-anim .cb-dir { animation: cbDir .7s cubic-bezier(.22, 1, .36, 1) 3s both; }
+.cb-anim .cb-ondas b { animation: cbOnda 3s linear 2.8s infinite backwards; }
+.cb-anim .cb-ondas b:nth-child(2) { animation-delay: 3.8s; }
+.cb-anim .cb-ondas b:nth-child(3) { animation-delay: 4.8s; }
+.cb-anim .cb-faro i { animation: cbChispa 2s ease-out 3.2s infinite backwards; }
+.cb-anim .cb-faro i:nth-of-type(2) { animation-delay: 3.6s; }
+.cb-anim .cb-faro i:nth-of-type(3) { animation-delay: 4s; }
+.cb-anim .cb-faro i:nth-of-type(4) { animation-delay: 4.4s; }
+.cb-anim .cb-faro i:nth-of-type(5) { animation-delay: 4.8s; }
+/* Fuera de pantalla, lo que se repite se pausa. */
+.cb-fuera .cb-ondas b, .cb-fuera .cb-faro i, .cb-fuera .cb-brillo { animation-play-state: paused; }
+/* Reducir movimiento: la vista final, quieta. */
+.cb-quieto .cb-punto { transform: scale(1); }
+.cb-quieto .cb-rayo, .cb-quieto .cb-brillo { transform: scaleY(1); opacity: 1; }
+.cb-quieto .cb-dir { opacity: 1; transform: translate(-50%, 0); }
+.cb-quieto .cb-ondas b:first-child { opacity: .6; transform: scale(.55); }
+
+@keyframes cbCae { 0% { transform: scale(0); } 60% { transform: scale(1.28); } 80% { transform: scale(.92); } 100% { transform: scale(1); } }
+@keyframes cbChoque { 0% { transform: scale(.1); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes cbSube { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes cbRespira { 0%, 100% { opacity: 1; } 50% { opacity: .68; } }
+@keyframes cbDir { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes cbOnda { 0% { transform: scale(.12); opacity: 0; } 6% { opacity: .95; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes cbChispa { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .95; } 50% { transform: translate(3px, -75px); } 85% { opacity: .9; } 100% { transform: translate(-2px, -150px); opacity: 0; } }
+@keyframes cbChispaTel { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .95; } 50% { transform: translate(3px, -52px); } 85% { opacity: .9; } 100% { transform: translate(-2px, -104px); opacity: 0; } }
+
 /* Teléfono: el mapa (380 px) arriba y la tarjeta sube encima. */
 @media (max-width: 700px) {
     .cb { height: auto; margin-top: 20px; }
-    .cb .cb-mapa { position: relative; height: 380px; }
-    .cb-mapa img, .cb-mapa video { object-position: 50% 50%; }
+    .cb .cb-mapa-caja { position: relative; height: 380px; }
+    .cb-final { object-position: 50% 50%; }
     .cb::after { bottom: auto; height: 380px; background: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 62%, #000 100%); }
-    .cb-credito { top: 10px; bottom: auto; }
+    .cb .mapboxgl-ctrl-bottom-left, .cb .mapboxgl-ctrl-bottom-right { bottom: 96px; }
     .cb-wrap { display: block; height: auto; margin-top: -90px; padding: 0 16px 10px; }
     .cb-tarjeta { width: 100%; padding: 26px 22px; }
     .cb-btn { flex: 1 1 100%; }
     .cb-listo .cb-tarjeta { transform: translateY(40px); }
+    .cb-faro .cb-dir { bottom: 126px; }
+    .cb-faro .cb-dir b { font-size: 14.5px; }
+    .cb-faro .cb-dir small { font-size: 11.5px; }
+    .cb-faro .cb-rayo { height: 110px; }
+    .cb-faro .cb-brillo { height: 130px; }
+    .cb-anim .cb-faro i { animation-name: cbChispaTel; }
 }
 @media (prefers-reduced-motion: reduce) {
     .cb-listo .cb-tarjeta, .cb-listo .cb-a { opacity: 1; transform: none; }

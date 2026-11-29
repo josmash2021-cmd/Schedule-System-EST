@@ -1,21 +1,19 @@
 /* ============================================================
    ElectronicST — "Visítanos" de la portada (#visitanos)
-   RENDIMIENTO (2026-11-29): el dueño reportó que la página se trababa.
-   El mapa 3D en vivo de Mapbox congelaba la página 5–6 s al cargar y
-   la tenía al 100 % de CPU mientras giraba. Como el mapa es solo
-   decorativo (no se toca), ahora es un VIDEO grabado del mismo mapa
-   (Mapbox Standard, noche a color) con la animación incluida:
-     1) visitanos-entrada-*.mp4 (5 s, una sola vez): la cámara baja,
-        cae el punto dorado, sube la luz y aparece la dirección.
-     2) visitanos-bucle-*.mp4 (6 s, en bucle sin salto): ondas,
-        chispas y la luz que respira; su primer cuadro = el último de 1.
-   El video lo decodifica la tarjeta de video: 60 cuadros por segundo
-   sin trabajo del procesador. Variantes "pc" (1920×720) y "tel"
-   (780×760, mapa de 380 px de alto en ≤700 px).
-   - Se descarga al acercarse (800 px antes).
-   - Fuera de pantalla se pausa; al volver sigue donde iba (no reinicia).
-   - Ahorro de datos, reducir movimiento o autoplay bloqueado (iPhone
-     en modo de bajo consumo): se queda la imagen final quieta.
+   Mapa de Mapbox EN VIVO (nítido en cualquier pantalla) pero liviano
+   (2026-11-29, tras "se traba", "se ve pixelado" y "quiero que gire"):
+   - Estilo clásico dark-v11 con colores de noche (azul marino, parques
+     verdes, agua azul, calles claras) y edificios 3D sencillos, en vez
+     del estilo Standard (luces, sombras y modelos 3D: congelaba ~2.6 s
+     al armarse y giraba a 19 cuadros/s). Medido con tarjeta de video
+     Intel Iris Plus: armado ~0.25 s, girando la página va a ~58 cuadros/s.
+   - El mapa se ARMA y APARECE (fundido) cuando el cliente llega a la
+     sección, no antes; solo el archivo de Mapbox se baja un poco antes.
+   - Entrada una vez: la cámara baja e inclina (3 s); cae el punto, sube
+     la luz dorada y aparece la dirección (animaciones CSS). Después gira
+     despacio (4°/s), redibujando el mapa a 30 por segundo. Fuera de
+     pantalla se pausa; al volver sigue donde iba (no se reinicia).
+   - Reducir movimiento: aparece en la vista final, quieta, sin giro.
    - "Abierto ahora / Cerrado" con la hora de Hoover (America/Chicago).
    - "Cómo llegar": Apple Maps en iPhone/iPad, Google Maps en lo demás.
    ============================================================ */
@@ -27,8 +25,10 @@
     var ES = (window.EST_LANG || document.documentElement.lang || 'en') === 'es';
     var T = function (es, en) { return ES ? es : en; };
     var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var ahorro = !!(navigator.connection && navigator.connection.saveData);
+    var TIENDA = [-86.7996, 33.3809];
     var DIRECCION = '3659 Lorna Rd Suite 157, Hoover, AL 35216';
+    var TOKEN = 'pk.eyJ1Ijoicm95YWxwdXJwbGVjb3JwIiwiYSI6ImNtdGwxcXptNzBtMHkyeW9rZGVrc2p1MnkifQ.RJxI_ihU92XRkJA5UWXY9A';
+    var MAPBOX = 'https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl';
 
     /* ---------- Abierto / cerrado (lun–sáb 10 a.m.–3 p.m., hora de Hoover) ---------- */
     function estado() {
@@ -62,66 +62,149 @@
     var hayIO = 'IntersectionObserver' in window;
     if (hayIO && !reducido) raiz.classList.add('cb-listo');
 
-    /* ---------- Video del mapa ---------- */
-    var entrada = raiz.querySelector('.cb-entrada');
-    var bucle = raiz.querySelector('.cb-bucle');
-    var usarVideo = !!(entrada && bucle && hayIO && !reducido && !ahorro && entrada.canPlayType && entrada.canPlayType('video/mp4'));
-    var cargado = false, visible = false, fase = 'espera';     // espera → entrada → bucle
-    var tamano = function () { return window.matchMedia('(max-width: 700px)').matches ? 'tel' : 'pc'; };
+    /* ---------- Mapa ---------- */
+    var cajaMapa = document.getElementById('cbMapa');
+    var tel = function () { return window.innerWidth <= 700; };
+    var mapa = null, jsListo = false, llego = false, visible = false, girando = false, rafGiro = null;
+    var Z0 = 13.2, P1 = 60, B0 = 30, B1 = -28, BAJADA = 3000, GIRO = 4;   // grados por segundo
+    var bearing = B1, velocidad = 0;
+    function zFinal() { return tel() ? 15.4 : 16; }
+    function margen() {
+        if (tel()) return { top: 190, bottom: 60, left: 0, right: 0 };
+        var tarjeta = raiz.querySelector('.cb-tarjeta').getBoundingClientRect();
+        var caja = raiz.getBoundingClientRect();
+        return { top: 40, bottom: 0, right: 0, left: Math.max(0, Math.min(caja.width * .6, tarjeta.right - caja.left + 20)) };
+    }
+    var suave = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    // Si el mapa no carga: una foto del mapa (solo se descarga en ese caso).
+    function sinMapa() {
+        if (raiz.classList.contains('cb-sin-mapa')) return;
+        raiz.classList.add('cb-sin-mapa');
+        var img = document.createElement('img');
+        img.className = 'cb-final'; img.alt = ''; img.decoding = 'async';
+        img.src = '/assets/img/visitanos/final-' + (tel() ? 'tel' : 'pc') + '.jpg';
+        cajaMapa.parentNode.insertBefore(img, cajaMapa);
+    }
 
-    function sinVideo() {
-        fase = 'quieto';
-        raiz.classList.remove('cb-video');
-        try { entrada.pause(); bucle.pause(); } catch (err) { /* nada */ }
+    function cargarMapbox() {
+        if (window.mapboxgl) { jsListo = true; return crear(); }
+        var css = document.createElement('link');
+        css.rel = 'stylesheet'; css.href = MAPBOX + '.css';
+        document.head.appendChild(css);
+        var js = document.createElement('script');
+        js.src = MAPBOX + '.js'; js.async = true;
+        js.onload = function () { jsListo = true; crear(); };
+        js.onerror = sinMapa;
+        document.head.appendChild(js);
     }
-    function cargar() {
-        if (cargado) return;
-        cargado = true;
-        var t = tamano();
-        entrada.poster = '/assets/img/visitanos/inicio-' + t + '.jpg';
-        entrada.src = '/assets/video/visitanos-entrada-' + t + '.mp4';
-        bucle.src = '/assets/video/visitanos-bucle-' + t + '.mp4';
-        entrada.preload = 'auto';
-        bucle.preload = 'auto';
-        entrada.addEventListener('loadeddata', function () { raiz.classList.add('cb-video-listo'); });
-        entrada.addEventListener('error', sinVideo);
-        bucle.addEventListener('error', sinVideo);
-        entrada.load(); bucle.load();
-    }
-    function reproducir(v) {
-        var pr = v.play();
-        if (pr && pr.catch) pr.catch(function () { if (v.paused) sinVideo(); });   // autoplay bloqueado
-    }
-    function seguir() {
-        if (!usarVideo || !cargado || !visible) return;
-        if (fase === 'espera') { fase = 'entrada'; reproducir(entrada); }
-        else if (fase === 'entrada') reproducir(entrada);
-        else if (fase === 'bucle') reproducir(bucle);
-    }
-    if (usarVideo) {
-        raiz.classList.add('cb-video');
-        // Al terminar la entrada, el bucle (cuyo primer cuadro es el último de la
-        // entrada) aparece encima en cuanto empieza a moverse: no se nota el cambio.
-        entrada.addEventListener('ended', function () {
-            fase = 'bucle';
-            bucle.currentTime = 0;
-            reproducir(bucle);
+
+    // Colores de noche sobre el estilo oscuro clásico y sin nombres de negocios.
+    function colorear() {
+        mapa.getStyle().layers.forEach(function (l) {
+            var id = l.id;
+            try {
+                if (/poi|transit|airport|ferry/.test(id) && l.type === 'symbol') { mapa.setLayoutProperty(id, 'visibility', 'none'); return; }
+                if (l.type === 'background') mapa.setPaintProperty(id, 'background-color', '#1b2134');
+                else if (l.type === 'fill' && /water/.test(id)) mapa.setPaintProperty(id, 'fill-color', '#173452');
+                else if (l.type === 'fill' && /(landuse|national-park|landcover|park)/.test(id)) {
+                    mapa.setPaintProperty(id, 'fill-color', ['match', ['get', 'class'], ['park', 'pitch', 'grass', 'wood', 'scrub', 'cemetery', 'golf_course', 'national_park', 'agriculture'], '#1f3d2d', '#1d2438']);
+                    mapa.setPaintProperty(id, 'fill-opacity', 1);
+                } else if (l.type === 'line' && /^(road|bridge|tunnel)/.test(id) && !/(case|casing|shield)/.test(id)) {
+                    mapa.setPaintProperty(id, 'line-color', /(motorway|trunk)/.test(id) ? '#7f8bb8' : (/(primary|secondary)/.test(id) ? '#5d6892' : '#434d72'));
+                } else if (l.type === 'line' && /(case|casing)/.test(id)) mapa.setPaintProperty(id, 'line-color', '#141927');
+                else if (l.type === 'symbol' && l.layout && l.layout['text-field']) {
+                    mapa.setPaintProperty(id, 'text-color', /road/.test(id) ? '#9aa3c4' : '#c9cfe4');
+                    mapa.setPaintProperty(id, 'text-halo-color', '#141927');
+                }
+            } catch (err) { /* capa sin esa propiedad */ }
         });
-        bucle.addEventListener('playing', function () { if (fase === 'bucle') raiz.classList.add('cb-en-bucle'); });
+        var etiqueta = (mapa.getStyle().layers.filter(function (l) { return l.type === 'symbol'; })[0] || {}).id;
+        try {
+            mapa.addLayer({ id: 'cb-edificios', type: 'fill-extrusion', source: 'composite', 'source-layer': 'building', minzoom: 14,
+                paint: { 'fill-extrusion-color': '#2c3453', 'fill-extrusion-height': ['coalesce', ['get', 'height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0], 'fill-extrusion-opacity': .92 } }, etiqueta);
+        } catch (err) { /* sin edificios: el mapa sigue */ }
     }
 
-    if (!hayIO) { raiz.classList.add('cb-in'); return; }
-    // Se descarga al acercarse.
+    // Se arma solo cuando el cliente llegó y el archivo de Mapbox ya está.
+    function crear() {
+        if (mapa || !llego || !jsListo) return;
+        var final = reducido;
+        try {
+            mapboxgl.accessToken = TOKEN;
+            mapa = new mapboxgl.Map({
+                container: cajaMapa, style: 'mapbox://styles/mapbox/dark-v11',
+                center: TIENDA, zoom: final ? zFinal() : Z0, pitch: final ? P1 : 0, bearing: final ? B1 : B0,
+                interactive: false, attributionControl: true, fadeDuration: 0
+            });
+        } catch (err) { return sinMapa(); }
+        mapa.on('error', function () { /* teselas que fallan: el mapa sigue */ });
+
+        var ondas = document.createElement('div');
+        ondas.className = 'cb-ondas';
+        ondas.innerHTML = '<b></b><b></b><b></b><s></s>';
+        var faro = document.createElement('div');
+        faro.className = 'cb-faro';
+        faro.innerHTML = '<span class="cb-brillo"></span><span class="cb-rayo"></span><i></i><i></i><i></i><i></i><i></i><span class="cb-punto"></span>' +
+            '<span class="cb-dir"><b>3659 Lorna Rd, Suite 157</b><small>Hoover, AL 35216</small></span>';
+
+        mapa.on('style.load', function () {
+            colorear();
+            mapa.jumpTo({ padding: margen() });
+            new mapboxgl.Marker({ element: ondas, pitchAlignment: 'map', rotationAlignment: 'map' }).setLngLat(TIENDA).addTo(mapa);
+            new mapboxgl.Marker({ element: faro, anchor: 'bottom', offset: [0, 8] }).setLngLat(TIENDA).addTo(mapa);
+        });
+        mapa.once('idle', function () {
+            raiz.classList.add('cb-mapa-listo');          // aparece con un fundido
+            if (final) { raiz.classList.add('cb-quieto'); return; }
+            raiz.classList.add('cb-anim');
+            mapa.easeTo({ center: TIENDA, zoom: zFinal(), pitch: P1, bearing: B1, duration: BAJADA, easing: suave, essential: true });
+            mapa.once('moveend', function () { girando = true; arrancarGiro(); });
+        });
+        var cambio = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(cambio);
+            cambio = setTimeout(function () { if (mapa) mapa.jumpTo({ padding: margen() }); }, 150);
+        });
+    }
+
+    // Giro lento: arranca suave y redibuja el mapa a 30 por segundo.
+    function arrancarGiro() {
+        if (!girando || !visible || rafGiro !== null) return;
+        var ultimo = null, ultimoDibujo = 0;
+        rafGiro = requestAnimationFrame(function paso(ts) {
+            if (!visible) { rafGiro = null; return; }
+            if (ultimo !== null) {
+                var dt = Math.min(100, ts - ultimo);
+                velocidad = Math.min(GIRO, velocidad + GIRO * dt / 1500);
+                bearing += velocidad * dt / 1000;
+            }
+            ultimo = ts;
+            if (ts - ultimoDibujo >= 31) { ultimoDibujo = ts; mapa.setBearing(bearing); }
+            rafGiro = requestAnimationFrame(paso);
+        });
+    }
+
+    if (!hayIO) { raiz.classList.add('cb-in'); llego = true; visible = true; cargarMapbox(); return; }
+    // El archivo de Mapbox se baja un poco antes (en un rato libre) para no hacer esperar.
     var cerca = new IntersectionObserver(function (es) {
         if (!es[0].isIntersecting) return;
         cerca.disconnect();
-        if (usarVideo) { cargar(); seguir(); }
-    }, { rootMargin: '800px 0px' });
+        var bajar = function () { cargarMapbox(); };
+        if ('requestIdleCallback' in window) requestIdleCallback(bajar, { timeout: 2000 }); else setTimeout(bajar, 300);
+    }, { rootMargin: '1200px 0px' });
     cerca.observe(raiz);
-    // Corre solo mientras se ve; fuera de pantalla se pausa y luego sigue.
+    // El mapa se arma y aparece cuando el cliente llega (60 % del mapa a la vista).
+    var llegada = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        llegada.disconnect();
+        llego = true;
+        crear();
+    }, { threshold: 0.6 });
+    llegada.observe(cajaMapa);
+    // Tarjeta al verse; giro y animaciones se pausan fuera de pantalla.
     new IntersectionObserver(function (es) {
         visible = es[0].isIntersecting;
-        if (visible) { raiz.classList.add('cb-in'); seguir(); }
-        else if (usarVideo) { entrada.pause(); bucle.pause(); }
-    }, { threshold: 0.35 }).observe(raiz);
+        raiz.classList.toggle('cb-fuera', !visible);
+        if (visible) { raiz.classList.add('cb-in'); arrancarGiro(); }
+    }, { threshold: 0.15 }).observe(raiz);
 })();
