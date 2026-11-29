@@ -152,6 +152,14 @@ cambies estructura, flujos o convenciones.
   se crea y aparece cuando el cliente llega, la cámara baja, cae el punto, sube
   la luz dorada con la dirección arriba y luego gira despacio (pausa fuera de
   pantalla, no se reinicia). Detalle en MEMORIA.md §3.
+- **Cierre de citas del inicio (2026-11-29, opción A del dueño):** la vieja
+  `.cta-banner` del inicio (logo grande, 3 botones iguales, QR siempre, "sigue
+  disponible", SMS al (205)) se cambió por `.ci` (`assets/cierre.css`): un
+  solo botón "Reservar cita", WhatsApp y mensaje al (385) 461-2042 como
+  enlaces, QR solo en la computadora, brillo dorado; entra uno tras otro con
+  el `.reveal` del sitio (`--d`). OJO: las páginas de producto y
+  `products.html` siguen con su propia `.cta-banner` (textos distintos y SMS
+  al (205)).
 - **Carrusel de productos (2026-11-29):** reemplazó el capítulo del iPhone
   16 Pro en `index.html` (`#carrusel`, "Disponibles hoy"), con
   `assets/carrusel.css|js` (prefijo `pc-`). Tarjetas copiadas de
