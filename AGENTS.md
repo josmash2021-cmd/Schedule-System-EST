@@ -194,6 +194,20 @@ cambies estructura, flujos o convenciones.
   nombre "ElectronicST" gigante que se desvanece en dorado, y © año · Términos
   · Privacidad · pago seguro · envío a todo EE. UU. Si agregas una página,
   copia el mismo bloque y enlaza `pie.css`/`pie.js`. Detalle en MEMORIA.md §3.
+- **Carrito (`cart.html`, opción C del dueño, 2026-11-30):** `assets/carrito.css`
+  (prefijo `ca-`) + `cart.js` (`itemHTML`, `renderCartPage`): fondo negro,
+  "← Seguir comprando", equipo SIN caja entre líneas (un solo precio,
+  condición en dorado), confianza (garantía / envío con rastreo / dudas) con
+  íconos sólidos dorados, **"También te puede interesar"** (hasta 3 equipos
+  sacados de `/products` — mismas `.pr-card` con su botón de carrito —, sin
+  vendidos ni stock 0 en `/api/stock` ni lo que ya está en el carrito; "+" lo
+  agrega), resumen fijo con "Pagar con tarjeta", logos de pago
+  (`assets/img/pago/metodos.svg`: Visa, Mastercard, Amex, Discover, Apple
+  Pay, Google Pay, Klarna — formas de Simple Icons, CC0), PayPal, código de
+  descuento plegado y "Recoger en la tienda". Teléfono: barra fija con total
+  y "Pagar" (`#caBarra`, se esconde cuando se ve el botón del resumen; sube
+  el botón del chat). Los ids que usa `cart.js` (cartItems, cartTotal,
+  checkoutBtn, paypalButtons, promoInput…) se mantienen.
 - **Carrusel de productos (2026-11-29):** reemplazó el capítulo del iPhone
   16 Pro en `index.html` (`#carrusel`, "Disponibles hoy"), con
   `assets/carrusel.css|js` (prefijo `pc-`). Tarjetas copiadas de

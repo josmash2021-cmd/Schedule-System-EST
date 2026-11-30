@@ -720,6 +720,21 @@ aplica porque tiene tienda en Hoover). Ahora `server/lib/impuestos.js`:
   pbsolutionusa.com, los recibos de Stripe y apagar Banco/Cripto.
 - Falta del dueño: confirmar con su contador; lo de arriba en el Dashboard.
 
+### Carrito nuevo (2026-11-30, opción C del dueño)
+Se eligió entre A (claro y con confianza), B (estilo Apple) y C (A +
+sugerencias) en la página de muestra. Ver AGENTS.md ("Carrito"). Detalles:
+- Antes: precio dos veces, "Condición: Excelente" en recuadro, 5 botones
+  iguales, nada de confianza, código de descuento siempre abierto, en el
+  teléfono las tarjetas tocaban el borde derecho y había que bajar todo
+  para pagar; fondo de seda.
+- `.carrito .cart-item` pisa el estilo de tarjeta de `site-v3.css` (sin
+  borde ni fondo, solo línea abajo); el cajón (`cd-`) no cambió.
+- Las sugerencias leen `/products` con `DOMParser` (una vez por visita) y
+  reusan los `data-*` del botón `.add-cart-card`; si cambia el HTML de
+  `products.html`, revisar `cargarSugerencias()` en `cart.js`.
+- Los logos de pago: el dueño pidió logos en vez de los nombres. Las
+  tarjetas eran un recorte borroso de Stripe; ahora todo es un SVG propio.
+
 ## 4. Backend Express (`server/`) — el vivo
 
 - `index.js`: CORS (`CORS_ORIGIN`, default `*`), JSON, `/api/health`, monta
