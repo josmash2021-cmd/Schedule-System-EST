@@ -260,6 +260,8 @@ el precio grande (`#priceAmount`) y la nota (`#priceNote`) se actualizan
 y el item del carrito guarda `cond` (id `macbook-air-13-<cond>`: cada
 condición es una línea separada del carrito, con badge dorado
 `.cart-item-cond` en la página del carrito).
+(HISTORIAL — se reemplazó el 2026-11-30 por la opción A, ver "Páginas de
+producto rehechas"; `flyToCart`/`restoreBtn` ya no existen.)
 Animación coreografiada al agregar (WAAPI, `flyToCart` en cart.js): el
 botón se morfa a un círculo y la bolsa SE DIBUJA trazo a trazo
 (stroke-dash draw-on: cuerpo → línea media → asa, ~500/150/230 ms), la
@@ -765,8 +767,17 @@ A ("Compra clara") entre A/B (estilo Apple)/C (pestañas). Ver AGENTS.md.
   usan otros scripts se conservan: `#addToCart` (cart.js, stock-sync.js),
   `#priceAmount`/`#priceNote` (selector de condición y stock-sync),
   `.condition-options` (MacBook Air 13), `.card-badge` y `data-inv`.
-- La animación vieja de "agregar al carrito" (`flyToCart` en cart.js) tarda
-  ~2.6 s antes de guardar el equipo (las pruebas deben esperar).
+- **Animación al agregar (opción A del dueño, entre Hoy/A/B/C):** "✓ Agregado"
+  dorado + fotito que vuela al carrito (~0.7 s; el equipo se guarda al
+  LLEGAR, las pruebas esperan ~1 s). B era solo la confirmación y C la foto
+  grande encogiéndose; se descartaron. OJO: en el teléfono `.nav-cart` está
+  dentro de `.nav-links` cerrado (opacidad 0, pero con tamaño): por eso
+  `rectVisible()` revisa la opacidad de los padres y si no se ve vuela a
+  `.burger` (la vieja volaba a un punto invisible). Si se toca la barra del
+  teléfono con el botón fuera de pantalla, la foto sale de la barra.
+  Pruebas con Playwright: PayPal abre marcos about:blank del mismo origen y un
+  `addInitScript` que borre `est_cart` corre también ahí y vacía el carrito —
+  limitarlo a `window.top === window`.
 - La barra del teléfono (`#ppBarra`) solo toca el botón real; se esconde si
   el equipo está vendido (MutationObserver sobre `.pp-acc`).
 

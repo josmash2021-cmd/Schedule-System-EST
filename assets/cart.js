@@ -137,139 +137,81 @@
         updateBadge(false);
     }
 
-    /* ---------- Botón "Agregar al carrito": animación coreografiada ----------
-       1) El botón se transforma en una bolsa dorada.
-       2) El producto aparece y cae dentro de la bolsa (rebote al recibir).
-       3) La bolsa vuela en arco hasta el icono del carrito en el nav.
-       4) El icono recibe el golpe y sube el contador (ahí se guarda el item). */
-    function restoreBtn(btn, label, rect, off) {
-        // Regreso fluido SIN flash: la bolsa se retira mientras el botón
-        // está oculto, y el botón se expande de vuelta desde opacidad 0,
-        // creciendo desde el centro del círculo
-        var bag = btn.querySelector('.atc-bag');
-        if (bag) bag.remove();
-        btn.style.visibility = 'visible';
-        btn.style.opacity = '0';
-        label.animate([{ opacity: '0' }, { opacity: '1' }], { duration: 240, delay: 200, easing: 'ease-out', fill: 'forwards' });
-        var back = btn.animate([
-            { left: (off.x + off.dx) + 'px', top: (off.y + off.dy) + 'px', width: '60px', height: '60px', borderRadius: '50%', opacity: '0' },
-            { left: off.x + 'px', top: off.y + 'px', width: rect.width + 'px', height: rect.height + 'px', borderRadius: '999px', opacity: '1' }
-        ], { duration: 440, delay: 90, easing: 'cubic-bezier(.3,1.25,.4,1)', fill: 'forwards' });
-        back.onfinish = function () {
-            btn.getAnimations().forEach(function (a) { a.cancel(); });
-            label.getAnimations().forEach(function (a) { a.cancel(); });
-            btn.style.cssText = '';
-            label.style.cssText = '';
-            if (bag) bag.remove();
-            btn.disabled = false;
-        };
+    /* ---------- Botón "Agregar al carrito" (opción A del dueño, 2026-11-30) ----------
+       El botón se pone dorado con "✓ Agregado", una fotito del equipo vuela en
+       curva del botón al ícono del carrito (en el teléfono, al botón del menú:
+       ahí el carrito vive dentro del menú cerrado), el ícono da un saltito y se
+       abre el mini-carrito. ~0.7 s. Con prefers-reduced-motion solo cambia el
+       botón y se abre el mini-carrito. */
+    var SIN_MOVIMIENTO = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Rect del elemento solo si de verdad se ve (el menú cerrado del teléfono
+    // tiene tamaño pero opacidad 0).
+    function rectVisible(el) {
+        if (!el) return null;
+        var r = el.getBoundingClientRect();
+        if (!(r.width > 0 && r.height > 0)) return null;
+        for (var e = el; e && e !== document.body; e = e.parentElement) {
+            var cs = getComputedStyle(e);
+            if (cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return null;
+        }
+        return r;
     }
-
-    function flyToCart(btn, finish) {
-        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced) { finish(); return; }
-        var cartIcon = document.querySelector('.nav-cart');
-        var iconRect = cartIcon ? cartIcon.getBoundingClientRect() : null;
-        var canFly = !!(iconRect && iconRect.width > 0 && iconRect.height > 0);
-
-        var rect = btn.getBoundingClientRect();
-        var cx = rect.left + rect.width / 2;
-        var cy = rect.top + rect.height / 2;
-        var parent = btn.parentElement;
-        var prect = parent.getBoundingClientRect();
-        parent.style.position = 'relative';
-        var baseX = rect.left - prect.left;
-        var baseY = rect.top - prect.top;
-        // Desplazamiento para que el círculo colapse hacia el CENTRO del botón
-        var off = { x: baseX, y: baseY, dx: (rect.width - 60) / 2, dy: (rect.height - 60) / 2 };
-        btn.style.cssText += ';position:absolute;left:' + baseX + 'px;top:' + baseY + 'px;width:' + rect.width + 'px;height:' + rect.height + 'px;margin:0;padding:0;z-index:70;display:flex;align-items:center;justify-content:center;';
-        btn.disabled = true;
-        var label = btn.querySelector('span');
-        label.style.transition = 'opacity .15s';
-        label.style.opacity = '0';
-
-        // 1) Morph: botón → círculo, y la bolsa SE DIBUJA trazo a trazo
-        btn.insertAdjacentHTML('beforeend', '<svg class="atc-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>');
-        var bag = btn.querySelector('.atc-bag');
-        btn.animate([
-            { left: off.x + 'px', top: off.y + 'px', width: rect.width + 'px', height: rect.height + 'px', borderRadius: '999px' },
-            { left: (off.x + off.dx) + 'px', top: (off.y + off.dy) + 'px', width: '60px', height: '60px', borderRadius: '50%' }
-        ], { duration: 440, delay: 120, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
-        // La bolsa se "arma" dibujándose: cuerpo → línea media → asa
-        var drawTimes = [[400, 500], [900, 150], [1050, 230]];
-        bag.querySelectorAll('path').forEach(function (p, i) {
-            var len = p.getTotalLength();
-            p.style.strokeDasharray = len + ' ' + len;
-            p.style.strokeDashoffset = len;
-            var t = drawTimes[i] || [1050, 230];
-            p.animate([
-                { strokeDashoffset: len },
-                { strokeDashoffset: 0 }
-            ], { duration: t[1], delay: t[0], easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
-        });
-        bag.style.opacity = '1';
-
-        // 2) El producto cae dentro de la bolsa
-        var size = 104;
+    function destinoCarrito() {
+        var icono = document.querySelector('.nav-cart');
+        var r = rectVisible(icono);
+        if (r) return { el: icono, r: r };
+        var burger = document.querySelector('.burger');
+        var rb = rectVisible(burger);
+        if (rb) return { el: burger, r: rb };
+        return null;
+    }
+    function marcarAgregado(btn) {
+        if (!btn || btn.classList.contains('atc-ok')) return;
+        var antes = btn.innerHTML;
+        btn.classList.add('atc-ok');
+        btn.innerHTML = '<svg class="atc-ok-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>' + T('Agregado', 'Added') + '</span>';
+        if (!SIN_MOVIMIENTO.matches) btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(.95)' }, { transform: 'scale(1)' }], { duration: 280, easing: 'ease-out' });
+        setTimeout(function () {
+            if (!btn.classList.contains('atc-ok')) return;
+            btn.classList.remove('atc-ok');
+            btn.innerHTML = antes;
+        }, 1900);
+    }
+    function volarFoto(src, desde, dest, listo) {
         var img = document.createElement('img');
-        img.src = btn.dataset.img;
+        img.src = src;
         img.alt = '';
         img.setAttribute('aria-hidden', 'true');
-        img.style.cssText = 'position:fixed;left:' + (cx - size / 2) + 'px;top:' + (cy - 186) + 'px;width:' + size + 'px;height:' + size + 'px;object-fit:cover;border-radius:18px;z-index:80;opacity:0;pointer-events:none;box-shadow:0 18px 44px rgba(0,0,0,.55);';
+        img.style.cssText = 'position:fixed;left:' + desde.left + 'px;top:' + desde.top + 'px;width:' + desde.width + 'px;height:' + desde.height + 'px;object-fit:cover;border-radius:16px;z-index:95;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.5);will-change:transform;';
         document.body.appendChild(img);
+        var dx = dest.r.left + dest.r.width / 2 - (desde.left + desde.width / 2);
+        var dy = dest.r.top + dest.r.height / 2 - (desde.top + desde.height / 2);
+        var s = 22 / Math.max(desde.width, desde.height);
         img.animate([
-            { opacity: 0, transform: 'translateY(-14px) scale(1.06)' },
-            { opacity: 1, transform: 'translateY(0) scale(1)' }
-        ], { duration: 240, delay: 1280, easing: 'ease-out', fill: 'forwards' });
-        img.animate([
-            { transform: 'translateY(0) scale(1)', opacity: 1 },
-            { transform: 'translateY(126px) scale(.1)', opacity: .9 }
-        ], { duration: 360, delay: 1520, easing: 'cubic-bezier(.55,0,.85,.36)', fill: 'forwards' });
-        // rebote de la bolsa al recibir el producto
-        btn.animate([
-            { transform: 'scale(1,1)' },
-            { transform: 'scale(1.08,.82)' },
-            { transform: 'scale(.96,1.06)' },
-            { transform: 'scale(1,1)' }
-        ], { duration: 240, delay: 1740, easing: 'ease-out' });
-
-        // 3) Vuelo de la bolsa al icono del carrito
-        setTimeout(function () {
+            { transform: 'translate(0,0) scale(1)', opacity: 1 },
+            { transform: 'translate(' + (dx * .42) + 'px,' + (dy * .42 - 80) + 'px) scale(' + (s + (1 - s) * .4) + ')', opacity: 1, offset: .5 },
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: .5 }
+        ], { duration: 720, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }).onfinish = function () {
             img.remove();
-            if (!canFly) {
-                // Icono no visible (menú móvil cerrado): salida local elegante
-                btn.animate([{ opacity: '1' }, { opacity: '0' }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).onfinish = function () {
-                    finish();
-                    restoreBtn(btn, label, rect, off);
-                };
-                return;
-            }
-            var clone = document.createElement('div');
-            clone.setAttribute('aria-hidden', 'true');
-            clone.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
-            clone.style.cssText = 'position:fixed;left:' + (cx - 30) + 'px;top:' + (cy - 30) + 'px;width:60px;height:60px;border-radius:50%;background:rgba(16,14,9,.96);border:1px solid rgba(212,175,55,.55);display:flex;align-items:center;justify-content:center;z-index:90;color:#d4af37;box-shadow:0 14px 34px rgba(0,0,0,.55);pointer-events:none;';
-            clone.firstChild.style.cssText = 'width:26px;height:26px;';
-            document.body.appendChild(clone);
-            btn.style.visibility = 'hidden';
-
-            var tx = iconRect.left + iconRect.width / 2 - cx;
-            var ty = iconRect.top + iconRect.height / 2 - cy;
-            clone.animate([
-                { transform: 'translate(0,0) scale(1)', opacity: 1, offset: 0 },
-                { transform: 'translate(' + tx * .5 + 'px,' + (ty * .5 - 72) + 'px) scale(.72)', opacity: 1, offset: .55 },
-                { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.22)', opacity: .85, offset: 1 }
-            ], { duration: 720, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards' }).onfinish = function () {
-                clone.remove();
-                // 4) Golpe en el icono + contador
-                cartIcon.animate([
-                    { transform: 'scale(1)' },
-                    { transform: 'scale(1.3)' },
-                    { transform: 'scale(1)' }
-                ], { duration: 380, easing: 'cubic-bezier(.34,1.56,.64,1)' });
-                finish();
-                restoreBtn(btn, label, rect, off);
-            };
-        }, 1900);
+            dest.el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+            listo();
+        };
+    }
+    function animarAgregar(btn, item, listo) {
+        if (btn._atcVolando) return;            // dos toques seguidos = una sola vez
+        btn._atcVolando = true;
+        var fin = function () { btn._atcVolando = false; listo(); };
+        marcarAgregado(btn);
+        var barra = document.getElementById('ppBarraBtn');
+        if (barra && barra !== btn) marcarAgregado(barra);
+        var dest = SIN_MOVIMIENTO.matches ? null : destinoCarrito();
+        if (!dest || !item.img) { setTimeout(fin, 200); return; }
+        // Si el botón principal quedó fuera de la pantalla (se tocó la barra
+        // del teléfono), la foto sale de la barra.
+        var r = btn.getBoundingClientRect();
+        if ((r.bottom < 0 || r.top > window.innerHeight) && barra) r = barra.getBoundingClientRect();
+        var t = 64;
+        volarFoto(item.img, { left: r.left + r.width / 2 - t / 2, top: r.top + r.height / 2 - t / 2, width: t, height: t }, dest, fin);
     }
 
     /* ---------- Selector de condición (página de producto) ---------- */
@@ -333,7 +275,7 @@
                     freeShip: btn.dataset.ship === '0'
                 };
                 if (btn.classList.contains('add-cart-card')) quickAddCard(btn, item);
-                else flyToCart(btn, function () { addItem(item); openCartDrawer(item); });
+                else animarAgregar(btn, item, function () { addItem(item); openCartDrawer(item); });
             });
         });
     }

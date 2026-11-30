@@ -205,6 +205,14 @@ cambies estructura, flujos o convenciones.
   tiene" en lista sin cajas; otros equipos desde `/products`; el cierre `.ci`
   del inicio; barra fija de compra en el teléfono. `stock-sync.js` sigue
   marcando Vendido/Queda 1 por `data-inv` (en `.pp-top`).
+- **Al tocar "Agregar al carrito" (opción A del dueño, 2026-11-30):** el
+  botón (y la barra del teléfono) se pone dorado con "✓ Agregado" 2 s, una
+  fotito del equipo vuela en curva al ícono del carrito — en el teléfono al
+  botón del menú, porque ahí el carrito vive en el menú cerrado — que da un
+  saltito, y se abre el mini-carrito (~0.7 s). `animarAgregar` en `cart.js`
+  (+ `.atc-ok` en `producto.css`); reemplazó la bolsa vieja de 2.6 s
+  (`flyToCart`, borrada). Toques seguidos = una sola vez. Los botones
+  redondos de las tarjetas usan `quickAddCard` (sin cambio).
 - **La foto viaja (transición de elemento compartido, 2026-11-30):** cada foto
   de producto lleva `style="view-transition-name: prod-<página>;
   view-transition-class: producto"` en `products.html`, en el carrusel del
