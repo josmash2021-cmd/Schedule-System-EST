@@ -1,0 +1,113 @@
+/* ============================================================
+   ElectronicST — Página de productos (products.html, prefijo pr-)
+   Rediseño aprobado por el dueño (2026-11-29): fondo negro puro,
+   encabezado con 4 razones, filtros con números (abre en "Todos"),
+   primero lo disponible con "Ordenar por", las mismas tarjetas del
+   carrusel del inicio, 2 por fila en el teléfono, vendidos al final en
+   una fila pequeña y un cierre "¿No encuentras lo que buscas?".
+   El reparto disponibles/vendidos lo hace assets/productos.js con el
+   inventario del panel (/api/stock).
+   ============================================================ */
+.pr-cab { text-align: center; padding: 150px 24px 10px; }
+.pr-cab h1 { font-size: clamp(40px, 6vw, 72px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; margin: 14px 0 16px; }
+.pr-cab p { color: var(--muted); font-size: 18px; line-height: 1.55; max-width: 36em; margin: 0 auto; }
+.pr-confianza { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 30px; margin: 28px 0 0; padding: 0; }
+.pr-confianza li { display: flex; align-items: center; gap: 9px; color: #d4d4d8; font-size: 14.5px; font-weight: 500; }
+.pr-confianza svg { width: 19px; height: 19px; color: #c8a24b; }
+
+.pr-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 50px auto 22px; }
+.pr-pills { display: flex; flex-wrap: wrap; gap: 8px; min-height: 42px; }
+.pr-pill { font: inherit; font-size: 14.5px; font-weight: 600; color: #d4d4d8; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12); border-radius: 999px; padding: 9px 16px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.pr-pill:hover { border-color: rgba(255, 255, 255, .3); }
+.pr-pill b { color: #c8a24b; font-weight: 700; margin-left: 4px; }
+.pr-pill.on { background: #fff; color: #000; border-color: #fff; }
+.pr-pill.on b { color: #8a6a1f; }
+.pr-orden { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+.pr-orden select { font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: #0c0c0f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c8a24b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 14px no-repeat; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; padding: 9px 38px 9px 16px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.pr-orden select option { background: #0c0c0f; color: #fff; }
+
+/* Mientras se lee el inventario (máx. ~1.2 s) la cuadrícula espera y luego entra con fundido. */
+.pr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; transition: opacity .5s ease; }
+.pr-cargando .pr-grid { opacity: 0; }
+.pr-card { position: relative; display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; background: linear-gradient(180deg, #17171c 0%, #0c0c0f 100%); border: 1px solid rgba(255, 255, 255, .09); box-shadow: 0 30px 60px -32px rgba(0, 0, 0, .95); transition: transform .5s var(--ease), border-color .4s; }
+.pr-card:hover { transform: translateY(-5px); border-color: rgba(255, 255, 255, .2); }
+.pr-card[hidden] { display: none; }
+.pr-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.pr-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.pr-media { position: relative; aspect-ratio: 4 / 3.4; overflow: hidden; background: #111; }
+.pr-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .9s var(--ease); }
+.pr-card:hover .pr-media img { transform: scale(1.05); }
+.pr-media::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 36%; background: linear-gradient(180deg, transparent, rgba(12, 12, 15, .7)); }
+.pr-badge { position: absolute; top: 14px; left: 14px; z-index: 1; background: #fff; color: #0a0a0c; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 5px 11px; border-radius: 999px; }
+.pr-badge:empty { display: none; }
+.pr-hot { color: #e26a00; }
+.pr-body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 16px 22px 20px; }
+.pr-cat { font-size: 11.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+.pr-body h3 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 0; }
+.pr-frase { color: #c9c9cf; font-size: 14.5px; line-height: 1.45; margin: 0; }
+.pr-specs { color: var(--muted); font-size: 13.5px; margin: 0; }
+.pr-pie { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; }
+.pr-precio { display: flex; flex-direction: column; gap: 2px; }
+.pr-precio b { font-size: 25px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.pr-precio small { font-size: 12.5px; color: var(--muted); }
+.pr-precio .pr-envio { color: #d4b062; }
+/* Botón de carrito redondo (encima del enlace de la tarjeta). cart.js lo usa por .add-cart-card. */
+.pr-carro { position: relative; z-index: 2; flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: #000; display: grid; place-items: center; cursor: pointer; transition: transform .2s var(--ease); }
+.pr-carro:hover { transform: scale(1.06); }
+.pr-carro svg { width: 21px; height: 21px; grid-area: 1 / 1; }
+.pr-carro .atc-spin, .pr-carro .atc-done { grid-area: 1 / 1; position: static; margin: 0; }
+.pr-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.pr-vendidos { margin: 70px auto 0; }
+.pr-vendidos[hidden] { display: none; }
+.pr-vendidos h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 6px; }
+.pr-vendidos > p { color: var(--muted); font-size: 15.5px; margin: 0 0 18px; }
+.pr-vendidos > p a { color: #fff; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(200, 162, 75, .7); }
+.pr-fila { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.pr-fila::-webkit-scrollbar { display: none; }
+.pr-vend { flex: 0 0 230px; display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: #0f0f12; border: 1px solid rgba(255, 255, 255, .07); text-decoration: none; color: #fff; }
+.pr-vend img { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; filter: grayscale(1) brightness(.75); flex: none; }
+.pr-vend > span { display: grid; gap: 2px; min-width: 0; }
+.pr-vend b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-vend small { font-size: 12.5px; color: var(--muted); }
+
+.pr-fin { text-align: center; margin: 90px auto 20px; }
+.pr-fin h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -.035em; margin: 0 0 12px; }
+.pr-fin p { color: var(--muted); font-size: 17px; margin: 0 auto 26px; max-width: 30em; }
+.pr-fin .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.pr-btn { display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 26px; border-radius: 999px; font-weight: 600; font-size: 15.5px; text-decoration: none; transition: transform .25s var(--ease); }
+.pr-btn:hover { transform: translateY(-2px); }
+.pr-btn svg { width: 19px; height: 19px; }
+.pr-btn.b { background: #fff; color: #000; }
+.pr-btn.o { background: rgba(255, 255, 255, .06); color: #fff; border: 1px solid rgba(255, 255, 255, .16); }
+
+@media (max-width: 900px) { .pr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Teléfono: 2 por fila, tarjetas compactas (foto, nombre, precio, carrito). */
+@media (max-width: 700px) {
+    .pr-cab { padding-top: 120px; }
+    .pr-cab p { font-size: 16px; }
+    .pr-confianza { gap: 10px 18px; }
+    .pr-confianza li { font-size: 13px; }
+    .pr-barra { margin-top: 34px; }
+    .pr-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+    .pr-pills::-webkit-scrollbar { display: none; }
+    .pr-pill { flex: none; }
+    .pr-orden { width: 100%; justify-content: flex-end; }
+    .pr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .pr-card { border-radius: 20px; }
+    .pr-card:hover { transform: none; }
+    .pr-media { aspect-ratio: 1; }
+    .pr-badge { top: 10px; left: 10px; font-size: 9.5px; padding: 4px 9px; }
+    .pr-body { padding: 12px 13px 14px; gap: 4px; }
+    .pr-cat, .pr-frase, .pr-specs { display: none; }
+    .pr-body h3 { font-size: 15px; }
+    .pr-precio b { font-size: 19px; }
+    .pr-precio small { font-size: 11.5px; }
+    .pr-recoge { display: none; }
+    .pr-carro { width: 38px; height: 38px; }
+    .pr-carro svg { width: 18px; height: 18px; }
+    .pr-btn { flex: 1 1 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pr-grid, .pr-card, .pr-media img, .pr-btn, .pr-carro { transition: none; }
+}

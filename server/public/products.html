@@ -19,9 +19,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
     <link rel="stylesheet" href="assets/site-v3.css">
+    <link rel="stylesheet" href="assets/productos.css">
     <script src="assets/i18n.js"></script>
 </head>
-<body>
+<body class="fondo-negro">
     <nav class="nav">
         <div class="container nav-inner">
             <a href="/" class="brand">
@@ -41,371 +42,226 @@
         </div>
     </nav>
 
-    <main>
-        <header class="page-hero container">
+    <main id="prProductos">
+        <!-- Página de productos rediseñada (2026-11-29, aprobada por el dueño): assets/productos.css|js.
+             Lo vendido (inventario del panel) pasa solo a "Vendidos recientemente". -->
+        <header class="pr-cab container">
             <span class="eyebrow" data-en="Catalog">Catálogo</span>
             <h1 data-en="Choose your next device.">Elige tu próximo equipo.</h1>
-            <p data-en="MacOS, iOS, tablet, and iPhone devices all in one place. Schedule a visit and we'll have the ideal device ready for you.">Equipos MacOS, iOS, tablets e iPhone en un solo lugar. Agenda tu visita y te preparamos el equipo ideal.</p>
+            <p data-en="MacBook, Windows laptops, iPad, iPhone and audio, all checked in our shop. We ship it to you, or pick it up in Hoover.">MacBook, laptops Windows, iPad, iPhone y audio, todos revisados en nuestro taller. Te lo enviamos o lo recoges en Hoover.</p>
+            <ul class="pr-confianza">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3-3a6 6 0 0 1-7.9 7.9l-6.4 6.4a2.1 2.1 0 0 1-3-3l6.4-6.4a6 6 0 0 1 7.9-7.9z"/></svg><span data-en="Checked in our shop">Revisados en nuestro taller</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg><span data-en="30-day warranty">Garantía de 30 días</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 16.5v-9A1.5 1.5 0 0 1 4 6h8a1.5 1.5 0 0 1 1.5 1.5v10"/><path d="M13.5 10h3.4a2 2 0 0 1 1.7 1l1.9 3.2a2 2 0 0 1 .3 1v1.3a1 1 0 0 1-1 1h-.8M2.5 16.5a1 1 0 0 0 1 1h1.5M9 17.5h6"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg><span data-en="We ship anywhere in the U.S.">Envío a todo EE. UU.</span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-en="Free pickup in Hoover">Recoge gratis en Hoover</span></li>
+            </ul>
         </header>
 
-        <div class="filters" role="tablist" aria-label="Filtrar productos" data-en-aria="Filter products">
-            <span class="filter-pill" aria-hidden="true"></span>
-            <button class="filter-btn" data-filter="all" role="tab" data-en="All">Todos</button>
-            <button class="filter-btn active" data-filter="macos" role="tab" data-en="MacOS">MacOS</button>
-            <button class="filter-btn" data-filter="windows" role="tab" data-en="Windows">Windows</button>
-            <button class="filter-btn" data-filter="tablet" role="tab" data-en="Tablet">Tablet</button>
-            <button class="filter-btn" data-filter="iphone" role="tab" data-en="iPhone">iPhone</button>
-            <button class="filter-btn" data-filter="audio" role="tab" data-en="Audio">Audio</button>
+        <div class="pr-barra container">
+            <div class="pr-pills" id="prPills" role="group" aria-label="Filtrar productos" data-en-aria="Filter products"></div>
+            <label class="pr-orden"><span data-en="Sort by">Ordenar por</span>
+                <select id="prOrden">
+                    <option value="recomendados" data-en="Recommended">Recomendados</option>
+                    <option value="menor" data-en="Price: low to high">Precio: menor a mayor</option>
+                    <option value="mayor" data-en="Price: high to low">Precio: mayor a menor</option>
+                </select>
+            </label>
         </div>
 
-        <section class="container grid-products" style="padding-bottom:20px;">
-            <!-- ============ MacBook Air ============ -->
-            <article class="card-product" data-cat="macos" data-href="/macbook-air-13" data-inv="macbook-air-13">
-                <div class="card-media">
-                    <span class="card-badge" data-en="Available">Disponible</span>
-                    <img draggable="false" src="assets/img/macbook-air-13.jpg" alt="MacBook Air 13 pulgadas" loading="lazy" data-en-alt="13-inch MacBook Air">
-                </div>
-                <div class="card-body">
-                    <h3 data-en="MacBook Air 13&quot;">MacBook Air 13"</h3>
-                    <p class="card-tag" data-en="Light as air.">Ligera como el aire.</p>
-                    <div class="specs">
-                        <span class="spec" data-en="Intel i5">Intel i5</span>
-                        <span class="spec" data-en="8 GB RAM">8 GB RAM</span>
-                        <span class="spec" data-en="256 GB SSD">256 GB SSD</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="from">desde</small>$150 <small data-en="up to $250 depending on condition">hasta $250 según condición</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
-                                    data-id="macbook-air-13" data-name="MacBook Air 13&quot;"
-                                    data-desc="Intel i5 · 8 GB RAM · 256 GB SSD" data-price="150"
-                                    data-cond="Bueno" data-img="assets/img/macbook-air-13.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
-                </div>
-            </article>
-
-            <!-- ============ MacBook Pro 2020 ============ -->
-            <article class="card-product" data-cat="macos" data-href="/macbook-pro-2020" data-inv="macbook-pro-2020">
-                <div class="card-media">
-                    <span class="card-badge card-badge-hot" data-en="1 Left">Queda 1</span>
-                    <img draggable="false" src="assets/img/macbook-pro-2020.jpg" alt="MacBook Pro 2020 abierta con la pantalla encendida" loading="lazy" data-en-alt="MacBook Pro 2020 open with the screen on">
-                </div>
-                <div class="card-body">
+        <section class="pr-grid container" id="prGrid">
+            <article class="pr-card" data-cat="macos" data-inv="macbook-pro-2020" data-orden="0" data-precio="350" data-precio-texto="$350" data-href="/macbook-pro-2020" data-img="assets/img/macbook-pro-2020.jpg" data-nombre="MacBook Pro 2020" data-nombre-en="MacBook Pro 2020">
+                <a class="pr-link" href="/macbook-pro-2020" aria-label="MacBook Pro 2020" data-en-aria="MacBook Pro 2020"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/macbook-pro-2020.jpg" alt="MacBook Pro 2020 abierta con la pantalla encendida" data-en-alt="MacBook Pro 2020 open with the screen on" loading="lazy" decoding="async"><span class="pr-badge pr-hot" data-en="1 Left">Queda 1</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="MacBook">MacBook</span>
                     <h3 data-en="MacBook Pro 2020">MacBook Pro 2020</h3>
-                    <p class="card-tag" data-en="16 GB RAM · No damage, not refurbished.">16 GB RAM · Sin daños, no reacondicionada.</p>
-                    <div class="specs">
-                        <span class="spec" data-en="Intel i5">Intel i5</span>
-                        <span class="spec" data-en="16 GB RAM">16 GB RAM</span>
-                        <span class="spec" data-en="256 GB SSD">256 GB SSD</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$350 <small data-en="free shipping · charger included · 30-day warranty">envío gratis · cargador incluido · garantía 30 días</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
+                    <p class="pr-frase" data-en="16 GB RAM · No damage, not refurbished.">16 GB RAM · Sin daños, no reacondicionada.</p>
+                    <p class="pr-specs" data-en="Intel i5 · 16 GB RAM · 256 GB SSD">Intel i5 · 16 GB RAM · 256 GB SSD</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$350</b><small class="pr-envio" data-en="Free shipping">Envío gratis</small></div><button type="button" class="pr-carro add-cart-card"
                                     data-id="macbook-pro-2020" data-name="MacBook Pro 2020"
                                     data-desc="16 GB RAM · 256 GB SSD · Sin daños" data-desc-en="16 GB RAM · 256 GB SSD · No damage" data-price="350"
-                                    data-cond="Excelente" data-ship="0" data-img="assets/img/macbook-pro-2020.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
+                                    data-cond="Excelente" data-ship="0" data-img="assets/img/macbook-pro-2020.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
                 </div>
             </article>
-            <!-- ============ MacBook Pro 2019 15" ============ -->
-            <article class="card-product" data-cat="macos" data-href="/macbook-pro-2019" data-inv="macbook-pro-2019">
-                <div class="card-media">
-                    <span class="card-badge card-badge-hot" data-en="1 Left">Queda 1</span>
-                    <img draggable="false" src="assets/img/macbook-pro-2019.jpg" alt="MacBook Pro 2019 de 15 pulgadas abierta con la pantalla encendida" loading="lazy" data-en-alt="15-inch MacBook Pro 2019 open with the screen on">
-                </div>
-                <div class="card-body">
+            <article class="pr-card" data-cat="macos" data-inv="macbook-pro-2019" data-orden="1" data-precio="300" data-precio-texto="$300" data-href="/macbook-pro-2019" data-img="assets/img/macbook-pro-2019.jpg" data-nombre="MacBook Pro 2019 15&quot;" data-nombre-en="MacBook Pro 2019 15&quot;">
+                <a class="pr-link" href="/macbook-pro-2019" aria-label="MacBook Pro 2019 15&quot;" data-en-aria="MacBook Pro 2019 15&quot;"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/macbook-pro-2019.jpg" alt="MacBook Pro 2019 de 15 pulgadas abierta con la pantalla encendida" data-en-alt="15-inch MacBook Pro 2019 open with the screen on" loading="lazy" decoding="async"><span class="pr-badge pr-hot" data-en="1 Left">Queda 1</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="MacBook">MacBook</span>
                     <h3 data-en="MacBook Pro 2019 15&quot;">MacBook Pro 2019 15"</h3>
-                    <p class="card-tag" data-en="Intel i7 · 16 GB RAM · No damage, not refurbished.">Intel i7 · 16 GB RAM · Sin daños, no reacondicionada.</p>
-                    <div class="specs">
-                        <span class="spec" data-en="Intel i7">Intel i7</span>
-                        <span class="spec" data-en="16 GB RAM">16 GB RAM</span>
-                        <span class="spec" data-en="256 GB SSD">256 GB SSD</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$300 <small data-en="free shipping · charger included · 30-day warranty">envío gratis · cargador incluido · garantía 30 días</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
+                    <p class="pr-frase" data-en="Intel i7 · 16 GB RAM · No damage, not refurbished.">Intel i7 · 16 GB RAM · Sin daños, no reacondicionada.</p>
+                    <p class="pr-specs" data-en="Intel i7 · 16 GB RAM · 256 GB SSD">Intel i7 · 16 GB RAM · 256 GB SSD</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$300</b><small class="pr-envio" data-en="Free shipping">Envío gratis</small></div><button type="button" class="pr-carro add-cart-card"
                                     data-id="macbook-pro-2019" data-name="MacBook Pro 2019 15&quot;"
                                     data-desc="Intel i7 · 16 GB RAM · 256 GB SSD · Sin daños" data-desc-en="Intel i7 · 16 GB RAM · 256 GB SSD · No damage" data-price="300"
-                                    data-cond="Excelente" data-ship="0" data-img="assets/img/macbook-pro-2019.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
+                                    data-cond="Excelente" data-ship="0" data-img="assets/img/macbook-pro-2019.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
                 </div>
             </article>
-            <!-- ============ iPhone 15 Pro ============ -->
-            <article class="card-product hide" hidden data-cat="iphone" data-href="/iphone-15-pro" data-inv="iphone-15-pro">
-                <div class="card-media">
-                    <span class="card-badge card-badge-sold" data-en="Sold">Vendido</span>
-                    <img draggable="false" src="assets/img/iphone-15-pro.jpg" alt="iPhone 15 Pro 256 GB color negro" loading="lazy" data-en-alt="iPhone 15 Pro 256 GB in black">
-                </div>
-                <div class="card-body">
-                    <h3 data-en="iPhone 15 Pro">iPhone 15 Pro</h3>
-                    <p class="card-tag" data-en="Titanium. Pro power.">Titanio. Potencia Pro.</p>
-                    <div class="specs">
-                        <span class="spec" data-en="A17 Pro chip">Chip A17 Pro</span>
-                        <span class="spec" data-en="256 GB">256 GB</span>
-                        <span class="spec" data-en="90% battery">Batería 90%</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$550 <small data-en="sold">vendido</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm" disabled><span data-en="Sold">Vendido</span></button>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <!-- ============ MacBook Neo 2026 ============ -->
-            <article class="card-product" data-cat="macos" data-href="/macbook-neo-2026" data-inv="macbook-neo-2026">
-                <div class="card-media">
-                    <span class="card-badge card-badge-hot" data-en="1 Left">Queda 1</span>
-                    <img draggable="false" src="assets/img/macbook-neo-green.jpg" alt="MacBook Neo 2026 color verde" loading="lazy" data-en-alt="MacBook Neo 2026 in green">
-                </div>
-                <div class="card-body">
-                    <h3 data-en="MacBook Neo 2026">MacBook Neo 2026</h3>
-                    <p class="card-tag" data-en="Green. Open box, like new.">Verde. Open box, como nueva.</p>
-                    <div class="specs">
-                        <span class="spec" data-en="A18 Pro chip">Chip A18 Pro</span>
-                        <span class="spec" data-en="8 GB RAM">8 GB RAM</span>
-                        <span class="spec" data-en="512 GB SSD">512 GB SSD</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$650 <small data-en="box, charger and warranty included">caja, cargador y garantía incluidos</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
-                                    data-id="macbook-neo-2026" data-name="MacBook Neo 2026"
-                                    data-desc="Verde · Open box · 512 GB · Touch ID" data-desc-en="Green · Open box · 512 GB · Touch ID" data-price="650"
-                                    data-cond="Open box" data-img="assets/img/macbook-neo-green.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <!-- ============ iPad Air (1st gen) ============ -->
-            <article class="card-product hide" hidden data-cat="tablet" data-href="/ipad-air-1" data-inv="ipad-air-1">
-                <div class="card-media">
-                    <span class="card-badge card-badge-hot" data-en="1 Left">Queda 1</span>
-                    <img draggable="false" src="assets/img/ipad-air-1-silver.webp" alt="iPad Air primera generación color silver" loading="lazy" data-en-alt="1st gen iPad Air in silver">
-                </div>
-                <div class="card-body">
-                    <h3 data-en="iPad Air (1st gen)">iPad Air (1st gen)</h3>
-                    <p class="card-tag" data-en="16 GB · Silver · Unlocked">16 GB · Silver · Liberada</p>
-                    <div class="specs">
-                        <span class="spec" data-en="16 GB">16 GB</span>
-                        <span class="spec" data-en="Unlocked">Liberada</span>
-                        <span class="spec" data-en="Charger included">Cargador incluido</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$150 <small data-en="30-day warranty">30 días de garantía</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
-                                    data-id="ipad-air-1" data-name="iPad Air (1st gen)"
-                                    data-desc="16 GB · Silver · Liberada" data-desc-en="16 GB · Silver · Unlocked" data-price="150"
-                                    data-cond="Bueno" data-img="assets/img/ipad-air-1-silver.webp"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <!-- ============ iPad (10th gen) 2022 ============ -->
-            <article class="card-product hide" hidden data-cat="tablet" data-href="/ipad-10-2022" data-inv="ipad-10-2022">
-                <div class="card-media">
-                    <span class="card-badge card-badge-hot" data-en="1 Left">Queda 1</span>
-                    <img draggable="false" src="assets/img/ipad-10-pink.jpg" alt="iPad 2022 décima generación color pink" loading="lazy" data-en-alt="10th gen iPad 2022 in pink">
-                </div>
-                <div class="card-body">
-                    <h3 data-en="iPad (10th gen) 2022">iPad (10th gen) 2022</h3>
-                    <p class="card-tag" data-en="64 GB · Pink · Unlocked">64 GB · Pink · Liberada</p>
-                    <div class="specs">
-                        <span class="spec" data-en="64 GB">64 GB</span>
-                        <span class="spec" data-en="Unlocked">Liberada</span>
-                        <span class="spec" data-en="Pen + case included">Pen + case incluidos</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$300 <small data-en="charger included · 30-day warranty">cargador incluido · garantía 30 días</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
-                                    data-id="ipad-10-2022" data-name="iPad (10th gen) 2022"
-                                    data-desc="64 GB · Pink · Liberada" data-desc-en="64 GB · Pink · Unlocked" data-price="300"
-                                    data-cond="Bueno" data-img="assets/img/ipad-10-pink.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <!-- ============ iPad (11th gen) 2025 A16 ============ -->
-            <article class="card-product hide" hidden data-cat="tablet" data-href="/ipad-2025-a16" data-inv="ipad-2025-a16">
-                <div class="card-media">
-                    <span class="card-badge new" data-en="Brand new">Nuevo</span>
-                    <img draggable="false" src="assets/img/ipad-2025-a16.jpg" alt="iPad 2025 11ª generación chip A16" loading="lazy" data-en-alt="11th gen iPad 2025 with A16 chip">
-                </div>
-                <div class="card-body">
+            <article class="pr-card" data-cat="tablet" data-inv="ipad-2025-a16" data-orden="2" data-precio="350" data-precio-texto="$350" data-href="/ipad-2025-a16" data-img="assets/img/ipad-2025-a16.jpg" data-nombre="iPad (11th gen) 2025" data-nombre-en="iPad (11th gen) 2025">
+                <a class="pr-link" href="/ipad-2025-a16" aria-label="iPad (11th gen) 2025" data-en-aria="iPad (11th gen) 2025"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/ipad-2025-a16.jpg" alt="iPad 2025 11ª generación chip A16" data-en-alt="11th gen iPad 2025 with A16 chip" loading="lazy" decoding="async"><span class="pr-badge pr-nuevo" data-en="New">Nuevo</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="iPad">iPad</span>
                     <h3 data-en="iPad (11th gen) 2025">iPad (11th gen) 2025</h3>
-                    <p class="card-tag" data-en="A16 chip · 128 GB · WiFi only">Chip A16 · 128 GB · Solo WiFi</p>
-                    <div class="specs">
-                        <span class="spec" data-en="128 GB">128 GB</span>
-                        <span class="spec" data-en="WiFi only">Solo WiFi</span>
-                        <span class="spec" data-en="Brand new">Nuevo</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$350 <small data-en="charger included · 30-day warranty">cargador incluido · garantía 30 días</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
+                    <p class="pr-frase" data-en="A16 chip · 128 GB · WiFi only">Chip A16 · 128 GB · Solo WiFi</p>
+                    <p class="pr-specs" data-en="128 GB · WiFi only · Brand new">128 GB · Solo WiFi · Nuevo</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$350</b><small class="pr-recoge" data-en="or pick it up free in Hoover">o recógelo gratis en Hoover</small></div><button type="button" class="pr-carro add-cart-card"
                                     data-id="ipad-2025-a16" data-name="iPad (11th gen) 2025"
                                     data-desc="Chip A16 · 128 GB · Solo WiFi" data-desc-en="A16 chip · 128 GB · WiFi only" data-price="350"
-                                    data-cond="Nuevo" data-img="assets/img/ipad-2025-a16.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
+                                    data-cond="Nuevo" data-img="assets/img/ipad-2025-a16.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
                 </div>
             </article>
-            <!-- ============ HP 15.6" i5 13th gen ============ -->
-            <article class="card-product hide" hidden data-cat="windows" data-href="/hp-15-i5-13" data-inv="hp-15-i5-13">
-                <div class="card-media">
-                    <span class="card-badge card-badge-hot" data-en="1 Left">Queda 1</span>
-                    <img draggable="false" src="assets/img/hp-15-i5.jpg" alt="Laptop HP 15.6 pulgadas i5 13th gen" loading="lazy" data-en-alt="HP 15.6 inch laptop i5 13th gen">
-                </div>
-                <div class="card-body">
-                    <h3 data-en="HP 15.6&quot; i5 13th gen">HP 15.6" i5 13th gen</h3>
-                    <p class="card-tag" data-en="Like new. No scratches or dents.">Like new. Sin rayones ni golpes.</p>
-                    <div class="specs">
-                        <span class="spec" data-en="Intel i5 13th gen">Intel i5 13th gen</span>
-                        <span class="spec" data-en="16 GB RAM">16 GB RAM</span>
-                        <span class="spec" data-en="512 GB NVMe SSD">512 GB NVMe SSD</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$300 <small data-en="charger included · 30-day warranty">cargador incluido · garantía 30 días</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
-                                    data-id="hp-15-i5-13" data-name="HP 15.6&quot; i5 13th gen"
-                                    data-desc="16 GB RAM · 512 GB NVMe · Like new" data-desc-en="16 GB RAM · 512 GB NVMe · Like new" data-price="300"
-                                    data-cond="Excelente" data-img="assets/img/hp-15-i5.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <!-- ============ HP 15.6" Pentium (roja) ============ -->
-            <article class="card-product hide" hidden data-cat="windows" data-href="/hp-15-pentium" data-inv="hp-15-pentium">
-                <div class="card-media">
-                    <span class="card-badge card-badge-hot" data-en="1 Left">Queda 1</span>
-                    <img draggable="false" src="assets/img/hp-15-pentium.jpg" alt="Laptop HP 15.6 pulgadas Pentium color roja" loading="lazy" data-en-alt="HP 15.6 inch Pentium laptop in red">
-                </div>
-                <div class="card-body">
-                    <h3 data-en="HP 15.6&quot; Pentium">HP 15.6" Pentium</h3>
-                    <p class="card-tag" data-en="Red. Like new, no scratches or dents.">Roja. Like new, sin rayones ni golpes.</p>
-                    <div class="specs">
-                        <span class="spec" data-en="Intel Pentium">Intel Pentium</span>
-                        <span class="spec" data-en="8 GB RAM">8 GB RAM</span>
-                        <span class="spec" data-en="128 GB SSD">128 GB SSD</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$180 <small data-en="charger included · 30-day warranty">cargador incluido · garantía 30 días</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
-                                    data-id="hp-15-pentium" data-name="HP 15.6&quot; Pentium"
-                                    data-desc="8 GB RAM · 128 GB SSD · Roja · Like new" data-desc-en="8 GB RAM · 128 GB SSD · Red · Like new" data-price="180"
-                                    data-cond="Excelente" data-img="assets/img/hp-15-pentium.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <!-- ============ Victus Gaming 15.6" Ryzen 5 ============ -->
-            <article class="card-product hide" hidden data-cat="windows" data-href="/victus-gaming" data-inv="victus-gaming">
-                <div class="card-media">
-                    <span class="card-badge card-badge-hot" data-en="1 Left">Queda 1</span>
-                    <img draggable="false" src="assets/img/victus-gaming.jpg" alt="Laptop gamer HP Victus 15.6 pulgadas con fondo rosado" loading="lazy" data-en-alt="HP Victus 15.6 inch gaming laptop with pink background">
-                </div>
-                <div class="card-body">
-                    <h3 data-en="Victus Gaming 15.6&quot; Ryzen 5">Victus Gaming 15.6" Ryzen 5</h3>
-                    <p class="card-tag" data-en="RTX 3050 6 GB · Ready to play.">RTX 3050 6 GB · Lista para jugar.</p>
-                    <div class="specs">
-                        <span class="spec" data-en="AMD Ryzen 5">AMD Ryzen 5</span>
-                        <span class="spec" data-en="16 GB DDR5">16 GB DDR5</span>
-                        <span class="spec" data-en="512 GB SSD">512 GB SSD</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$450 <small data-en="charger included · 30-day warranty">cargador incluido · garantía 30 días</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
-                                    data-id="victus-gaming" data-name="Victus Gaming 15.6&quot; Ryzen 5"
-                                    data-desc="16 GB DDR5 · RTX 3050 6 GB · 512 GB SSD" data-desc-en="16 GB DDR5 · RTX 3050 6 GB · 512 GB SSD" data-price="450"
-                                    data-cond="Excelente" data-img="assets/img/victus-gaming.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <!-- ============ Alienware 16 Aurora (2025) ============ -->
-            <article class="card-product hide" hidden data-cat="windows" data-href="/alienware-16-aurora" data-inv="alienware-16-aurora">
-                <div class="card-media">
-                    <span class="card-badge card-badge-hot" data-en="Brand new">Nuevo</span>
-                    <img draggable="false" src="assets/img/alienware-16-aurora.jpg" alt="Laptop gamer Alienware 16 Aurora con fondo rosado" loading="lazy" data-en-alt="Alienware 16 Aurora gaming laptop with pink background">
-                </div>
-                <div class="card-body">
+            <article class="pr-card" data-cat="windows" data-inv="alienware-16-aurora" data-orden="3" data-precio="1400" data-precio-texto="$1,400" data-href="/alienware-16-aurora" data-img="assets/img/alienware-16-aurora.jpg" data-nombre="Alienware 16 Aurora (2025)" data-nombre-en="Alienware 16 Aurora (2025)">
+                <a class="pr-link" href="/alienware-16-aurora" aria-label="Alienware 16 Aurora (2025)" data-en-aria="Alienware 16 Aurora (2025)"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/alienware-16-aurora.jpg" alt="Laptop gamer Alienware 16 Aurora con fondo rosado" data-en-alt="Alienware 16 Aurora gaming laptop with pink background" loading="lazy" decoding="async"><span class="pr-badge pr-nuevo" data-en="New">Nuevo</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="Windows">Windows</span>
                     <h3 data-en="Alienware 16 Aurora (2025)">Alienware 16 Aurora (2025)</h3>
-                    <p class="card-tag" data-en="Brand new · free shipping.">Brand new · envío gratis.</p>
-                    <div class="specs">
-                        <span class="spec" data-en="Intel Core i7">Intel Core i7</span>
-                        <span class="spec" data-en="16 GB DDR5">16 GB DDR5</span>
-                        <span class="spec" data-en="RTX 5050 8 GB">RTX 5050 8 GB</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$1,400 <small data-en="free shipping · 30-day warranty">envío gratis · garantía 30 días</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
+                    <p class="pr-frase" data-en="Brand new · free shipping.">Brand new · envío gratis.</p>
+                    <p class="pr-specs" data-en="Intel Core i7 · 16 GB DDR5 · RTX 5050 8 GB">Intel Core i7 · 16 GB DDR5 · RTX 5050 8 GB</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$1,400</b><small class="pr-envio" data-en="Free shipping">Envío gratis</small></div><button type="button" class="pr-carro add-cart-card"
                                     data-id="alienware-16-aurora" data-name="Alienware 16 Aurora (2025)"
                                     data-desc="Intel i7 · 16 GB DDR5 · RTX 5050 8 GB · 1 TB SSD" data-desc-en="Intel i7 · 16 GB DDR5 · RTX 5050 8 GB · 1 TB SSD" data-price="1400"
-                                    data-cond="Nuevo" data-ship="0" data-img="assets/img/alienware-16-aurora.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
+                                    data-cond="Nuevo" data-ship="0" data-img="assets/img/alienware-16-aurora.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
                 </div>
             </article>
-            <!-- ============ AirPods Max Pink ============ -->
-            <article class="card-product hide" hidden data-cat="audio" data-href="/airpods-max-pink" data-inv="airpods-max-pink">
-                <div class="card-media">
-                    <span class="card-badge card-badge-hot" data-en="1 Left">Queda 1</span>
-                    <img draggable="false" src="assets/img/airpods-max-pink.jpg" alt="AirPods Max color pink" loading="lazy" data-en-alt="AirPods Max in pink">
-                </div>
-                <div class="card-body">
+            <article class="pr-card" data-cat="audio" data-inv="airpods-max-pink" data-orden="4" data-precio="350" data-precio-texto="$350" data-href="/airpods-max-pink" data-img="assets/img/airpods-max-pink.jpg" data-nombre="AirPods Max" data-nombre-en="AirPods Max">
+                <a class="pr-link" href="/airpods-max-pink" aria-label="AirPods Max" data-en-aria="AirPods Max"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/airpods-max-pink.jpg" alt="AirPods Max color pink" data-en-alt="AirPods Max in pink" loading="lazy" decoding="async"><span class="pr-badge pr-hot" data-en="1 Left">Queda 1</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="Audio">Audio</span>
                     <h3 data-en="AirPods Max">AirPods Max</h3>
-                    <p class="card-tag" data-en="Pink · Like New condition.">Pink · condición Like New.</p>
-                    <div class="specs">
-                        <span class="spec" data-en="Like New">Like New</span>
-                        <span class="spec" data-en="Noise cancellation">Cancelación de ruido</span>
-                        <span class="spec" data-en="20-hour battery">Batería 20 h</span>
-                    </div>
-                    <div class="card-foot">
-                        <div class="price"><small data-en="price">precio</small>$350 <small data-en="Smart Case included · 30-day warranty">Smart Case incluido · garantía 30 días</small></div>
-                        <div class="card-actions">
-                            <button type="button" class="btn btn-ghost btn-sm add-cart-card"
+                    <p class="pr-frase" data-en="Pink · Like New condition.">Pink · condición Like New.</p>
+                    <p class="pr-specs" data-en="Like New · Noise cancellation · 20-hour battery">Like New · Cancelación de ruido · Batería 20 h</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$350</b><small class="pr-recoge" data-en="or pick it up free in Hoover">o recógelo gratis en Hoover</small></div><button type="button" class="pr-carro add-cart-card"
                                     data-id="airpods-max-pink" data-name="AirPods Max"
                                     data-desc="Pink · Like New · Cancelación de ruido" data-desc-en="Pink · Like New · Noise cancellation" data-price="350"
-                                    data-cond="Like New" data-img="assets/img/airpods-max-pink.jpg"><span data-en="Add to cart">Agregar al carrito</span></button>
-                        </div>
-                    </div>
+                                    data-cond="Like New" data-img="assets/img/airpods-max-pink.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
+                </div>
+            </article>
+            <article class="pr-card" data-cat="windows" data-inv="hp-15-pentium" data-orden="5" data-precio="180" data-precio-texto="$180" data-href="/hp-15-pentium" data-img="assets/img/hp-15-pentium.jpg" data-nombre="HP 15.6&quot; Pentium" data-nombre-en="HP 15.6&quot; Pentium">
+                <a class="pr-link" href="/hp-15-pentium" aria-label="HP 15.6&quot; Pentium" data-en-aria="HP 15.6&quot; Pentium"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/hp-15-pentium.jpg" alt="Laptop HP 15.6 pulgadas Pentium color roja" data-en-alt="HP 15.6 inch Pentium laptop in red" loading="lazy" decoding="async"><span class="pr-badge pr-hot" data-en="1 Left">Queda 1</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="Windows">Windows</span>
+                    <h3 data-en="HP 15.6&quot; Pentium">HP 15.6" Pentium</h3>
+                    <p class="pr-frase" data-en="Red. Like new, no scratches or dents.">Roja. Like new, sin rayones ni golpes.</p>
+                    <p class="pr-specs" data-en="Intel Pentium · 8 GB RAM · 128 GB SSD">Intel Pentium · 8 GB RAM · 128 GB SSD</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$180</b><small class="pr-recoge" data-en="or pick it up free in Hoover">o recógelo gratis en Hoover</small></div><button type="button" class="pr-carro add-cart-card"
+                                    data-id="hp-15-pentium" data-name="HP 15.6&quot; Pentium"
+                                    data-desc="8 GB RAM · 128 GB SSD · Roja · Like new" data-desc-en="8 GB RAM · 128 GB SSD · Red · Like new" data-price="180"
+                                    data-cond="Excelente" data-img="assets/img/hp-15-pentium.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
+                </div>
+            </article>
+            <article class="pr-card" data-cat="macos" data-inv="macbook-neo-2026" data-orden="6" data-precio="650" data-precio-texto="$650" data-href="/macbook-neo-2026" data-img="assets/img/macbook-neo-green.jpg" data-nombre="MacBook Neo 2026" data-nombre-en="MacBook Neo 2026">
+                <a class="pr-link" href="/macbook-neo-2026" aria-label="MacBook Neo 2026" data-en-aria="MacBook Neo 2026"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/macbook-neo-green.jpg" alt="MacBook Neo 2026 color verde" data-en-alt="MacBook Neo 2026 in green" loading="lazy" decoding="async"><span class="pr-badge pr-hot" data-en="1 Left">Queda 1</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="MacBook">MacBook</span>
+                    <h3 data-en="MacBook Neo 2026">MacBook Neo 2026</h3>
+                    <p class="pr-frase" data-en="Green. Open box, like new.">Verde. Open box, como nueva.</p>
+                    <p class="pr-specs" data-en="A18 Pro chip · 8 GB RAM · 512 GB SSD">Chip A18 Pro · 8 GB RAM · 512 GB SSD</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$650</b><small class="pr-recoge" data-en="or pick it up free in Hoover">o recógelo gratis en Hoover</small></div><button type="button" class="pr-carro add-cart-card"
+                                    data-id="macbook-neo-2026" data-name="MacBook Neo 2026"
+                                    data-desc="Verde · Open box · 512 GB · Touch ID" data-desc-en="Green · Open box · 512 GB · Touch ID" data-price="650"
+                                    data-cond="Open box" data-img="assets/img/macbook-neo-green.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
+                </div>
+            </article>
+            <article class="pr-card" data-cat="macos" data-inv="macbook-air-13" data-orden="7" data-precio="150" data-precio-texto="$150" data-href="/macbook-air-13" data-img="assets/img/macbook-air-13.jpg" data-nombre="MacBook Air 13&quot;" data-nombre-en="MacBook Air 13&quot;">
+                <a class="pr-link" href="/macbook-air-13" aria-label="MacBook Air 13&quot;" data-en-aria="MacBook Air 13&quot;"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/macbook-air-13.jpg" alt="MacBook Air 13 pulgadas" data-en-alt="13-inch MacBook Air" loading="lazy" decoding="async"><span class="pr-badge"></span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="MacBook">MacBook</span>
+                    <h3 data-en="MacBook Air 13&quot;">MacBook Air 13"</h3>
+                    <p class="pr-frase" data-en="Light as air.">Ligera como el aire.</p>
+                    <p class="pr-specs" data-en="Intel i5 · 8 GB RAM · 256 GB SSD">Intel i5 · 8 GB RAM · 256 GB SSD</p>
+                    <div class="pr-pie"><div class="pr-precio"><small data-en="from">desde</small><b>$150</b><small class="pr-recoge" data-en="or pick it up free in Hoover">o recógelo gratis en Hoover</small></div><button type="button" class="pr-carro add-cart-card"
+                                    data-id="macbook-air-13" data-name="MacBook Air 13&quot;"
+                                    data-desc="Intel i5 · 8 GB RAM · 256 GB SSD" data-price="150"
+                                    data-cond="Bueno" data-img="assets/img/macbook-air-13.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
+                </div>
+            </article>
+            <article class="pr-card" data-cat="windows" data-inv="victus-gaming" data-orden="8" data-precio="450" data-precio-texto="$450" data-href="/victus-gaming" data-img="assets/img/victus-gaming.jpg" data-nombre="Victus Gaming 15.6&quot; Ryzen 5" data-nombre-en="Victus Gaming 15.6&quot; Ryzen 5">
+                <a class="pr-link" href="/victus-gaming" aria-label="Victus Gaming 15.6&quot; Ryzen 5" data-en-aria="Victus Gaming 15.6&quot; Ryzen 5"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/victus-gaming.jpg" alt="Laptop gamer HP Victus 15.6 pulgadas con fondo rosado" data-en-alt="HP Victus 15.6 inch gaming laptop with pink background" loading="lazy" decoding="async"><span class="pr-badge pr-hot" data-en="1 Left">Queda 1</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="Windows">Windows</span>
+                    <h3 data-en="Victus Gaming 15.6&quot; Ryzen 5">Victus Gaming 15.6" Ryzen 5</h3>
+                    <p class="pr-frase" data-en="RTX 3050 6 GB · Ready to play.">RTX 3050 6 GB · Lista para jugar.</p>
+                    <p class="pr-specs" data-en="AMD Ryzen 5 · 16 GB DDR5 · 512 GB SSD">AMD Ryzen 5 · 16 GB DDR5 · 512 GB SSD</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$450</b><small class="pr-recoge" data-en="or pick it up free in Hoover">o recógelo gratis en Hoover</small></div><button type="button" class="pr-carro add-cart-card"
+                                    data-id="victus-gaming" data-name="Victus Gaming 15.6&quot; Ryzen 5"
+                                    data-desc="16 GB DDR5 · RTX 3050 6 GB · 512 GB SSD" data-desc-en="16 GB DDR5 · RTX 3050 6 GB · 512 GB SSD" data-price="450"
+                                    data-cond="Excelente" data-img="assets/img/victus-gaming.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
+                </div>
+            </article>
+            <article class="pr-card" data-cat="windows" data-inv="hp-15-i5-13" data-orden="9" data-precio="300" data-precio-texto="$300" data-href="/hp-15-i5-13" data-img="assets/img/hp-15-i5.jpg" data-nombre="HP 15.6&quot; i5 13th gen" data-nombre-en="HP 15.6&quot; i5 13th gen">
+                <a class="pr-link" href="/hp-15-i5-13" aria-label="HP 15.6&quot; i5 13th gen" data-en-aria="HP 15.6&quot; i5 13th gen"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/hp-15-i5.jpg" alt="Laptop HP 15.6 pulgadas i5 13th gen" data-en-alt="HP 15.6 inch laptop i5 13th gen" loading="lazy" decoding="async"><span class="pr-badge pr-hot" data-en="1 Left">Queda 1</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="Windows">Windows</span>
+                    <h3 data-en="HP 15.6&quot; i5 13th gen">HP 15.6" i5 13th gen</h3>
+                    <p class="pr-frase" data-en="Like new. No scratches or dents.">Like new. Sin rayones ni golpes.</p>
+                    <p class="pr-specs" data-en="Intel i5 13th gen · 16 GB RAM · 512 GB NVMe SSD">Intel i5 13th gen · 16 GB RAM · 512 GB NVMe SSD</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$300</b><small class="pr-recoge" data-en="or pick it up free in Hoover">o recógelo gratis en Hoover</small></div><button type="button" class="pr-carro add-cart-card"
+                                    data-id="hp-15-i5-13" data-name="HP 15.6&quot; i5 13th gen"
+                                    data-desc="16 GB RAM · 512 GB NVMe · Like new" data-desc-en="16 GB RAM · 512 GB NVMe · Like new" data-price="300"
+                                    data-cond="Excelente" data-img="assets/img/hp-15-i5.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
+                </div>
+            </article>
+            <article class="pr-card" data-cat="tablet" data-inv="ipad-10-2022" data-orden="10" data-precio="300" data-precio-texto="$300" data-href="/ipad-10-2022" data-img="assets/img/ipad-10-pink.jpg" data-nombre="iPad (10th gen) 2022" data-nombre-en="iPad (10th gen) 2022">
+                <a class="pr-link" href="/ipad-10-2022" aria-label="iPad (10th gen) 2022" data-en-aria="iPad (10th gen) 2022"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/ipad-10-pink.jpg" alt="iPad 2022 décima generación color pink" data-en-alt="10th gen iPad 2022 in pink" loading="lazy" decoding="async"><span class="pr-badge pr-hot" data-en="1 Left">Queda 1</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="iPad">iPad</span>
+                    <h3 data-en="iPad (10th gen) 2022">iPad (10th gen) 2022</h3>
+                    <p class="pr-frase" data-en="64 GB · Pink · Unlocked">64 GB · Pink · Liberada</p>
+                    <p class="pr-specs" data-en="64 GB · Unlocked · Pen + case included">64 GB · Liberada · Pen + case incluidos</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$300</b><small class="pr-recoge" data-en="or pick it up free in Hoover">o recógelo gratis en Hoover</small></div><button type="button" class="pr-carro add-cart-card"
+                                    data-id="ipad-10-2022" data-name="iPad (10th gen) 2022"
+                                    data-desc="64 GB · Pink · Liberada" data-desc-en="64 GB · Pink · Unlocked" data-price="300"
+                                    data-cond="Bueno" data-img="assets/img/ipad-10-pink.jpg" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
+                </div>
+            </article>
+            <article class="pr-card" data-cat="tablet" data-inv="ipad-air-1" data-orden="11" data-precio="150" data-precio-texto="$150" data-href="/ipad-air-1" data-img="assets/img/ipad-air-1-silver.webp" data-nombre="iPad Air (1st gen)" data-nombre-en="iPad Air (1st gen)">
+                <a class="pr-link" href="/ipad-air-1" aria-label="iPad Air (1st gen)" data-en-aria="iPad Air (1st gen)"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/ipad-air-1-silver.webp" alt="iPad Air primera generación color silver" data-en-alt="1st gen iPad Air in silver" loading="lazy" decoding="async"><span class="pr-badge pr-hot" data-en="1 Left">Queda 1</span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="iPad">iPad</span>
+                    <h3 data-en="iPad Air (1st gen)">iPad Air (1st gen)</h3>
+                    <p class="pr-frase" data-en="16 GB · Silver · Unlocked">16 GB · Silver · Liberada</p>
+                    <p class="pr-specs" data-en="16 GB · Unlocked · Charger included">16 GB · Liberada · Cargador incluido</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$150</b><small class="pr-recoge" data-en="or pick it up free in Hoover">o recógelo gratis en Hoover</small></div><button type="button" class="pr-carro add-cart-card"
+                                    data-id="ipad-air-1" data-name="iPad Air (1st gen)"
+                                    data-desc="16 GB · Silver · Liberada" data-desc-en="16 GB · Silver · Unlocked" data-price="150"
+                                    data-cond="Bueno" data-img="assets/img/ipad-air-1-silver.webp" aria-label="Agregar al carrito" data-en-aria="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/><path d="M13 9.5v4M11 11.5h4"/></svg><span class="pr-oculto" data-en="Add to cart">Agregar al carrito</span></button></div>
+                </div>
+            </article>
+            <article class="pr-card" data-cat="iphone" data-inv="iphone-15-pro" data-orden="12" data-precio="550" data-precio-texto="$550" data-href="/iphone-15-pro" data-img="assets/img/iphone-15-pro.jpg" data-nombre="iPhone 15 Pro" data-nombre-en="iPhone 15 Pro" data-vendido="1">
+                <a class="pr-link" href="/iphone-15-pro" aria-label="iPhone 15 Pro" data-en-aria="iPhone 15 Pro"></a>
+                <div class="pr-media"><img draggable="false" src="assets/img/iphone-15-pro.jpg" alt="iPhone 15 Pro 256 GB color negro" data-en-alt="iPhone 15 Pro 256 GB in black" loading="lazy" decoding="async"><span class="pr-badge"></span></div>
+                <div class="pr-body">
+                    <span class="pr-cat" data-en="iPhone">iPhone</span>
+                    <h3 data-en="iPhone 15 Pro">iPhone 15 Pro</h3>
+                    <p class="pr-frase" data-en="Titanium. Pro power.">Titanio. Potencia Pro.</p>
+                    <p class="pr-specs" data-en="A17 Pro chip · 256 GB · 90% battery">Chip A17 Pro · 256 GB · Batería 90%</p>
+                    <div class="pr-pie"><div class="pr-precio"><b>$550</b><small class="pr-recoge" data-en="or pick it up free in Hoover">o recógelo gratis en Hoover</small></div></div>
                 </div>
             </article>
         </section>
 
-        <!-- ============ CITAS ============ -->
-        <section class="cta-banner reveal">
-            <div class="cta-grid">
-                <div class="cta-copy">
-                    <img draggable="false" src="assets/img/logo-cruise.png" alt="ElectronicST" class="cta-logo" data-en-alt="ElectronicST">
-                    <h2 data-en="Book an appointment and we'll get you the ideal device">Agenda una cita y te conseguimos el equipo ideal</h2>
-                    <p data-en="We also offer specialized repair and maintenance. Book online in under 2 minutes.">También ofrecemos reparación y mantenimiento especializado. Reserva en línea en menos de 2 minutos.</p>
-                    <ul class="cta-points">
-                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg><span data-en="Book in 2 minutes">Agenda en 2 minutos</span></li>
-                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span data-en="Instant confirmation">Confirmación inmediata</span></li>
-                        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span data-en="Mon–Sat · 10 a.m.–3 p.m.">Lun–Sáb · 10 a.m.–3 p.m.</span></li>
-                    </ul>
-                </div>
-                <div class="cta-card">
-                    <a href="/book-appointment" class="btn btn-blue"><svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span data-en="Book appointment">Reservar cita</span></a>
-                    <a href="https://wa.me/18018017359?text=Hola%2C%20me%20gustar%C3%ADa%20hablar%20con%20un%20agente." class="btn btn-wa" target="_blank" rel="noopener"><svg class="btn-ico" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 0 193.9 0c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>WhatsApp</a>
-                    <a href="sms:+12055737840?&body=Hola%2C%20me%20gustar%C3%ADa%20hablar%20con%20un%20agente." class="btn btn-sms"><svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-en="Text message">Mensaje de texto</span></a>
-                    <div class="cta-qr">
-                        <img draggable="false" src="qr-cita.png" alt="Código QR para agendar una cita en ElectronicST" width="84" height="84" data-en-alt="QR code to book an appointment at ElectronicST">
-                        <span><span data-en="Scan the code">Escanea el código</span><br><span data-en="and book from your phone">y agenda desde tu teléfono</span></span>
-                    </div>
-                </div>
+        <section class="pr-vendidos container" id="prVendidos" hidden>
+            <h2 data-en="Recently sold">Vendidos recientemente</h2>
+            <p><span data-en="Looking for one like these?">¿Buscas uno así?</span> <a href="https://wa.me/18018017359?text=Hola%2C%20me%20interesa%20un%20equipo%20que%20ya%20se%20vendi%C3%B3.%20%C2%BFMe%20avisan%20cuando%20llegue%20otro%3F" target="_blank" rel="noopener" data-en="We'll let you know when another arrives">Te avisamos cuando llegue otro</a></p>
+            <div class="pr-fila" id="prFila"></div>
+        </section>
+
+        <section class="pr-fin container">
+            <h2 data-en="Can't find what you need?">¿No encuentras lo que buscas?</h2>
+            <p data-en="Tell us which device you need and we'll find it for you, or come see them in Hoover.">Dinos qué equipo necesitas y te lo conseguimos, o ven a verlos a Hoover.</p>
+            <div class="acciones">
+                <a class="pr-btn b" href="https://wa.me/18018017359?text=Hola%2C%20estoy%20buscando%20un%20equipo%20y%20no%20lo%20encuentro%20en%20la%20p%C3%A1gina." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 1 3.4 6.5L3.5 20l1.4-3.6A8 8 0 0 1 4 12z"/></svg><span data-en="Message us on WhatsApp">Escríbenos por WhatsApp</span></a>
+                <a class="pr-btn o" href="/book-appointment"><span data-en="Book a visit">Agenda tu visita</span></a>
             </div>
         </section>
     </main>
@@ -439,6 +295,6 @@
     <script src="assets/cart.js" defer></script>
     <script src="assets/chat.js" defer></script>
     <script src="assets/site.js" defer></script>
-    <script src="assets/stock-sync.js" defer></script>
+    <script src="assets/productos.js" defer></script>
 </body>
 </html>

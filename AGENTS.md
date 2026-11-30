@@ -152,14 +152,23 @@ cambies estructura, flujos o convenciones.
   se crea y aparece cuando el cliente llega, la cámara baja, cae el punto, sube
   la luz dorada con la dirección arriba y luego gira despacio (pausa fuera de
   pantalla, no se reinicia). Detalle en MEMORIA.md §3.
+- **Página de productos (`products.html`, rediseño aprobado 2026-11-29):**
+  `assets/productos.css|js` (prefijo `pr-`), fondo negro puro: encabezado con
+  4 razones, filtros con números armados con lo disponible (abre en "Todos"),
+  "Ordenar por" (recomendados = `data-orden`, o precio), tarjetas como las del
+  carrusel del inicio con botón redondo de carrito (`.pr-carro.add-cart-card`,
+  lo maneja `cart.js`), 2 por fila en el teléfono, "Vendidos recientemente" al
+  final y cierre "¿No encuentras lo que buscas?" (WhatsApp + cita). Lo vendido
+  sale de la cuadrícula SOLO con `/api/stock` (stock 0) o `data-vendido="1"`;
+  ya no usa `stock-sync.js` ni la `.cta-banner`. Para agregar un equipo: copiar
+  un `<article class="pr-card">` con sus `data-*` (cat, inv, orden, precio…).
 - **Cierre de citas del inicio (2026-11-29, opción A del dueño):** la vieja
   `.cta-banner` del inicio (logo grande, 3 botones iguales, QR siempre, "sigue
   disponible", SMS al (205)) se cambió por `.ci` (`assets/cierre.css`): un
   solo botón "Reservar cita", WhatsApp y mensaje al (385) 461-2042 como
   enlaces, QR solo en la computadora, brillo dorado; entra uno tras otro con
-  el `.reveal` del sitio (`--d`). OJO: las páginas de producto y
-  `products.html` siguen con su propia `.cta-banner` (textos distintos y SMS
-  al (205)).
+  el `.reveal` del sitio (`--d`). OJO: las páginas de cada
+  producto siguen con su propia `.cta-banner` (textos distintos y SMS al (205)).
 - **Carrusel de productos (2026-11-29):** reemplazó el capítulo del iPhone
   16 Pro en `index.html` (`#carrusel`, "Disponibles hoy"), con
   `assets/carrusel.css|js` (prefijo `pc-`). Tarjetas copiadas de
