@@ -462,13 +462,14 @@
                     <div class="form-group full terms-group" style="animation-delay:0.25s">
                         <label class="terms-label">
                             <input type="checkbox" id="terms" name="terms" required>
-                            <span data-en-html="I have read and accept the <a href=&quot;/terms&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>terms and conditions</a> and the <a href=&quot;/privacy&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>privacy policy</a>.">He leído y acepto los <a href="/terms" target="_blank" rel="noopener" data-en="terms and conditions">términos y condiciones</a> y la <a href="/privacy" target="_blank" rel="noopener" data-en="privacy policy">política de privacidad</a>.</span>
+                            <span data-en-html="I have read and accept the &lt;a href=&quot;/terms&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;terms and conditions&lt;/a&gt;, the &lt;a href=&quot;/repair-terms&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;repair service terms&lt;/a&gt; and the &lt;a href=&quot;/privacy&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;privacy policy&lt;/a&gt;.">He leído y acepto los <a href="/terms" target="_blank" rel="noopener">términos y condiciones</a>, los <a href="/repair-terms" target="_blank" rel="noopener">términos del servicio técnico</a> y la <a href="/privacy" target="_blank" rel="noopener">política de privacidad</a>.</span>
                         </label>
                     </div>
                     <div class="form-group full terms-group" style="animation-delay:0.3s">
                         <label class="terms-label">
-                            <input type="checkbox" id="smsConsent" name="smsConsent" required>
-                            <span data-en-html="I agree to receive text messages from <strong>ElectronicST</strong> about confirmations, reminders, and updates for my appointment. Message frequency varies by appointment, generally up to 3 messages per appointment. I understand I can reply <strong>STOP</strong> at any time to unsubscribe, <strong>HELP</strong> for help, and that standard message and data rates may apply. (<a href=&quot;/terms#sms&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>See messaging terms</a>)">Acepto recibir mensajes de texto de <strong>ElectronicST</strong> sobre confirmaciones, recordatorios y actualizaciones de mi cita. La frecuencia de los mensajes varía según la cita, generalmente hasta 3 mensajes por cita. Entiendo que puedo responder <strong>STOP</strong> en cualquier momento para cancelar la suscripción, <strong>HELP</strong> para obtener ayuda, y que pueden aplicarse tarifas estándar de mensajes y datos. (<a href="/terms#sms" target="_blank" rel="noopener" data-en="See messaging terms">Ver términos de mensajería</a>)</span>
+                            <!-- Opcional (2026-11-30): el permiso de mensajes no puede ser requisito para reservar. -->
+                            <input type="checkbox" id="smsConsent" name="smsConsent">
+                            <span data-en-html="&lt;em&gt;(Optional)&lt;/em&gt; I agree that &lt;strong&gt;ElectronicST&lt;/strong&gt; may text me or message me on WhatsApp about my appointment, order or repair (confirmation, reminder and updates). Usually just a few messages; message and data rates may apply. Reply &lt;strong&gt;STOP&lt;/strong&gt; to stop or &lt;strong&gt;HELP&lt;/strong&gt; for help. (&lt;a href=&quot;/terms#sms&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;See messaging terms&lt;/a&gt;)"><em>(Opcional)</em> Acepto que <strong>ElectronicST</strong> me escriba por mensaje de texto o WhatsApp sobre mi cita, mi pedido o mi reparación (confirmación, recordatorio y avisos). Por lo general son pocos mensajes; pueden aplicarse tarifas de mensajes y datos. Responde <strong>STOP</strong> para dejar de recibirlos o <strong>HELP</strong> para pedir ayuda. (<a href="/terms#sms" target="_blank" rel="noopener">Ver términos de mensajes</a>)</span>
                         </label>
                     </div>
                     <div class="form-actions">
@@ -522,7 +523,7 @@
         <div class="pie-nombre" aria-hidden="true">ElectronicST</div>
         <div class="pie-in">
             <div class="pie-bot">
-                <span>© <span class="pie-anio">2026</span> ElectronicST · <a href="/terms" data-en="Terms">Términos</a> · <a href="/privacy" data-en="Privacy">Privacidad</a></span>
+                <span>© <span class="pie-anio">2026</span> ElectronicST · <a href="/terms" data-en="Terms">Términos</a> · <a href="/repair-terms" data-en="Repair terms">Servicio técnico</a> · <a href="/privacy" data-en="Privacy">Privacidad</a></span>
                 <span data-en="Secure checkout · card or PayPal · Ships across the U.S.">Pago seguro con tarjeta o PayPal · Envío a todo EE. UU.</span>
             </div>
         </div>

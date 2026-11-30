@@ -1,0 +1,81 @@
+/* ============================================================
+   ElectronicST — Páginas legales (prefijo lg-)
+   terms.html (Términos y condiciones), repair-terms.html (Términos
+   del servicio técnico) y privacy.html (Política de privacidad).
+   Rehechas el 2026-11-30: mismo menú y fondo negro del sitio, "En
+   corto" arriba, índice fijo a la izquierda en la computadora y
+   plegable en el teléfono. Nada encerrado: líneas doradas finas.
+   Las genera el script de MEMORIA.md §3 (texto en es + data-en).
+   ============================================================ */
+.lg { max-width: 1180px; margin: 0 auto; padding: 72px 24px 0; }
+
+/* Encabezado */
+.lg-cab { max-width: 760px; }
+.lg-cab h1 { font-size: clamp(36px, 5.4vw, 60px); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; margin: 14px 0 14px; text-wrap: balance; }
+.lg-fecha { color: var(--muted); font-size: 14px; }
+.lg-intro { color: var(--muted-2); font-size: 17.5px; line-height: 1.6; margin-top: 18px; text-wrap: pretty; }
+.lg-intro a, .lg-art a, .lg-corto a { color: #fff; text-decoration: underline; text-decoration-color: rgba(200, 162, 75, .7); text-underline-offset: 3px; }
+.lg-intro a:hover, .lg-art a:hover, .lg-corto a:hover { text-decoration-color: #c8a24b; }
+
+/* Las 3 páginas: enlaces de texto, la actual subrayada en dorado */
+.lg-docs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 30px 0 0; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.lg-docs a { color: var(--muted-2); text-decoration: none; font-size: 15px; font-weight: 500; padding: 4px 0; }
+.lg-docs a:hover { color: #fff; }
+.lg-docs a[aria-current="page"] { color: #fff; text-decoration: underline; text-decoration-color: #c8a24b; text-decoration-thickness: 2px; text-underline-offset: 9px; }
+
+/* En corto */
+.lg-corto { max-width: 760px; margin: 40px 0 0; padding: 4px 0 4px 22px; border-left: 2px solid #c8a24b; }
+.lg-corto h2 { font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #c8a24b; margin: 0 0 14px; }
+.lg-corto ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lg-corto li { color: #e4e4e7; font-size: 16.5px; line-height: 1.55; }
+.lg-corto b { color: #fff; font-weight: 600; }
+
+/* Cuerpo: índice + texto */
+.lg-cuerpo { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 64px; margin-top: 56px; align-items: start; }
+.lg-indice { position: sticky; top: 96px; max-height: calc(100vh - 120px); overflow-y: auto; scrollbar-width: none; }
+.lg-indice::-webkit-scrollbar { display: none; }
+.lg-indice h2 { font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 255, .45); margin: 0 0 12px; }
+.lg-indice ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.lg-indice a { display: grid; grid-template-columns: 26px 1fr; gap: 4px; padding: 6px 0; color: var(--muted); text-decoration: none; font-size: 14px; line-height: 1.4; transition: color .2s; }
+.lg-indice a .lg-n { color: rgba(200, 162, 75, .7); font-variant-numeric: tabular-nums; }
+.lg-indice a:hover, .lg-indice a.activo { color: #fff; }
+.lg-indice a.activo .lg-n { color: #c8a24b; }
+.lg-indice-tel { display: none; }
+
+.lg-art { max-width: 720px; }
+.lg-sec { padding: 0 0 38px; margin: 0 0 38px; border-bottom: 1px solid rgba(255, 255, 255, .08); scroll-margin-top: 96px; }
+.lg-sec:last-child { border-bottom: 0; }
+.lg-sec h2 { display: flex; align-items: baseline; gap: 14px; font-size: clamp(21px, 2.4vw, 25px); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; margin: 0 0 16px; }
+.lg-sec h2 .lg-n { color: #c8a24b; font-size: .72em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lg-sec p, .lg-sec li { color: #b9b9c0; font-size: 16px; line-height: 1.72; }
+.lg-sec p { margin: 0 0 14px; }
+.lg-sec p:last-child { margin-bottom: 0; }
+.lg-sec b { color: #fff; font-weight: 600; }
+.lg-sec ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.lg-sec ul:last-child { margin-bottom: 0; }
+.lg-sec li { position: relative; padding-left: 22px; }
+.lg-sec li::before { content: ""; position: absolute; left: 0; top: .82em; width: 10px; height: 1.5px; background: #c8a24b; }
+.lg-nota { font-size: 14.5px !important; color: var(--muted) !important; }
+
+@media (max-width: 980px) {
+    .lg { padding-top: 48px; }
+    .lg-cuerpo { grid-template-columns: 1fr; gap: 0; margin-top: 36px; }
+    .lg-indice { display: none; }
+    .lg-indice-tel { display: block; margin: 0 0 34px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .lg-indice-tel summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 16px 0; color: #fff; font-size: 15.5px; font-weight: 600; }
+    .lg-indice-tel summary::-webkit-details-marker { display: none; }
+    .lg-indice-tel summary::after { content: ""; width: 9px; height: 9px; border-right: 1.8px solid #c8a24b; border-bottom: 1.8px solid #c8a24b; transform: rotate(45deg) translateY(-3px); transition: transform .25s; }
+    .lg-indice-tel[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+    .lg-indice-tel ol { list-style: none; margin: 0; padding: 0 0 14px; display: grid; gap: 0; }
+    .lg-indice-tel a { display: grid; grid-template-columns: 28px 1fr; padding: 8px 0; color: var(--muted-2); text-decoration: none; font-size: 15px; }
+    .lg-indice-tel a .lg-n { color: #c8a24b; }
+}
+@media (max-width: 640px) {
+    .lg { padding-top: 36px; }
+    .lg-intro { font-size: 16.5px; }
+    .lg-docs { gap: 6px 20px; }
+    .lg-docs a { font-size: 14.5px; }
+    .lg-corto { margin-top: 30px; padding-left: 18px; }
+    .lg-corto li { font-size: 16px; }
+    .lg-sec { padding-bottom: 30px; margin-bottom: 30px; }
+}

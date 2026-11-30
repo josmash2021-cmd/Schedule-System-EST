@@ -3,108 +3,197 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title data-en="Privacy Policy - ElectronicST">Políticas de Privacidad - ElectronicST</title>
-    <meta property="og:title" content="ElectronicST — MacBook, iPhone & more">
-    <meta property="og:description" content="MacBook Air, MacBook Pro and the latest iPhone generation. Original devices with warranty and expert tech service in Hoover, AL.">
+    <title data-en="Privacy Policy — ElectronicST">Política de privacidad — ElectronicST</title>
+    <meta name="description" content="Política de privacidad de ElectronicST: qué datos recogemos, para qué, con quién los compartimos y cómo pedir verlos o borrarlos." data-en="ElectronicST privacy policy: what data we collect, why, who we share it with and how to ask to see or delete it.">
+    <meta property="og:title" content="ElectronicST — Privacy Policy">
+    <meta property="og:description" content="ElectronicST privacy policy: what data we collect, why, who we share it with and how to ask to see or delete it.">
     <meta property="og:image" content="https://electronicservicetechnology.com/assets/img/og-image.png">
-    <meta property="og:url" content="https://electronicservicetechnology.com/">
+    <meta property="og:url" content="https://electronicservicetechnology.com/privacy">
     <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="ElectronicST — MacBook, iPhone & more">
-    <meta name="twitter:description" content="MacBook Air, MacBook Pro and the latest iPhone generation. Original devices with warranty and expert tech service in Hoover, AL.">
-    <meta name="twitter:image" content="https://electronicservicetechnology.com/assets/img/og-image.png">
-    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="canonical" href="https://electronicservicetechnology.com/privacy">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #0a0a0c;
-            --surface: #14151a;
-            --text: #f2f3f5;
-            --text-muted: #9aa0a8;
-            --border: rgba(255, 255, 255, 0.1);
-            --accent: #f2f3f5;
-            --accent-dark: #ffffff;
-            --accent-light: #1c1d22;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
-            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { overflow-x: hidden; }
-        body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: var(--bg); color: var(--text); line-height: 1.7;
-        }
-        .container { max-width: 800px; margin: 0 auto; padding: 0 24px; }
-        header {
-            background: var(--surface); border-bottom: 1px solid var(--border);
-            padding: 16px 0; position: sticky; top: 0; z-index: 10;
-        }
-        .nav { display: flex; align-items: center; }
-        .brand {
-            display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text);
-            font-weight: 700; font-size: 16px;
-        }
-        .brand img { height: 44px; width: auto; border-radius: 10px; }
-        main { padding: 48px 0; }
-        h1 { font-size: 32px; font-weight: 800; margin-bottom: 24px; }
-        h2 { font-size: 20px; font-weight: 700; margin: 32px 0 12px; }
-        p { color: var(--text-muted); margin-bottom: 16px; }
-        ul { color: var(--text-muted); margin: 0 0 16px 20px; }
-        li { margin-bottom: 8px; }
-        a { color: var(--accent-dark); }
-        footer {
-            text-align: center; padding: 40px 0; color: var(--text-muted); font-size: 14px;
-            border-top: 1px solid var(--border);
-        }
-        .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; }
-        .footer-links a { text-decoration: none; }
-        .footer-links a:hover { text-decoration: underline; }
-    </style>
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="stylesheet" href="assets/site-v3.css">
+    <link rel="stylesheet" href="assets/legal.css">
     <script src="assets/i18n.js"></script>
     <link rel="stylesheet" href="assets/pie.css">
 </head>
-<body>
-    <header>
-        <div class="container">
-            <nav class="nav">
-                <a href="/" class="brand">
-                    <img draggable="false" src="assets/img/logo-cruise.png" alt="ElectronicST" data-en-alt="ElectronicST">
-                    <span data-en="ElectronicST">ElectronicST</span>
-                </a>
-            </nav>
+<body class="fondo-negro">
+    <nav class="nav">
+        <div class="container nav-inner">
+            <a href="/" class="brand">
+                <img draggable="false" src="assets/img/logo-cruise.png" alt="ElectronicST" class="logo-desktop" data-en-alt="ElectronicST">
+                <img draggable="false" src="assets/img/logo-cruise.png" alt="ElectronicST" class="logo-mobile" data-en-alt="ElectronicST">
+                <span data-en="ElectronicST">ElectronicST</span>
+            </a>
+            <button class="burger" aria-label="Abrir menú" aria-expanded="false" data-en-aria="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav-links">
+                <a href="/" data-en="Home">Inicio</a>
+                <a href="/products" data-en="Products">Productos</a>
+                <a href="/track" data-en="My order">Mi pedido</a>
+                <a href="/book-appointment" class="btn btn-blue btn-sm nav-cta" data-en="Book appointment">Reservar cita</a>
+            </div>
         </div>
-    </header>
+    </nav>
 
-    <main>
-        <div class="container">
-            <h1 data-en="Privacy Policy">Políticas de Privacidad</h1>
-            <p data-en="Last updated: July 18, 2026.">Última actualización: 18 de julio de 2026.</p>
-
-            <h2 data-en="1. Information we collect">1. Información que recopilamos</h2>
-            <p data-en="To schedule your appointment we collect your name, phone number, the selected date and time, and the type of service requested.">Para agendar tu cita recopilamos tu nombre, teléfono, la fecha y hora seleccionadas, y el tipo de servicio solicitado.</p>
-
-            <h2 data-en="2. Use of information">2. Uso de la información</h2>
-            <p data-en="We use your data only to:">Usamos tus datos únicamente para:</p>
+    <!-- Página legal generada (ver MEMORIA.md §3, "Páginas legales"). Texto en español + data-en. -->
+    <main class="lg">
+        <header class="lg-cab">
+            <span class="eyebrow" data-en="Legal">Legal</span>
+            <h1 data-en="Privacy Policy">Política de privacidad</h1>
+            <p class="lg-fecha" data-en="Last updated: November 30, 2026">Última actualización: 30 de noviembre de 2026</p>
+            <p class="lg-intro" data-en="Here we explain what data we collect, how we use it, who we share it with and how you can ask us to see or delete it.">Aquí te explicamos qué datos recogemos, para qué los usamos, con quién los compartimos y cómo puedes pedirnos verlos o borrarlos.</p>
+        </header>
+        <nav class="lg-docs" aria-label="Documentos legales" data-en-aria="Legal documents">
+            <a href="/terms" data-en="Terms and Conditions">Términos y condiciones</a>
+            <a href="/repair-terms" data-en="Repair Service Terms">Términos del servicio técnico</a>
+            <a href="/privacy" aria-current="page" data-en="Privacy Policy">Política de privacidad</a>
+        </nav>
+        <aside class="lg-corto" aria-labelledby="lgCorto">
+            <h2 id="lgCorto" data-en="In short">En corto</h2>
             <ul>
-                <li data-en="Manage and confirm your appointment.">Gestionar y confirmar tu cita.</li>
-                <li data-en="Contact you about your service.">Contactarte sobre tu servicio.</li>
-                <li data-en="Improve our customer service.">Mejorar nuestra atención.</li>
+                <li data-en="We only ask for the data we need to sell to you, repair your device and help you.">Solo pedimos los datos que necesitamos para venderte, repararte y atenderte.</li>
+                <li data-en-html="&lt;b&gt;We don’t sell your data&lt;/b&gt; or use it for anyone else’s advertising."><b>No vendemos tus datos</b> ni los usamos para publicidad de otros.</li>
+                <li data-en="We never see your card: payments are processed by Stripe and PayPal.">No vemos tu tarjeta: los pagos los procesan Stripe y PayPal.</li>
+                <li data-en="We don’t use advertising cookies or tools that track you across the internet.">No usamos cookies de publicidad ni herramientas para seguirte por internet.</li>
+                <li data-en-html="You can ask us to see, correct or delete your data at &lt;a href=&quot;mailto:electronicservicetechnology@gmail.com&quot;&gt;electronicservicetechnology@gmail.com&lt;/a&gt;.">Puedes pedirnos ver, corregir o borrar tus datos en <a href="mailto:electronicservicetechnology@gmail.com">electronicservicetechnology@gmail.com</a>.</li>
             </ul>
-
-            <h2 data-en="3. Text messages">3. Mensajes de texto</h2>
-            <p><span data-en="If you opt in to text messages, we use your phone number solely to send you transactional communications about your appointment (confirmations, reminders, and updates). Frequency is limited, generally up to 3 messages per appointment. Your number is shared only with our authorized messaging provider to deliver those messages. You can unsubscribe at any time by replying">Si aceptas recibir mensajes de texto, usamos tu número de teléfono únicamente para enviarte comunicaciones transaccionales sobre tu cita (confirmaciones, recordatorios y actualizaciones). La frecuencia es limitada, generalmente hasta 3 mensajes por cita. Tu número se comparte únicamente con nuestro proveedor de mensajería autorizado para la entrega de dichos mensajes. Puedes cancelar la suscripción en cualquier momento respondiendo</span> <strong data-en="STOP">STOP</strong>.</p>
-
-            <h2 data-en="4. Data protection">4. Protección de datos</h2>
-            <p data-en="We implement security measures to protect your information. We do not sell or share your data with third parties for commercial purposes.">Implementamos medidas de seguridad para proteger tu información. No vendemos ni compartimos tus datos con terceros para fines comerciales.</p>
-
-            <h2 data-en="5. Your rights">5. Tus derechos</h2>
-            <p data-en="You can request the update or deletion of your personal data by writing to us at our contact email or phone number.">Puedes solicitar la actualización o eliminación de tus datos personales escribiéndonos al correo electrónico o teléfono de contacto.</p>
-
-            <h2 data-en="6. Changes to this policy">6. Cambios en esta política</h2>
-            <p data-en="We may update this policy occasionally. Any changes will be posted on this page.">Podemos actualizar esta política ocasionalmente. Cualquier cambio se publicará en esta página.</p>
+        </aside>
+        <div class="lg-cuerpo">
+            <nav class="lg-indice" aria-labelledby="lgIndice">
+                <h2 id="lgIndice" data-en="Contents">Contenido</h2>
+                <ol>
+                    <li><a href="#responsable"><span class="lg-n">01</span><span data-en="Who is responsible">Quién es responsable</span></a></li>
+                    <li><a href="#datos"><span class="lg-n">02</span><span data-en="What data we collect">Qué datos recogemos</span></a></li>
+                    <li><a href="#navegador"><span class="lg-n">03</span><span data-en="What’s stored in your browser">Lo que se guarda en tu navegador</span></a></li>
+                    <li><a href="#uso"><span class="lg-n">04</span><span data-en="How we use your data">Para qué usamos tus datos</span></a></li>
+                    <li><a href="#compartir"><span class="lg-n">05</span><span data-en="Who we share your data with">Con quién compartimos tus datos</span></a></li>
+                    <li><a href="#tiempo"><span class="lg-n">06</span><span data-en="How long we keep it">Cuánto tiempo los guardamos</span></a></li>
+                    <li><a href="#seguridad"><span class="lg-n">07</span><span data-en="How we protect it">Cómo los protegemos</span></a></li>
+                    <li><a href="#derechos"><span class="lg-n">08</span><span data-en="Your rights">Tus derechos</span></a></li>
+                    <li><a href="#menores"><span class="lg-n">09</span><span data-en="Children">Menores de edad</span></a></li>
+                    <li><a href="#cambios"><span class="lg-n">10</span><span data-en="Changes to this policy">Cambios a esta política</span></a></li>
+                    <li><a href="#contacto"><span class="lg-n">11</span><span data-en="Contact">Contacto</span></a></li>
+                </ol>
+            </nav>
+            <article class="lg-art">
+                <details class="lg-indice-tel">
+                    <summary><span data-en="Contents · 11 sections">Contenido · 11 secciones</span></summary>
+                    <ol>
+                        <li><a href="#responsable"><span class="lg-n">01</span><span data-en="Who is responsible">Quién es responsable</span></a></li>
+                        <li><a href="#datos"><span class="lg-n">02</span><span data-en="What data we collect">Qué datos recogemos</span></a></li>
+                        <li><a href="#navegador"><span class="lg-n">03</span><span data-en="What’s stored in your browser">Lo que se guarda en tu navegador</span></a></li>
+                        <li><a href="#uso"><span class="lg-n">04</span><span data-en="How we use your data">Para qué usamos tus datos</span></a></li>
+                        <li><a href="#compartir"><span class="lg-n">05</span><span data-en="Who we share your data with">Con quién compartimos tus datos</span></a></li>
+                        <li><a href="#tiempo"><span class="lg-n">06</span><span data-en="How long we keep it">Cuánto tiempo los guardamos</span></a></li>
+                        <li><a href="#seguridad"><span class="lg-n">07</span><span data-en="How we protect it">Cómo los protegemos</span></a></li>
+                        <li><a href="#derechos"><span class="lg-n">08</span><span data-en="Your rights">Tus derechos</span></a></li>
+                        <li><a href="#menores"><span class="lg-n">09</span><span data-en="Children">Menores de edad</span></a></li>
+                        <li><a href="#cambios"><span class="lg-n">10</span><span data-en="Changes to this policy">Cambios a esta política</span></a></li>
+                        <li><a href="#contacto"><span class="lg-n">11</span><span data-en="Contact">Contacto</span></a></li>
+                    </ol>
+                </details>
+                <section class="lg-sec" id="responsable">
+                    <h2><span class="lg-n">01</span><span data-en="Who is responsible">Quién es responsable</span></h2>
+                    <p data-en="ElectronicST, 3659 Lorna Rd Suite 157, Hoover, AL 35216, is responsible for your data. This policy applies to electronicservicetechnology.com, the website chat, appointments, purchases and repairs, and the messages you send us on WhatsApp, Instagram or by text.">ElectronicST, 3659 Lorna Rd Suite 157, Hoover, AL 35216, es responsable de tus datos. Esta política aplica a electronicservicetechnology.com, al chat de la página, a las citas, las compras y las reparaciones, y a los mensajes que nos mandas por WhatsApp, Instagram o mensaje de texto.</p>
+                </section>
+                <section class="lg-sec" id="datos">
+                    <h2><span class="lg-n">02</span><span data-en="What data we collect">Qué datos recogemos</span></h2>
+                    <ul>
+                        <li data-en-html="&lt;b&gt;Appointments:&lt;/b&gt; name, phone, email (optional), the service, date and time."><b>Citas:</b> nombre, teléfono, correo (opcional), el servicio, la fecha y la hora.</li>
+                        <li data-en-html="&lt;b&gt;Purchases:&lt;/b&gt; name, email, phone, shipping address, the products and the total. From the payment we only receive the confirmation and limited details (for example, the card type); the full number is handled by Stripe or PayPal."><b>Compras:</b> nombre, correo, teléfono, dirección de envío, los productos y el total. Del pago solo recibimos la confirmación y datos limitados (por ejemplo, el tipo de tarjeta); el número completo lo maneja Stripe o PayPal.</li>
+                        <li data-en-html="&lt;b&gt;Repairs:&lt;/b&gt; name, phone, email, the device and its problem, repair status, price, deposits and the tracking number of the part. If you give us your device passcode, we only use it to test the device."><b>Reparaciones:</b> nombre, teléfono, correo, el equipo y su falla, cómo va la reparación, el precio, los abonos y el número de rastreo de la pieza. Si nos das la contraseña de tu equipo, la usamos solo para probarlo.</li>
+                        <li data-en-html="&lt;b&gt;Invoices:&lt;/b&gt; the details of the purchase or repair (name, contact, address and items)."><b>Facturas:</b> los datos de la compra o la reparación (nombre, contacto, dirección y artículos).</li>
+                        <li data-en-html="&lt;b&gt;Website chat:&lt;/b&gt; what you type, the page you’re viewing and the language. If you book through the chat, your name and phone number."><b>Chat de la página:</b> lo que escribes, la página que estás viendo y el idioma. Si agendas por el chat, tu nombre y tu teléfono.</li>
+                        <li data-en-html="&lt;b&gt;WhatsApp, Instagram and text messages:&lt;/b&gt; your number or username and the messages you send us, including voice notes."><b>WhatsApp, Instagram y mensajes de texto:</b> tu número o usuario y los mensajes que nos mandas, incluidas las notas de voz.</li>
+                        <li data-en-html="&lt;b&gt;Technical data:&lt;/b&gt; your IP address and browser type, which our servers log to run the website and prevent abuse (for example, the chat message limit)."><b>Datos técnicos:</b> la dirección IP y el tipo de navegador, que nuestros servidores registran para que la página funcione y para evitar abusos (por ejemplo, el límite de mensajes del chat).</li>
+                    </ul>
+                </section>
+                <section class="lg-sec" id="navegador">
+                    <h2><span class="lg-n">03</span><span data-en="What’s stored in your browser">Lo que se guarda en tu navegador</span></h2>
+                    <p data-en="We don’t use advertising cookies or analytics tools. Your browser stores, only on your device:">No usamos cookies de publicidad ni herramientas de analítica. Tu navegador guarda, solo en tu equipo:</p>
+                    <ul>
+                        <li data-en="your cart and the discount code you entered;">tu carrito y el código de descuento que pusiste;</li>
+                        <li data-en="the chat conversation, for 24 hours, so it continues if you change pages;">la conversación del chat, por 24 horas, para que siga si cambias de página;</li>
+                        <li data-en="whether you’ve already seen the chat greeting during this visit.">si ya viste el saludo del chat en esta visita.</li>
+                    </ul>
+                    <p data-en="You can clear it anytime in your browser settings. When you pay, Stripe and PayPal may use their own cookies to process the payment and prevent fraud.">Puedes borrarlo cuando quieras desde los ajustes de tu navegador. Cuando pagas, Stripe y PayPal pueden usar sus propias cookies para procesar el pago y evitar fraudes.</p>
+                </section>
+                <section class="lg-sec" id="uso">
+                    <h2><span class="lg-n">04</span><span data-en="How we use your data">Para qué usamos tus datos</span></h2>
+                    <ul>
+                        <li data-en="To process and ship your orders and send you receipts and invoices.">Para procesar y enviar tus pedidos y mandarte tus recibos y facturas.</li>
+                        <li data-en="To manage your appointments and repairs and keep you updated.">Para manejar tus citas y reparaciones y avisarte cómo van.</li>
+                        <li data-en="To reply to you in the chat, on WhatsApp, Instagram, by text or email.">Para contestarte en el chat, por WhatsApp, Instagram, mensaje o correo.</li>
+                        <li data-en="To handle warranties, returns and claims.">Para atender garantías, devoluciones y reclamos.</li>
+                        <li data-en="To prevent fraud and abuse and protect the website.">Para evitar fraudes y abusos y proteger la página.</li>
+                        <li data-en="To comply with tax, accounting and other legal requirements.">Para cumplir con impuestos, contabilidad y otras leyes.</li>
+                    </ul>
+                    <p data-en="The emails we send are about your purchase, appointment or repair. If we ever send promotions, it will only be with your permission and you can unsubscribe anytime.">Los correos que te mandamos son sobre tu compra, tu cita o tu reparación. Si algún día mandamos promociones, será solo con tu permiso y podrás darte de baja cuando quieras.</p>
+                </section>
+                <section class="lg-sec" id="compartir">
+                    <h2><span class="lg-n">05</span><span data-en="Who we share your data with">Con quién compartimos tus datos</span></h2>
+                    <p data-en="Only with the services we need to operate, and only what’s necessary:">Solo con los servicios que necesitamos para funcionar, y solo lo necesario:</p>
+                    <ul>
+                        <li data-en-html="&lt;b&gt;Stripe and PayPal&lt;/b&gt;, to process payments."><b>Stripe y PayPal</b>, para cobrar los pagos.</li>
+                        <li data-en-html="&lt;b&gt;Google&lt;/b&gt;: we send emails and receipts with Gmail. The website also loads its font from Google Fonts, so your browser connects to Google."><b>Google</b>: mandamos los correos y recibos con Gmail. La página también carga la letra desde Google Fonts, así que tu navegador se conecta a Google.</li>
+                        <li data-en-html="&lt;b&gt;USPS and other carriers&lt;/b&gt; (UPS, FedEx, DHL) and tracking services: the tracking number and what’s needed to deliver your package."><b>USPS y otras paqueterías</b> (UPS, FedEx, DHL) y servicios de rastreo: el número de rastreo y lo necesario para entregar tu paquete.</li>
+                        <li data-en-html="&lt;b&gt;Mapbox&lt;/b&gt;, which displays the maps. On the tracking page, your browser sends Mapbox the shipping address to draw the route."><b>Mapbox</b>, que muestra los mapas. En la página de seguimiento, tu navegador le manda a Mapbox la dirección de envío para dibujar la ruta.</li>
+                        <li data-en-html="&lt;b&gt;Artificial intelligence&lt;/b&gt;: messages from the website chat, WhatsApp and Instagram are processed by an outside AI provider (currently Moonshot AI, with its Kimi model) to reply to you, and it may process them on servers outside the United States. Voice notes are converted to text with a transcription service (Groq)."><b>Inteligencia artificial</b>: los mensajes del chat de la página, de WhatsApp y de Instagram los procesa un proveedor externo de IA (hoy Moonshot AI, con su modelo Kimi) para contestarte, y puede procesarlos en servidores fuera de Estados Unidos. Las notas de voz se pasan a texto con un servicio de transcripción (Groq).</li>
+                        <li data-en-html="&lt;b&gt;Meta&lt;/b&gt; (WhatsApp and Instagram): if you message us there, their policies also apply."><b>Meta</b> (WhatsApp e Instagram): si nos escribes por ahí, también aplican sus políticas.</li>
+                        <li data-en-html="&lt;b&gt;Notifications to us&lt;/b&gt;: when you book or buy, we receive a notice on WhatsApp (via CallMeBot) and by email with your contact details, so we can help you."><b>Avisos para nosotros</b>: cuando haces una cita o una compra, nos llega un aviso por WhatsApp (por medio de CallMeBot) y por correo con tus datos de contacto, para atenderte.</li>
+                        <li data-en-html="&lt;b&gt;Hosting&lt;/b&gt;: the website runs on Vercel, and the server and database on Railway."><b>Alojamiento</b>: la página está en Vercel, y el servidor y la base de datos en Railway.</li>
+                        <li data-en-html="&lt;b&gt;Authorities&lt;/b&gt;, if the law requires it, or to protect our rights or prevent fraud."><b>Autoridades</b>, si la ley nos obliga, o para proteger nuestros derechos o evitar un fraude.</li>
+                        <li data-en-html="&lt;b&gt;If the business changes owners&lt;/b&gt;, your data would pass to the new owner under this same policy."><b>Si el negocio cambia de dueño</b>, tus datos pasarían al nuevo dueño con esta misma política.</li>
+                    </ul>
+                    <p data-en="We don’t sell your data or share it for targeted advertising. We don’t share your phone number or your text messaging consent with anyone for their marketing.">No vendemos tus datos ni los compartimos para publicidad dirigida. No compartimos tu número de teléfono ni tu permiso de mensajes de texto con nadie para su publicidad.</p>
+                </section>
+                <section class="lg-sec" id="tiempo">
+                    <h2><span class="lg-n">06</span><span data-en="How long we keep it">Cuánto tiempo los guardamos</span></h2>
+                    <ul>
+                        <li data-en-html="&lt;b&gt;Purchases and invoices:&lt;/b&gt; as long as tax and accounting laws require (generally up to 7 years)."><b>Compras y facturas:</b> el tiempo que piden las leyes de impuestos y contabilidad (por lo general, hasta 7 años).</li>
+                        <li data-en-html="&lt;b&gt;Appointments and repairs:&lt;/b&gt; while we serve you and up to 3 years after your last visit, for warranty and your history."><b>Citas y reparaciones:</b> mientras te damos servicio y hasta 3 años después de tu última visita, por la garantía y tu historial.</li>
+                        <li data-en-html="&lt;b&gt;Chat and messages:&lt;/b&gt; only as long as needed to help you."><b>Chat y mensajes:</b> solo el tiempo necesario para atenderte.</li>
+                    </ul>
+                    <p data-en="When they’re no longer needed, we delete them.">Cuando ya no hacen falta, los borramos.</p>
+                </section>
+                <section class="lg-sec" id="seguridad">
+                    <h2><span class="lg-n">07</span><span data-en="How we protect it">Cómo los protegemos</span></h2>
+                    <p data-en="The website uses a secure connection (HTTPS), our back office is password-protected and only our team can see your data. No system is 100% secure: if something happens that affects your data, we’ll notify you as Alabama law requires.">La página usa conexión segura (HTTPS), nuestro panel tiene contraseña y solo nuestro equipo puede ver tus datos. Ningún sistema es 100% seguro: si pasara algo que afecte tus datos, te avisaremos como lo pide la ley de Alabama.</p>
+                </section>
+                <section class="lg-sec" id="derechos">
+                    <h2><span class="lg-n">08</span><span data-en="Your rights">Tus derechos</span></h2>
+                    <ul>
+                        <li data-en="Ask us for a copy of your data.">Pedirnos una copia de tus datos.</li>
+                        <li data-en="Correct data that’s wrong.">Corregir datos que estén mal.</li>
+                        <li data-en="Ask us to delete it (except what the law requires us to keep, such as invoices).">Pedirnos que los borremos (salvo los que la ley nos obliga a guardar, como las facturas).</li>
+                        <li data-en="Stop receiving messages: reply STOP or contact us.">Dejar de recibir mensajes: responde STOP o escríbenos.</li>
+                    </ul>
+                    <p data-en-html="Email us at &lt;a href=&quot;mailto:electronicservicetechnology@gmail.com&quot;&gt;electronicservicetechnology@gmail.com&lt;/a&gt; or text &lt;a href=&quot;sms:+13854612042&quot;&gt;(385) 461-2042&lt;/a&gt;. We reply within 30 days and, to protect you, we may ask you to confirm it’s you. If you live in a state with its own privacy laws (such as California), we honor the rights they give you.">Escríbenos a <a href="mailto:electronicservicetechnology@gmail.com">electronicservicetechnology@gmail.com</a> o al <a href="sms:+13854612042">(385) 461-2042</a>. Te contestamos dentro de 30 días y, para protegerte, podemos pedirte que confirmes que eres tú. Si vives en un estado con leyes de privacidad propias (como California), respetamos los derechos que te dan.</p>
+                </section>
+                <section class="lg-sec" id="menores">
+                    <h2><span class="lg-n">09</span><span data-en="Children">Menores de edad</span></h2>
+                    <p data-en="The website is not meant for children under 13 and we don’t knowingly collect their data. If you think a child gave us their data, contact us and we’ll delete it. To buy or repair, minors under 18 need permission from a parent or guardian.">La página no está hecha para menores de 13 años y no recogemos sus datos a sabiendas. Si crees que un menor nos dio sus datos, escríbenos y los borramos. Para comprar o reparar, los menores de 18 años necesitan permiso de su padre, madre o tutor.</p>
+                </section>
+                <section class="lg-sec" id="cambios">
+                    <h2><span class="lg-n">10</span><span data-en="Changes to this policy">Cambios a esta política</span></h2>
+                    <p data-en="We may update this policy. The date at the top shows when it changed. If the change is significant, we’ll say so on the website.">Podemos actualizar esta política. La fecha de arriba dice cuándo cambió. Si el cambio es importante, lo diremos en la página.</p>
+                </section>
+                <section class="lg-sec" id="contacto">
+                    <h2><span class="lg-n">11</span><span data-en="Contact">Contacto</span></h2>
+                    <ul>
+                        <li data-en-html="&lt;b&gt;ElectronicST&lt;/b&gt; · 3659 Lorna Rd Suite 157, Hoover, AL 35216"><b>ElectronicST</b> · 3659 Lorna Rd Suite 157, Hoover, AL 35216</li>
+                        <li data-en-html="Email: &lt;a href=&quot;mailto:electronicservicetechnology@gmail.com&quot;&gt;electronicservicetechnology@gmail.com&lt;/a&gt;">Correo: <a href="mailto:electronicservicetechnology@gmail.com">electronicservicetechnology@gmail.com</a></li>
+                        <li data-en-html="Text messages: &lt;a href=&quot;sms:+13854612042&quot;&gt;(385) 461-2042&lt;/a&gt; (text only)">Mensajes de texto: <a href="sms:+13854612042">(385) 461-2042</a> (solo mensajes)</li>
+                        <li data-en-html="WhatsApp: &lt;a href=&quot;https://wa.me/18018017359?text=Hola%2C%20me%20gustar%C3%ADa%20hablar%20con%20un%20agente.&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;message us here&lt;/a&gt;">WhatsApp: <a href="https://wa.me/18018017359?text=Hola%2C%20me%20gustar%C3%ADa%20hablar%20con%20un%20agente." target="_blank" rel="noopener">escríbenos aquí</a></li>
+                        <li data-en="Hours: Monday to Saturday, 10 a.m. to 3 p.m. (Central Time)">Horario: lunes a sábado, de 10 a.m. a 3 p.m. (hora del centro)</li>
+                    </ul>
+                </section>
+            </article>
         </div>
     </main>
 
@@ -130,14 +219,18 @@
         <div class="pie-nombre" aria-hidden="true">ElectronicST</div>
         <div class="pie-in">
             <div class="pie-bot">
-                <span>© <span class="pie-anio">2026</span> ElectronicST · <a href="/terms" data-en="Terms">Términos</a> · <a href="/privacy" data-en="Privacy">Privacidad</a></span>
+                <span>© <span class="pie-anio">2026</span> ElectronicST · <a href="/terms" data-en="Terms">Términos</a> · <a href="/repair-terms" data-en="Repair terms">Servicio técnico</a> · <a href="/privacy" data-en="Privacy">Privacidad</a></span>
                 <span data-en="Secure checkout · card or PayPal · Ships across the U.S.">Pago seguro con tarjeta o PayPal · Envío a todo EE. UU.</span>
             </div>
         </div>
     </footer>
+
     <script src="assets/security.js" defer></script>
     <script src="assets/transitions.js" defer></script>
+    <script src="assets/cart.js" defer></script>
     <script src="assets/chat.js" defer></script>
+    <script src="assets/site.js" defer></script>
+    <script src="assets/legal.js" defer></script>
     <script src="assets/pie.js" defer></script>
 </body>
 </html>

@@ -490,9 +490,43 @@ sola fila a todo lo ancho (`.sales-page .stat-grid`): Hoy → Esta semana →
 Este mes → Gastos → Ganancia → Este año. Se eliminó la tarjeta "Ingresos"
 (petición del dueño; el total del período sigue en "Total ventas: …").
 
-### `terminos.html` / `politicas.html` — legales (tema claro, CSS inline duplicado)
-Incluyen sección SMS (`/terminos#sms`) y política de NO devoluciones/reembolsos
-(solo garantía del fabricante). Fechadas "18 de julio de 2026".
+### Páginas legales: `terms.html`, `repair-terms.html`, `privacy.html` (rehechas 2026-11-30)
+Antes eran 2 páginas cortas (julio 2026) que solo hablaban de citas, decían "NO
+devoluciones, solo garantía del fabricante" (contradecía la "Garantía de 30
+días" de los productos), prometían SMS automáticos que el sistema no manda y
+tenían la casilla de SMS OBLIGATORIA en citas. Ahora son 3, con el diseño del
+sitio (`assets/legal.css|js`, prefijo `lg-`: "En corto" con línea dorada,
+índice fijo a la izquierda en PC que marca la sección leída, plegable en el
+teléfono, pestañas entre los 3 documentos). **Se GENERAN con un script**
+`server/scripts/legal/contenido.py` (todo el texto, es + en) +
+`armar.py` (`python server/scripts/legal/armar.py`, luego copy-frontend). Cambia
+el texto ahí, no en el HTML (se sobrescribe), y actualiza `FECHA`.
+- **Decisiones del dueño (2026-11-30):** equipos vendidos = garantía limitada
+  de 30 días (reparar → cambiar → reembolsar; no cubre golpes/líquidos/mal uso;
+  "no es como se describe" = reembolso completo; sin devoluciones por cambio
+  de opinión); reparaciones = 30 días en pieza y mano de obra; diagnóstico
+  GRATIS; equipo no recogido = abandonado a los 60 días tras avisar 2 veces.
+- **Puestos por mí (default razonable, el dueño puede cambiarlos):** reclamos
+  de envío en 48 h; nosotros pagamos el envío de ida y vuelta en garantías
+  cubiertas; presupuesto válido 7 días; abono devuelto completo si se cancela
+  antes de pedir la pieza; citas/reparaciones se guardan hasta 3 años y
+  facturas hasta 7; respuesta a pedidos de datos en 30 días.
+- **Privacidad** nombra a los proveedores reales: Stripe, PayPal, Gmail, Google
+  Fonts, USPS/paqueterías/AfterShip, Mapbox (recibe la dirección de envío en
+  `/track`), IA del chat/WhatsApp/Instagram (Moonshot AI · Kimi, puede ser
+  fuera de EE. UU.; notas de voz con Groq), Meta, CallMeBot (avisos al dueño),
+  Vercel y Railway. Si cambias de proveedor (p. ej. `OPENAI_BASE_URL`),
+  actualiza esa línea. Lo guardado en el navegador: `est_cart`, `est_promo`,
+  `est_chat_v1` (24 h), `est_chat_saludo`. Sin analítica ni cookies propias.
+- **Mensajes:** `/terms#sms` (ancla que usa la casilla de citas). La casilla
+  `smsConsent` de `book-appointment.html` es OPCIONAL (no se guarda en el
+  servidor; solo informa). La de términos sigue obligatoria y enlaza los 3.
+- El chat (`server/ig-bot/src/ai.js`, bloque `esWeb`) ya explica la garantía
+  de 30 días y remite a `/terms` y `/repair-terms` sin decidir casos.
+- `/repair-terms` está en `htmlRoutes` y en `copy-frontend.js`; el footer de
+  todas las páginas enlaza Términos · Servicio técnico · Privacidad.
+- Falta del dueño: nombre legal si hay LLC (hoy dice solo "ElectronicST") y
+  que un abogado de Alabama le dé una revisada.
 
 ### Assets JS
 - **Rutas/URLs en INGLÉS desde 2026-07-20** (petición del dueño):

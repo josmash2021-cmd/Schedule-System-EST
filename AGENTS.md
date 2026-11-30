@@ -108,7 +108,10 @@ cambies estructura, flujos o convenciones.
   todas las páginas — sin token muestra el bloque `#trackNoToken` con
   **formulario de búsqueda por número de rastreo** (`GET
   /api/track/lookup/:number`, mismo payload público), no el error),
-  `terms.html`, `privacy.html`.
+  `terms.html`, `repair-terms.html`, `privacy.html` (legales, rehechas
+  2026-11-30 con `assets/legal.css|js`: garantía de 30 días, servicio técnico,
+  privacidad con los proveedores reales — se generan con un script, ver
+  MEMORIA.md §3; cambia español Y `data-en`).
 - **track.html — PEDIDOS con la vista nueva (2026-11-26, prefijo `sv-`):**
   lo de arriba sobre el camión, la curva, las 3 columnas y el mapa oscuro
   aplica SOLO a REPARACIONES (`kind:'repair'`, `#trackBody`, sin cambios).

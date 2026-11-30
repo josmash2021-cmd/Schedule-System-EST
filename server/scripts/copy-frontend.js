@@ -25,6 +25,7 @@ const itemsToCopy = [
   'track.html',
   'book-appointment.html',
   'terms.html',
+  'repair-terms.html',
   'privacy.html',
   'reviews.html',
   'assets',

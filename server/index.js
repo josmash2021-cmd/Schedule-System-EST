@@ -84,6 +84,7 @@ const htmlRoutes = {
   '/track': 'track.html',
   '/book-appointment': 'book-appointment.html',
   '/terms': 'terms.html',
+  '/repair-terms': 'repair-terms.html',
   '/privacy': 'privacy.html',
   '/reviews': 'reviews.html',
 };
