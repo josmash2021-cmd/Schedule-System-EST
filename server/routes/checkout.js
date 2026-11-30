@@ -16,6 +16,7 @@ const router = express.Router();
 
 // Último error de Stripe con las tasas por destino (se ve en /api/checkout/estado-impuesto).
 let lastTaxError = null;
+const STRIPE_TAX_API_VERSION = process.env.STRIPE_TAX_API_VERSION || '2024-06-20';
 
 // Inicialización tolerante: si aún no hay llave, el server sigue vivo
 // y los endpoints responden 503 en vez de crashear al arrancar. El
@@ -244,7 +245,13 @@ router.post('/', rateLimit, async (req, res) => {
   try {
     let session;
     try {
-      session = await stripe.checkout.sessions.create(opciones);
+      // dynamic_tax_rates ya no existe en la versión de API de la librería
+      // (2025-02-24.acacia: "unknown parameter"); en versiones anteriores
+      // sí. Solo ESTA llamada usa una versión anterior (env
+      // STRIPE_TAX_API_VERSION); el resto de Stripe sigue igual.
+      session = taxRateId
+        ? await stripe.checkout.sessions.create(opciones, { apiVersion: STRIPE_TAX_API_VERSION })
+        : await stripe.checkout.sessions.create(opciones);
     } catch (err) {
       // Si Stripe rechaza las tasas por destino, el pago NO se puede quedar
       // sin funcionar: se crea igual con el impuesto de Alabama en una línea
@@ -272,7 +279,7 @@ router.post('/', rateLimit, async (req, res) => {
 // GET /api/checkout/estado-impuesto — diagnóstico del impuesto por destino
 // (sin datos de clientes): si la tasa de Stripe está lista y el último error.
 router.get('/estado-impuesto', rateLimit, (_req, res) => {
-  res.json({ tasaAL: TASA_AL, listo: Boolean(stripe), ultimoError: lastTaxError });
+  res.json({ tasaAL: TASA_AL, listo: Boolean(stripe), apiVersion: STRIPE_TAX_API_VERSION, ultimoError: lastTaxError });
 });
 
 // GET /api/checkout/session?id=cs_...  — resumen del pago para la página de éxito
