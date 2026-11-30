@@ -7,7 +7,7 @@ const {
   SITE_URL,
   CURRENCY,
 } = require('../config');
-const { tasaDestino, lineasDeStripe } = require('../lib/impuestos');
+const { TASA_AL, lineasDeStripe, stripeTaxActivo, stripeTaxFallo } = require('../lib/impuestos');
 const { sendOwnerOrderNotification } = require('../notifications');
 const orders = require('../models/orders');
 const { sendNewOrderEmails } = require('../lib/email');
@@ -174,28 +174,22 @@ router.post('/', rateLimit, async (req, res) => {
   }
   if (promoApplied) allFreeShip = true;
 
-  // Impuesto por DESTINO (lib/impuestos.js): el cliente elige en el carrito
-  // Hoover (9.5%), resto de Alabama (4%) u otro estado (0%). Stripe ya no
-  // permite tasas por estado en el checkout (dynamic_tax_rates fue retirado),
-  // por eso se elige antes. Sin elección (cart.js viejo en caché) = 4%.
-  // El webhook avisa al dueño si la dirección no coincide con lo elegido.
-  const pedido = req.body && req.body.destino;
-  const destino = pedido === 'otro' || pedido === 'hoover' ? pedido : 'AL';
-  const tasa = tasaDestino(destino);
-  if (tasa > 0) {
-    const taxCents = Math.round(subtotalCents * tasa);
-    if (taxCents > 0) {
-      line_items.push({
-        quantity: 1,
-        price_data: {
-          currency: CURRENCY,
-          unit_amount: taxCents,
-          product_data: {
-            name: lang === 'en' ? 'Tax' : 'Impuestos',
-          },
-        },
-      });
-    }
+  // Impuesto (lib/impuestos.js). Con Stripe Tax activo en la cuenta, Stripe lo
+  // calcula con la dirección de envío (automatic_tax). Si no, decisión del
+  // dueño (2026-11-30): 4% fijo a todos en una línea "Impuestos".
+  const lineaImpuesto = () => {
+    const taxCents = Math.round(subtotalCents * TASA_AL);
+    return taxCents > 0 ? {
+      quantity: 1,
+      price_data: { currency: CURRENCY, unit_amount: taxCents, product_data: { name: lang === 'en' ? 'Tax' : 'Impuestos' } },
+    } : null;
+  };
+  const conStripeTax = await stripeTaxActivo(stripe);
+  if (conStripeTax) {
+    for (const li of line_items) li.price_data.tax_behavior = 'exclusive';
+  } else {
+    const li = lineaImpuesto();
+    if (li) line_items.push(li);
   }
 
   // Envío flat como línea aparte, para que el total coincida con el carrito
@@ -209,7 +203,10 @@ router.post('/', rateLimit, async (req, res) => {
         unit_amount: Math.round(SHIPPING_FLAT * 100),
         product_data: {
           name: lang === 'en' ? 'Shipping' : 'Envío',
+          // Código de Stripe Tax para "envío" (solo cuenta con automatic_tax).
+          ...(conStripeTax ? { tax_code: 'txcd_92010001' } : {}),
         },
+        ...(conStripeTax ? { tax_behavior: 'exclusive' } : {}),
       },
     });
   }
@@ -217,7 +214,9 @@ router.post('/', rateLimit, async (req, res) => {
   const opciones = {
       mode: 'payment',
       line_items,
-      locale: lang === 'en' ? 'en' : 'es',
+      // es-419 (español latino): precios como en EE. UU. con punto
+      // ("USD 378.00"); con 'es' Stripe los escribía como en España ("378,00 US$").
+      locale: lang === 'en' ? 'en' : 'es-419',
       billing_address_collection: 'auto',
       // Dirección de envío del cliente (US): aparece en shipping_details
       // del webhook y se incluye en la notificación al dueño.
@@ -228,11 +227,29 @@ router.post('/', rateLimit, async (req, res) => {
       metadata: {
         // Resumen compacto (< 500 chars) para reconstruir el pedido en el webhook.
         items: JSON.stringify(orderItems.map((i) => ({ id: i.id, qty: i.qty }))).slice(0, 500),
-        destino, // 'hoover' | 'AL' | 'otro': lo que eligió el cliente para el impuesto
       },
     };
   try {
-    const session = await stripe.checkout.sessions.create(opciones);
+    let session;
+    if (conStripeTax) {
+      try {
+        session = await stripe.checkout.sessions.create({ ...opciones, automatic_tax: { enabled: true } });
+      } catch (err) {
+        // Stripe Tax sin terminar de configurar: se paga igual con el 4% fijo.
+        console.error('automatic_tax rechazado, se usa la línea fija de 4%:', err.message);
+        stripeTaxFallo();
+        opciones.line_items = opciones.line_items.map((li) => {
+          const c = { ...li, price_data: { ...li.price_data, product_data: { ...li.price_data.product_data } } };
+          delete c.price_data.tax_behavior; delete c.price_data.product_data.tax_code;
+          return c;
+        });
+        const li = lineaImpuesto();
+        if (li) opciones.line_items.splice(opciones.line_items.length - (SHIPPING_FLAT > 0 && !allFreeShip ? 1 : 0), 0, li);
+        session = await stripe.checkout.sessions.create(opciones);
+      }
+    } else {
+      session = await stripe.checkout.sessions.create(opciones);
+    }
     return res.json({ url: session.url, id: session.id });
   } catch (err) {
     console.error('Error creando sesión de Stripe:', err.message);
@@ -349,15 +366,6 @@ async function webhookHandler(req, res) {
         })();
       }
 
-      // ¿La dirección coincide con el estado que eligió para el impuesto?
-      const elegido = session.metadata && session.metadata.destino;
-      const estadoEnvio = sd && sd.address ? String(sd.address.state || '').toUpperCase() : '';
-      const ciudadEnvio = sd && sd.address ? String(sd.address.city || '').trim().toUpperCase() : '';
-      let aviso = '';
-      if (elegido === 'otro' && estadoEnvio === 'AL') aviso = 'Eligió "otro estado" pero la dirección es de Alabama: NO se cobró impuesto.';
-      else if ((elegido === 'AL' || elegido === 'hoover') && estadoEnvio && estadoEnvio !== 'AL') aviso = `Eligió Alabama pero envía a ${estadoEnvio}: se cobró impuesto que no corresponde (puedes reembolsarlo en Stripe).`;
-      else if (elegido === 'AL' && ciudadEnvio === 'HOOVER') aviso = 'Eligió "resto de Alabama" pero la dirección es de Hoover: se cobró 4% en vez de 9.5%.';
-      else if (elegido === 'hoover' && estadoEnvio === 'AL' && ciudadEnvio && ciudadEnvio !== 'HOOVER') aviso = `Eligió Hoover pero la dirección dice ${ciudadEnvio}: se cobró 9.5%. Revisa si es Hoover (algunas usan "Birmingham").`;
       sendOwnerOrderNotification({
         total: (session.amount_total || 0) / 100,
         currency: session.currency,
@@ -365,7 +373,6 @@ async function webhookHandler(req, res) {
         address,
         items,
         reference: session.id,
-        aviso,
       }).catch((e) => console.error('Order notification failed:', e.message));
     }
   }

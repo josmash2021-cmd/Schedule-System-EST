@@ -61,19 +61,10 @@
             maximumFractionDigits: 2
         });
     }
-    // Impuesto por destino (server/lib/impuestos.js): Hoover 9.5%, resto de
-    // Alabama 4%, otros estados 0%. Con tarjeta (Stripe) el cliente lo elige en
-    // el carrito; con PayPal se calcula con su dirección.
-    var TASA_AL = 0.04;
-    var TASA_HOOVER = 0.095;
-    var DESTINO_KEY = 'est_destino';
-    function getDestino() {
-        try { var d = localStorage.getItem(DESTINO_KEY); return d === 'hoover' || d === 'AL' || d === 'otro' ? d : ''; } catch (e) { return ''; }
-    }
-    function tasaDestino(d) { return d === 'hoover' ? TASA_HOOVER : (d === 'AL' ? TASA_AL : 0); }
-    function setDestino(d) {
-        try { localStorage.setItem(DESTINO_KEY, d); } catch (e) { /* modo privado */ }
-    }
+    // Impuestos (server/lib/impuestos.js): se calculan AL PAGAR. Con PayPal,
+    // con la dirección (Hoover 9.5%, resto de Alabama 4%, otros estados 0%);
+    // con tarjeta, 4% fijo hasta que el dueño active Stripe Tax. El carrito
+    // solo muestra "Al pagar" y el total antes de impuestos.
     var SHIPPING = 16; // envío flat; debe coincidir con SHIPPING_FLAT del backend (routes/checkout.js)
     var MAX_QTY = 10; // debe coincidir con MAX_QTY del backend (routes/checkout.js)
     /* Código de descuento welcome26: la Victus baja a $420 y el envío sale
@@ -454,16 +445,6 @@
         if (checkingOut) return;
         var items = getCart().map(function (i) { return { id: i.id, qty: i.qty }; });
         if (!items.length) return;
-        // El impuesto depende de a dónde se envía: hay que elegirlo antes.
-        var destino = getDestino();
-        if (!destino) {
-            var sel = document.getElementById('cartDestino');
-            if (!sel) { window.location.href = '/cart#cartDestino'; return; }
-            sel.classList.add('falta');
-            sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            if (errEl) { errEl.textContent = T('Elige a dónde lo enviamos (Hoover, resto de Alabama u otro estado).', 'Choose where we\u2019re shipping it (Hoover, rest of Alabama or another state).'); errEl.classList.remove('hidden'); }
-            return;
-        }
         checkingOut = true;
         if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
         setBtnLoading(btn, true, T('Redirigiendo…', 'Redirecting…'));
@@ -471,7 +452,7 @@
         fetch('/api/checkout', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ items: items, lang: LANG, promo: promoValid() ? getPromo().trim() : '', destino: destino })
+            body: JSON.stringify({ items: items, lang: LANG, promo: promoValid() ? getPromo().trim() : '' })
         }).then(function (r) {
             return r.json().catch(function () { return {}; }).then(function (data) {
                 return { ok: r.ok, data: data };
@@ -645,15 +626,10 @@
         }
         var subtotal = cartTotal();
         var ship = cartShipping();
-        var destino = getDestino();
-        var tax = Math.round(subtotal * tasaDestino(destino) * 100) / 100;
         document.getElementById('cartSubtotal').textContent = money(subtotal);
-        document.getElementById('cartTax').textContent = destino ? money(tax) : T('Elige el estado', 'Choose a state');
+        document.getElementById('cartTax').textContent = T('Al pagar', 'At checkout');
         document.getElementById('cartShipping').textContent = ship === 0 ? T('Gratis', 'Free') : money(ship);
-        document.getElementById('cartTotal').textContent = money(subtotal + tax + ship);
-        Array.prototype.forEach.call(document.querySelectorAll('#cartDestino [data-destino]'), function (b) {
-            b.setAttribute('aria-checked', b.getAttribute('data-destino') === destino ? 'true' : 'false');
-        });
+        document.getElementById('cartTotal').textContent = money(subtotal + ship);
         refreshPromoMsg();
     }
 
@@ -707,20 +683,6 @@
         if (promoValid()) { msg.textContent = promoOkText(); msg.classList.add('ok'); }
         else { msg.textContent = promoNaText(); msg.classList.add('bad'); }
     }
-    /* ---------- ¿A dónde lo enviamos? (impuesto con tarjeta) ---------- */
-    function wireDestino() {
-        var caja = document.getElementById('cartDestino');
-        if (!caja) return;
-        caja.addEventListener('click', function (e) {
-            var b = e.target.closest('[data-destino]');
-            if (!b) return;
-            setDestino(b.getAttribute('data-destino'));
-            caja.classList.remove('falta');
-            var err = document.getElementById('checkoutError');
-            if (err) { err.textContent = ''; err.classList.add('hidden'); }
-            renderCartPage();
-        });
-    }
     function wirePromoPage() {
         var input = document.getElementById('promoInput');
         if (!input) return;
@@ -735,6 +697,5 @@
     wireCartPage();
     wireCheckout();
     wirePromoPage();
-    wireDestino();
     renderCartPage();
 })();

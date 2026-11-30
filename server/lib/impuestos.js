@@ -10,10 +10,12 @@
    - Envío a OTRO estado → 0%.
    - Lo que se vende en la tienda (en persona) se cobra aparte, con la tasa
      completa de Hoover, desde el panel.
-   Stripe (tarjeta): el cliente elige en el carrito "Hoover", "Resto de
-   Alabama" u "Otro estado" (Stripe retiró las tasas por estado del checkout:
-   dynamic_tax_rates da "unknown parameter"). PayPal: se calcula solo con la
-   dirección del popup (Hoover = la ciudad dice "Hoover"). Ver MEMORIA.md §3.
+   PayPal: se calcula solo con la dirección del popup (Hoover = la ciudad dice
+   "Hoover"). Stripe (tarjeta): el checkout no puede cambiar el impuesto con
+   la dirección sin Stripe Tax (dynamic_tax_rates fue retirado). Decisión del
+   dueño (2026-11-30): mientras NO active Stripe Tax se cobra 4% fijo a todos;
+   cuando lo active (Tax → settings "active"), se usa automatic_tax solo.
+   Ver MEMORIA.md §3.
    OJO: muchas direcciones de Hoover usan "Birmingham" como ciudad del correo;
    en PayPal esas salen con 4% (el cliente no elige ahí).
    ============================================================ */
@@ -62,4 +64,22 @@ function lineasDeStripe(data, locale) {
   return items;
 }
 
-module.exports = { TASA_AL, TASA_HOOVER, tasaPara, tasaDestino, lineasDeStripe };
+// ¿Stripe Tax está activo en la cuenta? (se revisa cada 10 min). Mientras no
+// lo esté, el checkout cobra la línea fija de 4%.
+let taxActivo = null;
+let taxRevisado = 0;
+async function stripeTaxActivo(stripe) {
+  if (taxActivo !== null && Date.now() - taxRevisado < 10 * 60 * 1000) return taxActivo;
+  taxRevisado = Date.now();
+  try {
+    const s = await stripe.tax.settings.retrieve();
+    taxActivo = Boolean(s && s.status === 'active');
+  } catch (e) {
+    taxActivo = false;
+  }
+  return taxActivo;
+}
+// Si Stripe rechaza automatic_tax, no se vuelve a intentar hasta la próxima revisión.
+function stripeTaxFallo() { taxActivo = false; taxRevisado = Date.now(); }
+
+module.exports = { TASA_AL, TASA_HOOVER, tasaPara, tasaDestino, lineasDeStripe, stripeTaxActivo, stripeTaxFallo };

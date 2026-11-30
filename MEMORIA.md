@@ -686,19 +686,20 @@ aplica porque tiene tienda en Hoover). Ahora `server/lib/impuestos.js`:
   tasa completa de Hoover (~9.5%) desde el panel (el campo Impuesto % de la
   factura empieza en 0: se pone a mano).
 - **Stripe (tarjeta):** el hosted Checkout NO puede cambiar el impuesto con la
-  dirección: `dynamic_tax_rates` fue retirado ("unknown parameter … deprecated",
-  probado el 2026-11-30 también con apiVersion 2024-06-20; quedó una Tax Rate
-  "Sales tax 4% AL" sin uso en la cuenta, `metadata.est = 'al-estado'`). Por
-  eso el carrito pregunta **"¿A dónde lo enviamos?" Hoover / Resto de Alabama / Otro estado**
-  (`#cartDestino`, `localStorage['est_destino']`; sin elegir no deja pagar con
-  tarjeta; desde el cajón manda a /cart). `/api/checkout` recibe `destino`
-  ('hoover' → línea "Impuestos" de 9.5%; 'AL' → 4%; 'otro' → sin impuesto;
-  ausente = cart.js viejo en caché → 4%) y lo guarda en `metadata.destino`. El webhook compara
-  con el estado de la dirección de envío y, si no coincide, el aviso al dueño
-  (WhatsApp/SMS de "Nueva compra") lleva "AVISO: …". `lineasDeStripe` (precio
-  sin impuesto + línea de impuesto aparte) queda para webhook y sync. La
-  alternativa oficial es Stripe Tax (`automatic_tax`, ~0.5% por venta y lo
-  activa el dueño en Stripe; cobraría también lo local del destino).
+  dirección sin Stripe Tax: `dynamic_tax_rates` fue retirado ("unknown
+  parameter … deprecated", probado el 2026-11-30 también con apiVersion
+  2024-06-20; quedó una Tax Rate "Sales tax 4% AL" sin uso en la cuenta,
+  `metadata.est = 'al-estado'`). Hubo unas horas con botones "¿A dónde lo
+  enviamos?" en el carrito, pero el dueño los quitó ("al poner su dirección se
+  calculan"). **Decisión del dueño: con tarjeta 4% fijo a TODOS** (línea
+  "Impuestos") hasta que active **Stripe Tax**; `stripeTaxActivo()` revisa
+  `stripe.tax.settings` cada 10 min y, si está "active", el checkout usa
+  `automatic_tax` (precios `tax_behavior: 'exclusive'`, envío con
+  `tax_code txcd_92010001`); si Stripe lo rechaza, vuelve a la línea fija.
+  Sin probar con Stripe Tax real: probarlo cuando el dueño lo active.
+  `lineasDeStripe` (precio sin impuesto + línea de impuesto aparte) sirve
+  para webhook y sync en los dos casos. Stripe va en `es-419` (precios
+  "USD 378.00"; con `es` salían "378,00 US$").
 - **PayPal:** la orden se crea con impuesto 0 y `onShippingAddressChange` (en
   `cart.js`) llama a `POST /api/paypal/shipping-change` (país, estado y
   ciudad), que recalcula y hace PATCH al monto; Hoover = ciudad "Hoover"
@@ -707,7 +708,7 @@ aplica porque tiene tienda en Hoover). Ahora `server/lib/impuestos.js`:
   el botón de tarjeta de PayPal (`disable-funding=card`: las tarjetas van por
   Stripe y ese botón podía saltarse el cálculo). `soft_descriptor:
   'ELECTRONICST'` → en el banco sale "PAYPAL *ELECTRONICST".
-- **Carrito:** el impuesto y el total cambian al elegir Alabama / Otro estado; nota abajo del total.
+- **Carrito:** Impuestos = "Al pagar" y "Total antes de impuestos" (sin notas abajo, pedido del dueño).
 - Falta del dueño: confirmar con su contador; nombre en Stripe (sale
   "Personal & Business Solutions", descriptor "ELECTRONIC SERVICE").
 
