@@ -71,7 +71,6 @@
         try { var d = localStorage.getItem(DESTINO_KEY); return d === 'hoover' || d === 'AL' || d === 'otro' ? d : ''; } catch (e) { return ''; }
     }
     function tasaDestino(d) { return d === 'hoover' ? TASA_HOOVER : (d === 'AL' ? TASA_AL : 0); }
-    function pct(t) { return String(Math.round(t * 1000) / 10) + '%'; }
     function setDestino(d) {
         try { localStorage.setItem(DESTINO_KEY, d); } catch (e) { /* modo privado */ }
     }
@@ -655,10 +654,6 @@
         Array.prototype.forEach.call(document.querySelectorAll('#cartDestino [data-destino]'), function (b) {
             b.setAttribute('aria-checked', b.getAttribute('data-destino') === destino ? 'true' : 'false');
         });
-        var nota = document.getElementById('cartTaxNote');
-        if (nota) nota.textContent = T(
-            'Impuesto: Hoover ' + pct(TASA_HOOVER) + ', resto de Alabama ' + pct(TASA_AL) + ', otros estados sin impuesto. Al pagar, usa una dirección de ahí. Con PayPal se calcula solo con tu dirección.',
-            'Sales tax: Hoover ' + pct(TASA_HOOVER) + ', rest of Alabama ' + pct(TASA_AL) + ', other states no tax. At checkout, use an address there. With PayPal it\u2019s calculated from your address.');
         refreshPromoMsg();
     }
 
