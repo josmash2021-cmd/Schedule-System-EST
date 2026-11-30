@@ -166,7 +166,9 @@ cambies estructura, flujos o convenciones.
   `.cta-banner` del inicio (logo grande, 3 botones iguales, QR siempre, "sigue
   disponible", SMS al (205)) se cambió por `.ci` (`assets/cierre.css`): un
   solo botón "Reservar cita", WhatsApp y mensaje al (385) 461-2042 como
-  enlaces, QR solo en la computadora, brillo dorado; entra uno tras otro con
+  enlaces, QR solo en la computadora — **blanco suelto sobre el negro, sin
+  tarjeta** (`assets/img/qr-citas-blanco.svg`, pedido del dueño; QR invertido:
+  lo leen las cámaras de iPhone/Android, no algunas apps viejas) —, brillo dorado; entra uno tras otro con
   el `.reveal` del sitio (`--d`). OJO: las páginas de cada
   producto siguen con su propia `.cta-banner` (textos distintos y SMS al (205)).
 - **Carrusel de productos (2026-11-29):** reemplazó el capítulo del iPhone
