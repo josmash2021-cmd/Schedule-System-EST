@@ -74,7 +74,7 @@ function rateLimit(req, res, next) {
 // El impuesto depende del estado de envío (lib/impuestos.js): al crear la
 // orden todavía no se sabe, así que va en 0 y /shipping-change lo pone cuando
 // el cliente elige su dirección en el popup de PayPal.
-function priceCart(rawItems, promo, estado) {
+function priceCart(rawItems, promo, estado, ciudad) {
   if (!rawItems.length) return { error: 'El carrito está vacío.' };
   if (rawItems.length > MAX_LINES) return { error: 'Demasiados artículos en el carrito.' };
 
@@ -109,7 +109,7 @@ function priceCart(rawItems, promo, estado) {
   }
   if (promoApplied) allFreeShip = true;
 
-  const taxTotal = Math.round(itemTotal * tasaPara('US', estado) * 100) / 100;
+  const taxTotal = Math.round(itemTotal * tasaPara('US', estado, ciudad) * 100) / 100;
   const shipping = SHIPPING_FLAT > 0 && !allFreeShip ? SHIPPING_FLAT : 0;
   const round = (n) => Math.round(n * 100) / 100;
   return {
@@ -219,11 +219,12 @@ router.post('/shipping-change', rateLimit, async (req, res) => {
   if (!/^[A-Z0-9]{10,20}$/.test(orderId)) return res.status(400).json({ error: 'Orden de PayPal inválida.' });
   const pais = String(req.body && req.body.country || 'US').toUpperCase();
   const estado = String(req.body && req.body.state || '').toUpperCase().slice(0, 20);
+  const ciudad = String(req.body && req.body.city || '').trim().slice(0, 60);
   if (pais !== 'US') return res.status(422).json({ error: 'Solo enviamos dentro de Estados Unidos.' });
 
   const prev = pendingCarts.get(orderId);
   if (!prev) return res.json({ ok: true, skipped: true }); // sin cotización (reinicio): se deja como está
-  const cart = priceCart(prev.rawItems || [], prev.promo || '', estado);
+  const cart = priceCart(prev.rawItems || [], prev.promo || '', estado, ciudad);
   if (cart.error) return res.status(400).json({ error: cart.error });
   if (cart.taxTotal === prev.taxTotal) {
     pendingCarts.set(orderId, { ...prev, estado });

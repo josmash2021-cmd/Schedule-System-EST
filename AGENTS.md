@@ -366,8 +366,9 @@ cambies estructura, flujos o convenciones.
   correo de reparación lista: solo la tarjeta Pickup preseleccionada — y el
   `?pickup=1` clásico del carrito), `checkout.js`
   (**impuesto por DESTINO** con `server/lib/impuestos.js`: 4% si se envía a
-  Alabama, 0% a otros estados — con tarjeta el cliente elige "Alabama / Otro
-  estado" en el carrito (`destino`), PayPal lo calcula con la dirección; ver MEMORIA.md §3;
+  Alabama, 9.5% dentro de Hoover, 0% a otros estados — con tarjeta el cliente
+  elige "Hoover / Resto de Alabama / Otro estado" en el carrito (`destino`),
+  PayPal lo calcula con la dirección; ver MEMORIA.md §3;
   Stripe; su webhook guarda cada pago en la tabla `online_orders` y pide
   dirección de envío US en la sesión), `paypal.js` (PayPal y PayPal Credit:
   `GET /api/paypal/config` entrega el client-id público al carrito, `POST

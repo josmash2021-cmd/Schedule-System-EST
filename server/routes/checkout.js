@@ -7,7 +7,7 @@ const {
   SITE_URL,
   CURRENCY,
 } = require('../config');
-const { TASA_AL, lineasDeStripe } = require('../lib/impuestos');
+const { tasaDestino, lineasDeStripe } = require('../lib/impuestos');
 const { sendOwnerOrderNotification } = require('../notifications');
 const orders = require('../models/orders');
 const { sendNewOrderEmails } = require('../lib/email');
@@ -175,13 +175,15 @@ router.post('/', rateLimit, async (req, res) => {
   if (promoApplied) allFreeShip = true;
 
   // Impuesto por DESTINO (lib/impuestos.js): el cliente elige en el carrito
-  // si se envía a Alabama (4%) u otro estado (0%). Stripe ya no permite tasas
-  // por estado en el checkout (dynamic_tax_rates fue retirado), por eso se
-  // elige antes. Sin elección (un cart.js viejo en caché) se cobra el 4%.
+  // Hoover (9.5%), resto de Alabama (4%) u otro estado (0%). Stripe ya no
+  // permite tasas por estado en el checkout (dynamic_tax_rates fue retirado),
+  // por eso se elige antes. Sin elección (cart.js viejo en caché) = 4%.
   // El webhook avisa al dueño si la dirección no coincide con lo elegido.
-  const destino = req.body && req.body.destino === 'otro' ? 'otro' : 'AL';
-  if (destino === 'AL' && TASA_AL > 0) {
-    const taxCents = Math.round(subtotalCents * TASA_AL);
+  const pedido = req.body && req.body.destino;
+  const destino = pedido === 'otro' || pedido === 'hoover' ? pedido : 'AL';
+  const tasa = tasaDestino(destino);
+  if (tasa > 0) {
+    const taxCents = Math.round(subtotalCents * tasa);
     if (taxCents > 0) {
       line_items.push({
         quantity: 1,
@@ -226,7 +228,7 @@ router.post('/', rateLimit, async (req, res) => {
       metadata: {
         // Resumen compacto (< 500 chars) para reconstruir el pedido en el webhook.
         items: JSON.stringify(orderItems.map((i) => ({ id: i.id, qty: i.qty }))).slice(0, 500),
-        destino, // 'AL' u 'otro': lo que eligió el cliente para el impuesto
+        destino, // 'hoover' | 'AL' | 'otro': lo que eligió el cliente para el impuesto
       },
     };
   try {
@@ -350,9 +352,12 @@ async function webhookHandler(req, res) {
       // ¿La dirección coincide con el estado que eligió para el impuesto?
       const elegido = session.metadata && session.metadata.destino;
       const estadoEnvio = sd && sd.address ? String(sd.address.state || '').toUpperCase() : '';
+      const ciudadEnvio = sd && sd.address ? String(sd.address.city || '').trim().toUpperCase() : '';
       let aviso = '';
-      if (elegido === 'otro' && estadoEnvio === 'AL') aviso = 'Eligió "otro estado" pero la dirección es de Alabama: NO se cobró el 4% de impuesto.';
-      else if (elegido === 'AL' && estadoEnvio && estadoEnvio !== 'AL') aviso = `Eligió Alabama pero envía a ${estadoEnvio}: se cobró 4% de impuesto que no corresponde (puedes reembolsarlo en Stripe).`;
+      if (elegido === 'otro' && estadoEnvio === 'AL') aviso = 'Eligió "otro estado" pero la dirección es de Alabama: NO se cobró impuesto.';
+      else if ((elegido === 'AL' || elegido === 'hoover') && estadoEnvio && estadoEnvio !== 'AL') aviso = `Eligió Alabama pero envía a ${estadoEnvio}: se cobró impuesto que no corresponde (puedes reembolsarlo en Stripe).`;
+      else if (elegido === 'AL' && ciudadEnvio === 'HOOVER') aviso = 'Eligió "resto de Alabama" pero la dirección es de Hoover: se cobró 4% en vez de 9.5%.';
+      else if (elegido === 'hoover' && estadoEnvio === 'AL' && ciudadEnvio && ciudadEnvio !== 'HOOVER') aviso = `Eligió Hoover pero la dirección dice ${ciudadEnvio}: se cobró 9.5%. Revisa si es Hoover (algunas usan "Birmingham").`;
       sendOwnerOrderNotification({
         total: (session.amount_total || 0) / 100,
         currency: session.currency,

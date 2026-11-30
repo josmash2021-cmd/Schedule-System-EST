@@ -679,28 +679,31 @@ se cambió en las 22 páginas por `<footer class="pie">` con
 Antes: 8% fijo a TODOS (`TAX_RATE` de config, que es la tasa del programa SSUT
 de Alabama — solo para vendedores de fuera del estado; a ElectronicST no le
 aplica porque tiene tienda en Hoover). Ahora `server/lib/impuestos.js`:
-- **Envío a Alabama → 4%** del estado (env `TAX_RATE_AL`, por defecto 0.04);
+- **Envío DENTRO de Hoover → 9.5%** (env `TAX_RATE_HOOVER`, pedido del dueño
+  2026-11-30). **Resto de Alabama → 4%** del estado (env `TAX_RATE_AL`, por defecto 0.04);
   lo local de otra ciudad no se cobra (envío por paquetería sin presencia
   allá, regla 810-6-5-.04.02). **Otro estado → 0%.** En la tienda se cobra la
-  tasa completa de Hoover (~9.5%) desde el panel. Límite: un envío a una
-  dirección DENTRO de Hoover sale con 4% (Stripe solo distingue por estado).
+  tasa completa de Hoover (~9.5%) desde el panel (el campo Impuesto % de la
+  factura empieza en 0: se pone a mano).
 - **Stripe (tarjeta):** el hosted Checkout NO puede cambiar el impuesto con la
   dirección: `dynamic_tax_rates` fue retirado ("unknown parameter … deprecated",
   probado el 2026-11-30 también con apiVersion 2024-06-20; quedó una Tax Rate
   "Sales tax 4% AL" sin uso en la cuenta, `metadata.est = 'al-estado'`). Por
-  eso el carrito pregunta **"¿A dónde lo enviamos?" Alabama / Otro estado**
+  eso el carrito pregunta **"¿A dónde lo enviamos?" Hoover / Resto de Alabama / Otro estado**
   (`#cartDestino`, `localStorage['est_destino']`; sin elegir no deja pagar con
   tarjeta; desde el cajón manda a /cart). `/api/checkout` recibe `destino`
-  ('AL' → línea "Impuestos" de 4%; 'otro' → sin impuesto; ausente = cart.js
-  viejo en caché → 4%) y lo guarda en `metadata.destino`. El webhook compara
+  ('hoover' → línea "Impuestos" de 9.5%; 'AL' → 4%; 'otro' → sin impuesto;
+  ausente = cart.js viejo en caché → 4%) y lo guarda en `metadata.destino`. El webhook compara
   con el estado de la dirección de envío y, si no coincide, el aviso al dueño
   (WhatsApp/SMS de "Nueva compra") lleva "AVISO: …". `lineasDeStripe` (precio
   sin impuesto + línea de impuesto aparte) queda para webhook y sync. La
   alternativa oficial es Stripe Tax (`automatic_tax`, ~0.5% por venta y lo
   activa el dueño en Stripe; cobraría también lo local del destino).
 - **PayPal:** la orden se crea con impuesto 0 y `onShippingAddressChange` (en
-  `cart.js`) llama a `POST /api/paypal/shipping-change`, que recalcula y hace
-  PATCH al monto; solo EE. UU. (422 → PayPal rechaza la dirección). Se quitó
+  `cart.js`) llama a `POST /api/paypal/shipping-change` (país, estado y
+  ciudad), que recalcula y hace PATCH al monto; Hoover = ciudad "Hoover"
+  (OJO: muchas direcciones de Hoover dicen "Birmingham" → salen con 4%); solo
+  EE. UU. (422 → PayPal rechaza la dirección). Se quitó
   el botón de tarjeta de PayPal (`disable-funding=card`: las tarjetas van por
   Stripe y ese botón podía saltarse el cálculo). `soft_descriptor:
   'ELECTRONICST'` → en el banco sale "PAYPAL *ELECTRONICST".

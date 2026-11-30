@@ -61,14 +61,17 @@
             maximumFractionDigits: 2
         });
     }
-    // Impuesto por destino (server/lib/impuestos.js): 4% si se envía a
-    // Alabama, 0% a otros estados. Con tarjeta (Stripe) el cliente elige en el
-    // carrito "Alabama" u "Otro estado"; con PayPal se calcula con su dirección.
+    // Impuesto por destino (server/lib/impuestos.js): Hoover 9.5%, resto de
+    // Alabama 4%, otros estados 0%. Con tarjeta (Stripe) el cliente lo elige en
+    // el carrito; con PayPal se calcula con su dirección.
     var TASA_AL = 0.04;
+    var TASA_HOOVER = 0.095;
     var DESTINO_KEY = 'est_destino';
     function getDestino() {
-        try { var d = localStorage.getItem(DESTINO_KEY); return d === 'AL' || d === 'otro' ? d : ''; } catch (e) { return ''; }
+        try { var d = localStorage.getItem(DESTINO_KEY); return d === 'hoover' || d === 'AL' || d === 'otro' ? d : ''; } catch (e) { return ''; }
     }
+    function tasaDestino(d) { return d === 'hoover' ? TASA_HOOVER : (d === 'AL' ? TASA_AL : 0); }
+    function pct(t) { return String(Math.round(t * 1000) / 10) + '%'; }
     function setDestino(d) {
         try { localStorage.setItem(DESTINO_KEY, d); } catch (e) { /* modo privado */ }
     }
@@ -459,7 +462,7 @@
             if (!sel) { window.location.href = '/cart#cartDestino'; return; }
             sel.classList.add('falta');
             sel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            if (errEl) { errEl.textContent = T('Elige a dónde lo enviamos (Alabama u otro estado).', 'Choose where we\u2019re shipping it (Alabama or another state).'); errEl.classList.remove('hidden'); }
+            if (errEl) { errEl.textContent = T('Elige a dónde lo enviamos (Hoover, resto de Alabama u otro estado).', 'Choose where we\u2019re shipping it (Hoover, rest of Alabama or another state).'); errEl.classList.remove('hidden'); }
             return;
         }
         checkingOut = true;
@@ -558,7 +561,7 @@
                             return fetch('/api/paypal/shipping-change', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ orderId: data.orderID, country: a.countryCode || 'US', state: a.state || '' })
+                                body: JSON.stringify({ orderId: data.orderID, country: a.countryCode || 'US', state: a.state || '', city: a.city || '' })
                             }).then(function (r) {
                                 if (r.status === 422) return actions.reject(data.errors && data.errors.COUNTRY_ERROR);
                             }).catch(function () { /* se queda el monto anterior */ });
@@ -644,7 +647,7 @@
         var subtotal = cartTotal();
         var ship = cartShipping();
         var destino = getDestino();
-        var tax = destino === 'AL' ? Math.round(subtotal * TASA_AL * 100) / 100 : 0;
+        var tax = Math.round(subtotal * tasaDestino(destino) * 100) / 100;
         document.getElementById('cartSubtotal').textContent = money(subtotal);
         document.getElementById('cartTax').textContent = destino ? money(tax) : T('Elige el estado', 'Choose a state');
         document.getElementById('cartShipping').textContent = ship === 0 ? T('Gratis', 'Free') : money(ship);
@@ -654,8 +657,8 @@
         });
         var nota = document.getElementById('cartTaxNote');
         if (nota) nota.textContent = T(
-            'Alabama: ' + Math.round(TASA_AL * 100) + '% de impuesto. Otros estados: sin impuesto. Al pagar, usa una dirección de ese estado. Con PayPal se calcula solo con tu dirección.',
-            'Alabama: ' + Math.round(TASA_AL * 100) + '% sales tax. Other states: no tax. At checkout, use an address in that state. With PayPal it\u2019s calculated from your address.');
+            'Impuesto: Hoover ' + pct(TASA_HOOVER) + ', resto de Alabama ' + pct(TASA_AL) + ', otros estados sin impuesto. Al pagar, usa una dirección de ahí. Con PayPal se calcula solo con tu dirección.',
+            'Sales tax: Hoover ' + pct(TASA_HOOVER) + ', rest of Alabama ' + pct(TASA_AL) + ', other states no tax. At checkout, use an address there. With PayPal it\u2019s calculated from your address.');
         refreshPromoMsg();
     }
 

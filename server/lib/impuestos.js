@@ -5,14 +5,17 @@
    - Envío a una dirección de ALABAMA → 4% del estado (env TAX_RATE_AL).
      Lo local de la otra ciudad no se cobra: la tienda no tiene presencia
      ahí y envía por paquetería (regla 810-6-5-.04.02 de Alabama).
+   - Envío a una dirección DENTRO de HOOVER → tasa completa de Hoover, 9.5%
+     (env TAX_RATE_HOOVER; pedido del dueño 2026-11-30).
    - Envío a OTRO estado → 0%.
    - Lo que se vende en la tienda (en persona) se cobra aparte, con la tasa
      completa de Hoover, desde el panel.
-   Stripe (tarjeta): el cliente elige en el carrito "Alabama" u "Otro estado"
-   (Stripe retiró las tasas por estado del checkout: dynamic_tax_rates da
-   "unknown parameter"). PayPal: se calcula solo con la dirección del popup.
-   Límite: un envío a una dirección DENTRO de Hoover debería llevar la tasa
-   completa de Hoover y sale con 4%. Ver MEMORIA.md §3 ("Impuestos").
+   Stripe (tarjeta): el cliente elige en el carrito "Hoover", "Resto de
+   Alabama" u "Otro estado" (Stripe retiró las tasas por estado del checkout:
+   dynamic_tax_rates da "unknown parameter"). PayPal: se calcula solo con la
+   dirección del popup (Hoover = la ciudad dice "Hoover"). Ver MEMORIA.md §3.
+   OJO: muchas direcciones de Hoover usan "Birmingham" como ciudad del correo;
+   en PayPal esas salen con 4% (el cliente no elige ahí).
    ============================================================ */
 
 const TASA_AL = (() => {
@@ -20,11 +23,24 @@ const TASA_AL = (() => {
   return Number.isFinite(n) && n >= 0 && n < 0.2 ? n : 0.04;
 })();
 
-// Tasa (fracción) para un país/estado de envío.
-function tasaPara(pais, estado) {
+const TASA_HOOVER = (() => {
+  const n = Number(process.env.TAX_RATE_HOOVER);
+  return Number.isFinite(n) && n >= 0 && n < 0.2 ? n : 0.095;
+})();
+
+// Tasa (fracción) para un país/estado/ciudad de envío.
+function tasaPara(pais, estado, ciudad) {
   const p = String(pais || 'US').toUpperCase();
   const e = String(estado || '').trim().toUpperCase();
-  return p === 'US' && (e === 'AL' || e === 'ALABAMA') ? TASA_AL : 0;
+  if (p !== 'US' || (e !== 'AL' && e !== 'ALABAMA')) return 0;
+  return String(ciudad || '').trim().toUpperCase() === 'HOOVER' ? TASA_HOOVER : TASA_AL;
+}
+
+// Tasa según lo que eligió el cliente en el carrito ('hoover' | 'AL' | 'otro').
+function tasaDestino(destino) {
+  if (destino === 'hoover') return TASA_HOOVER;
+  if (destino === 'otro') return 0;
+  return TASA_AL;
 }
 
 // Líneas de un checkout de Stripe → artículos del pedido. El precio de cada
@@ -46,4 +62,4 @@ function lineasDeStripe(data, locale) {
   return items;
 }
 
-module.exports = { TASA_AL, tasaPara, lineasDeStripe };
+module.exports = { TASA_AL, TASA_HOOVER, tasaPara, tasaDestino, lineasDeStripe };
