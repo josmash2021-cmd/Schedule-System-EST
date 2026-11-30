@@ -709,8 +709,16 @@ aplica porque tiene tienda en Hoover). Ahora `server/lib/impuestos.js`:
   Stripe y ese botón podía saltarse el cálculo). `soft_descriptor:
   'ELECTRONICST'` → en el banco sale "PAYPAL *ELECTRONICST".
 - **Carrito:** Impuestos = "Al pagar" y "Total antes de impuestos" (sin notas abajo, pedido del dueño).
-- Falta del dueño: confirmar con su contador; nombre en Stripe (sale
-  "Personal & Business Solutions", descriptor "ELECTRONIC SERVICE").
+- **Marca en la página de pago (2026-11-30):** `crearSesion()` en
+  `checkout.js` manda `branding_settings` (display_name "ElectronicST", fondo
+  #0b0b0e, botón #c8a24b, logo `logo-cruise.png`, ícono `logo-avatar.png`)
+  con `apiVersion` 2025-09-30.clover SOLO en esa llamada (stripe-node 17.7 no
+  lo trae). Si Stripe lo rechaza, crea la sesión sin marca y reintenta en 1 h;
+  `GET /api/checkout/marca` dice si funcionó. Lo que NO cambia desde el código
+  (lo hace el dueño en el Dashboard de Stripe): el nombre en el banco
+  ("ELECTRONIC SERVICE"), el teléfono de soporte (205), el sitio
+  pbsolutionusa.com, los recibos de Stripe y apagar Banco/Cripto.
+- Falta del dueño: confirmar con su contador; lo de arriba en el Dashboard.
 
 ## 4. Backend Express (`server/`) — el vivo
 
