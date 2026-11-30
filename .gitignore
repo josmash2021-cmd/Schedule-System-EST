@@ -29,3 +29,6 @@ server/scripts/_diag-*
 
 # Perfil local de Chrome para pruebas/robot (artefactos, no se sube)
 .browser-ctl/
+
+# Python
+__pycache__/

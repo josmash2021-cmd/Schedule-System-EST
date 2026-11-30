@@ -6,8 +6,8 @@ const {
   STRIPE_WEBHOOK_SECRET,
   SITE_URL,
   CURRENCY,
-  TAX_RATE,
 } = require('../config');
+const { TASA_AL, stripeTaxRateAL, lineasDeStripe } = require('../lib/impuestos');
 const { sendOwnerOrderNotification } = require('../notifications');
 const orders = require('../models/orders');
 const { sendNewOrderEmails } = require('../lib/email');
@@ -174,10 +174,23 @@ router.post('/', rateLimit, async (req, res) => {
   }
   if (promoApplied) allFreeShip = true;
 
-  // Impuestos como línea aparte, para que el total coincida con el carrito.
-  // La etiqueta NO muestra el porcentaje (petición del dueño).
-  if (TAX_RATE > 0) {
-    const taxCents = Math.round(subtotalCents * TAX_RATE);
+  // Impuesto por DESTINO (lib/impuestos.js): la tasa de Alabama va en cada
+  // producto como dynamic_tax_rate y Stripe solo la cobra si la dirección de
+  // envío es de Alabama (otros estados: 0%). El envío no lleva impuesto.
+  // Si no se pudiera preparar la tasa, se cobra como antes, en una línea fija
+  // con la tasa de Alabama, para no dejar el checkout sin funcionar.
+  let taxRateId = null;
+  if (TASA_AL > 0) {
+    try {
+      taxRateId = await stripeTaxRateAL(stripe);
+    } catch (e) {
+      console.error('No se pudo preparar la tasa de impuesto de Stripe:', e.message);
+    }
+  }
+  if (taxRateId) {
+    for (const li of line_items) li.dynamic_tax_rates = [taxRateId];
+  } else if (TASA_AL > 0) {
+    const taxCents = Math.round(subtotalCents * TASA_AL);
     if (taxCents > 0) {
       line_items.push({
         quantity: 1,
@@ -285,11 +298,8 @@ async function webhookHandler(req, res) {
       try { metaItems = JSON.parse((session.metadata && session.metadata.items) || '[]'); } catch (_) { metaItems = []; }
       try {
         const li = await stripe.checkout.sessions.listLineItems(session.id, { limit: 100 });
-        items = (li.data || []).map((l) => ({
-          name: l.description,
-          qty: l.quantity,
-          price: (l.amount_total || 0) / 100,
-        }));
+        // Precio sin impuesto + línea "Impuestos" aparte (lib/impuestos.js).
+        items = lineasDeStripe(li.data, session.locale);
         items = enrichLineItems(items, metaItems, session.locale);
       } catch (e) {
         console.error('No se pudieron leer las líneas del pedido:', e.message);

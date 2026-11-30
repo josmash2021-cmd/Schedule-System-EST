@@ -61,7 +61,9 @@
             maximumFractionDigits: 2
         });
     }
-    var TAX_RATE = 0.08;
+    // Impuesto por destino (server/lib/impuestos.js): 4% si se envía a
+    // Alabama, 0% a otros estados. Se calcula al pagar, con la dirección.
+    var TASA_AL = 0.04;
     var SHIPPING = 16; // envío flat; debe coincidir con SHIPPING_FLAT del backend (routes/checkout.js)
     var MAX_QTY = 10; // debe coincidir con MAX_QTY del backend (routes/checkout.js)
     /* Código de descuento welcome26: la Victus baja a $420 y el envío sale
@@ -489,7 +491,7 @@
             var s = document.createElement('script');
             s.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(cfg.clientId) +
                 '&currency=' + encodeURIComponent(cfg.currency || 'USD') +
-                '&components=buttons&enable-funding=credit&locale=' + (LANG === 'en' ? 'en_US' : 'es_US');
+                '&components=buttons&enable-funding=credit&disable-funding=card&locale=' + (LANG === 'en' ? 'en_US' : 'es_US');
             s.onload = function () { window.paypal ? resolve(window.paypal) : reject(new Error('sdk')); };
             s.onerror = function () { paypalSdkPromise = null; reject(new Error('sdk')); };
             document.head.appendChild(s);
@@ -527,6 +529,21 @@
                                 paypalError(errEl, err.message);
                                 throw err;
                             });
+                        },
+                        // El impuesto depende del estado de envío: al elegir o
+                        // cambiar la dirección en el popup se recalcula en el server.
+                        onShippingAddressChange: function (data, actions) {
+                            var a = data.shippingAddress || {};
+                            if (a.countryCode && a.countryCode !== 'US') {
+                                return actions.reject(data.errors && data.errors.COUNTRY_ERROR);
+                            }
+                            return fetch('/api/paypal/shipping-change', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ orderId: data.orderID, country: a.countryCode || 'US', state: a.state || '' })
+                            }).then(function (r) {
+                                if (r.status === 422) return actions.reject(data.errors && data.errors.COUNTRY_ERROR);
+                            }).catch(function () { /* se queda el monto anterior */ });
                         },
                         onApprove: function (data) {
                             return fetch('/api/paypal/capture-order', {
@@ -607,12 +624,15 @@
             });
         }
         var subtotal = cartTotal();
-        var tax = Math.round(subtotal * TAX_RATE * 100) / 100;
         var ship = cartShipping();
         document.getElementById('cartSubtotal').textContent = money(subtotal);
-        document.getElementById('cartTax').textContent = money(tax);
+        document.getElementById('cartTax').textContent = T('Al pagar', 'At checkout');
         document.getElementById('cartShipping').textContent = ship === 0 ? T('Gratis', 'Free') : money(ship);
-        document.getElementById('cartTotal').textContent = money(subtotal + tax + ship);
+        document.getElementById('cartTotal').textContent = money(subtotal + ship);
+        var nota = document.getElementById('cartTaxNote');
+        if (nota) nota.textContent = T(
+            'Impuesto: ' + Math.round(TASA_AL * 100) + '% si envías a Alabama (' + money(Math.round(subtotal * TASA_AL * 100) / 100) + '). A otros estados, sin impuesto.',
+            'Tax: ' + Math.round(TASA_AL * 100) + '% if shipping to Alabama (' + money(Math.round(subtotal * TASA_AL * 100) / 100) + '). No tax for other states.');
         refreshPromoMsg();
     }
 

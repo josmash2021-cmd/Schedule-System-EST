@@ -675,6 +675,32 @@ se cambió en las 22 páginas por `<footer class="pie">` con
 - OJO: el menú del teléfono (`nav-meta` en `site.js`) y la `.cta-banner` de las
   páginas de cada producto siguen con el (205) 573-7840.
 
+### Impuestos de las compras en línea (2026-11-30, por destino)
+Antes: 8% fijo a TODOS (`TAX_RATE` de config, que es la tasa del programa SSUT
+de Alabama — solo para vendedores de fuera del estado; a ElectronicST no le
+aplica porque tiene tienda en Hoover). Ahora `server/lib/impuestos.js`:
+- **Envío a Alabama → 4%** del estado (env `TAX_RATE_AL`, por defecto 0.04);
+  lo local de otra ciudad no se cobra (envío por paquetería sin presencia
+  allá, regla 810-6-5-.04.02). **Otro estado → 0%.** En la tienda se cobra la
+  tasa completa de Hoover (~9.5%) desde el panel. Límite: un envío a una
+  dirección DENTRO de Hoover sale con 4% (Stripe solo distingue por estado).
+- **Stripe:** cada producto lleva `dynamic_tax_rates` con una Tax Rate de AL
+  (se busca por `metadata.est = 'al-estado'` o se crea una vez, "Sales tax");
+  Stripe la aplica solo si la dirección de envío es de AL. El envío no lleva
+  impuesto. Si no se pudiera preparar la tasa, se cobra una línea fija de 4%
+  como antes (para no romper el checkout). Webhook y sync del panel usan
+  `lineasDeStripe` (precio SIN impuesto + línea "Impuestos"/"Tax" aparte), así
+  facturas, correos y /track lo separan por nombre como siempre.
+- **PayPal:** la orden se crea con impuesto 0 y `onShippingAddressChange` (en
+  `cart.js`) llama a `POST /api/paypal/shipping-change`, que recalcula y hace
+  PATCH al monto; solo EE. UU. (422 → PayPal rechaza la dirección). Se quitó
+  el botón de tarjeta de PayPal (`disable-funding=card`: las tarjetas van por
+  Stripe y ese botón podía saltarse el cálculo). `soft_descriptor:
+  'ELECTRONICST'` → en el banco sale "PAYPAL *ELECTRONICST".
+- **Carrito:** Impuestos = "Al pagar" y una nota con el 4% si es a Alabama.
+- Falta del dueño: confirmar con su contador; nombre en Stripe (sale
+  "Personal & Business Solutions", descriptor "ELECTRONIC SERVICE").
+
 ## 4. Backend Express (`server/`) — el vivo
 
 - `index.js`: CORS (`CORS_ORIGIN`, default `*`), JSON, `/api/health`, monta

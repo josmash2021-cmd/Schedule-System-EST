@@ -13,8 +13,8 @@ const {
   PAYPAL_CLIENT_SECRET,
   PAYPAL_ENV,
   CURRENCY,
-  TAX_RATE,
 } = require('../config');
+const { tasaPara } = require('../lib/impuestos');
 const orders = require('../models/orders');
 const { sendNewOrderEmails } = require('../lib/email');
 const { sendOwnerOrderNotification } = require('../notifications');
@@ -71,7 +71,10 @@ function rateLimit(req, res, next) {
 
 // Valida el carrito contra el catálogo y calcula los totales reales.
 // Devuelve { items, itemTotal, taxTotal, shipping, total, metaItems } en dólares.
-function priceCart(rawItems, promo) {
+// El impuesto depende del estado de envío (lib/impuestos.js): al crear la
+// orden todavía no se sabe, así que va en 0 y /shipping-change lo pone cuando
+// el cliente elige su dirección en el popup de PayPal.
+function priceCart(rawItems, promo, estado) {
   if (!rawItems.length) return { error: 'El carrito está vacío.' };
   if (rawItems.length > MAX_LINES) return { error: 'Demasiados artículos en el carrito.' };
 
@@ -106,7 +109,7 @@ function priceCart(rawItems, promo) {
   }
   if (promoApplied) allFreeShip = true;
 
-  const taxTotal = TAX_RATE > 0 ? Math.round(itemTotal * TAX_RATE * 100) / 100 : 0;
+  const taxTotal = Math.round(itemTotal * tasaPara('US', estado) * 100) / 100;
   const shipping = SHIPPING_FLAT > 0 && !allFreeShip ? SHIPPING_FLAT : 0;
   const round = (n) => Math.round(n * 100) / 100;
   return {
@@ -120,6 +123,20 @@ function priceCart(rawItems, promo) {
 }
 
 const money2 = (n) => (Math.round(n * 100) / 100).toFixed(2);
+
+// Monto con desglose (artículos + impuesto + envío) en el formato de PayPal.
+function montoPayPal(cart) {
+  const cur = String(CURRENCY || 'usd').toUpperCase();
+  return {
+    currency_code: cur,
+    value: money2(cart.total),
+    breakdown: {
+      item_total: { currency_code: cur, value: money2(cart.itemTotal) },
+      ...(cart.taxTotal > 0 ? { tax_total: { currency_code: cur, value: money2(cart.taxTotal) } } : {}),
+      ...(cart.shipping > 0 ? { shipping: { currency_code: cur, value: money2(cart.shipping) } } : {}),
+    },
+  };
+}
 
 // GET /config — el client-id es PÚBLICO por diseño (lo usa el SDK de PayPal
 // en el navegador); el secret jamás sale del server.
@@ -145,15 +162,9 @@ router.post('/create-order', rateLimit, async (req, res) => {
     const token = await getAccessToken();
     const unit = {
       reference_id: 'est',
-      amount: {
-        currency_code: String(CURRENCY || 'usd').toUpperCase(),
-        value: money2(cart.total),
-        breakdown: {
-          item_total: { currency_code: String(CURRENCY || 'usd').toUpperCase(), value: money2(cart.itemTotal) },
-          ...(cart.taxTotal > 0 ? { tax_total: { currency_code: String(CURRENCY || 'usd').toUpperCase(), value: money2(cart.taxTotal) } } : {}),
-          ...(cart.shipping > 0 ? { shipping: { currency_code: String(CURRENCY || 'usd').toUpperCase(), value: money2(cart.shipping) } } : {}),
-        },
-      },
+      // Lo que sale en el estado de cuenta del cliente: "PAYPAL *ELECTRONICST".
+      soft_descriptor: 'ELECTRONICST',
+      amount: montoPayPal(cart),
       items: cart.items.map((i) => ({
         name: (i.cond ? `${i.name} (${lang === 'en' ? i.cond : i.cond})` : i.name).slice(0, 127),
         quantity: String(i.qty),
@@ -181,7 +192,7 @@ router.post('/create-order', rateLimit, async (req, res) => {
     }
     // El carrito cotizado se guarda en memoria por order-id para el capture
     // (evita recalcular y documenta qué se cobró). Se limpia solo.
-    pendingCarts.set(data.id, { ...cart, createdAt: Date.now() });
+    pendingCarts.set(data.id, { ...cart, rawItems, promo, estado: null, createdAt: Date.now() });
     if (pendingCarts.size > 500) {
       const oldest = pendingCarts.keys().next().value;
       pendingCarts.delete(oldest);
@@ -197,6 +208,46 @@ router.post('/create-order', rateLimit, async (req, res) => {
 // pierde la cotización pero el pago ya cobrado igual se registra con los
 // datos que PayPal devuelve en el capture).
 const pendingCarts = new Map();
+
+// POST /shipping-change — el cliente eligió (o cambió) su dirección en el
+// popup de PayPal: se recalcula el impuesto para ese estado y se actualiza el
+// monto de la orden. Solo se envía dentro de EE. UU. (422 = PayPal muestra
+// "no enviamos a esa dirección").
+router.post('/shipping-change', rateLimit, async (req, res) => {
+  if (!configured()) return res.status(503).json({ error: 'PayPal no está configurado.' });
+  const orderId = String(req.body && req.body.orderId || '');
+  if (!/^[A-Z0-9]{10,20}$/.test(orderId)) return res.status(400).json({ error: 'Orden de PayPal inválida.' });
+  const pais = String(req.body && req.body.country || 'US').toUpperCase();
+  const estado = String(req.body && req.body.state || '').toUpperCase().slice(0, 20);
+  if (pais !== 'US') return res.status(422).json({ error: 'Solo enviamos dentro de Estados Unidos.' });
+
+  const prev = pendingCarts.get(orderId);
+  if (!prev) return res.json({ ok: true, skipped: true }); // sin cotización (reinicio): se deja como está
+  const cart = priceCart(prev.rawItems || [], prev.promo || '', estado);
+  if (cart.error) return res.status(400).json({ error: cart.error });
+  if (cart.taxTotal === prev.taxTotal) {
+    pendingCarts.set(orderId, { ...prev, estado });
+    return res.json({ ok: true, tax: cart.taxTotal, total: cart.total });
+  }
+  try {
+    const token = await getAccessToken();
+    const r = await fetch(`${API_BASE}/v2/checkout/orders/${orderId}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify([{ op: 'replace', path: "/purchase_units/@reference_id=='est'/amount", value: montoPayPal(cart) }]),
+    });
+    if (!r.ok) {
+      const d = await r.text().catch(() => '');
+      console.error('PayPal shipping-change PATCH HTTP', r.status, d.slice(0, 300));
+      return res.status(502).json({ error: 'No se pudo actualizar el impuesto.' });
+    }
+    pendingCarts.set(orderId, { ...prev, ...cart, rawItems: prev.rawItems, promo: prev.promo, estado });
+    return res.json({ ok: true, tax: cart.taxTotal, total: cart.total });
+  } catch (err) {
+    console.error('PayPal shipping-change error:', err.message);
+    return res.status(502).json({ error: 'No se pudo actualizar el impuesto.' });
+  }
+});
 
 // POST /capture-order — el cliente ya pagó en el popup; se captura el dinero
 // y se registra la orden (idempotente: un doble capture no duplica nada).
@@ -240,6 +291,11 @@ router.post('/capture-order', rateLimit, async (req, res) => {
 
     const cart = pendingCarts.get(orderId);
     pendingCarts.delete(orderId);
+    // Aviso si el impuesto se calculó para otro estado (p. ej. no llegó el
+    // aviso de cambio de dirección): queda en el log para revisarlo.
+    if (cart && String(sa.admin_area_1 || '').toUpperCase() !== String(cart.estado || '').toUpperCase()) {
+      console.warn('[paypal] impuesto calculado para "' + (cart.estado || '?') + '" pero el envío es a "' + (sa.admin_area_1 || '?') + '" (orden ' + orderId + ')');
+    }
     // Detalle de líneas: de la cotización guardada (fuente confiable). Los
     // importes de Tax/Envío van como líneas aparte, igual que en Stripe.
     let items = [];

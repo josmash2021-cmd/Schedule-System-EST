@@ -44,7 +44,8 @@ async function syncFromStripe() {
     let items = [];
     try {
       const li = await stripe.checkout.sessions.listLineItems(s.id, { limit: 100 });
-      items = (li.data || []).map((l) => ({ name: l.description, qty: l.quantity, price: (l.amount_total || 0) / 100 }));
+      // Precio sin impuesto + línea "Impuestos" aparte (lib/impuestos.js).
+      items = require('../lib/impuestos').lineasDeStripe(li.data, s.locale);
       items = enrichLineItems(items, metaItems, s.locale);
     } catch (_) { /* si falla, se guarda sin detalle de líneas */ }
     // Dirección de envío SIN el nombre (va aparte en customer_name).

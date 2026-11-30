@@ -62,7 +62,7 @@ TERMINOS = {
         {'id': 'precios', 'h': ('Precios, impuestos y descuentos', 'Prices, taxes and discounts'), 'b': [
             ('ul', [
                 ('Los precios están en dólares estadounidenses (USD).', 'Prices are in U.S. dollars (USD).'),
-                ('Al pagar se suma el impuesto de venta que corresponda. Lo ves en el carrito antes de pagar.', 'Applicable sales tax is added at checkout. You’ll see it in the cart before you pay.'),
+                ('El impuesto de venta depende de a dónde se envía: si envías a Alabama se suma el 4% del estado; si envías a otro estado, no se cobra impuesto. En la tienda se cobra la tasa de Hoover. Lo ves antes de pagar, cuando pones tu dirección.', 'Sales tax depends on where the order ships: Alabama addresses add the 4% state sales tax; orders shipped to other states are not charged sales tax. In-store purchases are charged the Hoover rate. You’ll see it before you pay, once you enter your address.'),
                 ('Si un precio sale mal por error, podemos cancelar el pedido antes de enviarlo y devolverte todo tu dinero.', 'If a price is shown incorrectly by mistake, we may cancel the order before it ships and refund you in full.'),
                 ('Los códigos de descuento valen solo para lo que dicen, uno por pedido, no se cambian por dinero y pueden terminar en cualquier momento.', 'Discount codes apply only to what they say, one per order, have no cash value and may end at any time.'),
             ]),

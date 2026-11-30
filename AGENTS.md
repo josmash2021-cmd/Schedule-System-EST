@@ -365,11 +365,14 @@ cambies estructura, flujos o convenciones.
   `?pickup=repair&rep=REP-1xxx` — modo "recoger equipo reparado" desde el
   correo de reparación lista: solo la tarjeta Pickup preseleccionada — y el
   `?pickup=1` clásico del carrito), `checkout.js`
-  (Stripe; su webhook guarda cada pago en la tabla `online_orders` y pide
+  (**impuesto por DESTINO** con `server/lib/impuestos.js`: 4% si se envía a
+  Alabama, 0% a otros estados — Stripe con `dynamic_tax_rates`, ver MEMORIA.md §3;
+  Stripe; su webhook guarda cada pago en la tabla `online_orders` y pide
   dirección de envío US en la sesión), `paypal.js` (PayPal y PayPal Credit:
   `GET /api/paypal/config` entrega el client-id público al carrito, `POST
   /create-order` cotiza server-side con la MISMA lógica que Stripe — promo
-  welcome26, tax, envío flat —, `POST /capture-order` captura y registra la
+  welcome26, impuesto por destino, envío flat —, `POST /shipping-change`
+  recalcula el impuesto al elegir la dirección, `POST /capture-order` captura y registra la
   orden igual que el webhook: correos, factura automática, descuento de
   inventario con costo; dedupe por `stripe_session_id = 'pp_<orderId>'`;
   `GET /order?id=` alimenta success.html con `?pp=`; el botón aparece en el
