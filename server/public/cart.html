@@ -64,6 +64,14 @@
                 <div id="cartItems" class="cart-items"></div>
                 <aside class="cart-summary">
                     <h2 data-en="Summary">Resumen</h2>
+                    <!-- Impuesto por destino (2026-11-30): con tarjeta se elige aquí; PayPal lo calcula con la dirección. -->
+                    <div class="cart-destino" id="cartDestino">
+                        <span class="cart-destino-t" data-en="Where are we shipping it?">¿A dónde lo enviamos?</span>
+                        <div class="cart-destino-ops" role="radiogroup" aria-label="Estado de envío" data-en-aria="Shipping state">
+                            <button type="button" role="radio" aria-checked="false" data-destino="AL">Alabama</button>
+                            <button type="button" role="radio" aria-checked="false" data-destino="otro" data-en="Another state">Otro estado</button>
+                        </div>
+                    </div>
                     <div class="cart-row"><span data-en="Subtotal">Subtotal</span><strong id="cartSubtotal">$0</strong></div>
                     <div class="cart-row"><span data-en="Tax">Impuestos</span><strong id="cartTax">$0</strong></div>
                     <div class="cart-row"><span data-en="Shipping">Envío</span><strong id="cartShipping">$16</strong></div>

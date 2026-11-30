@@ -7,16 +7,12 @@ const {
   SITE_URL,
   CURRENCY,
 } = require('../config');
-const { TASA_AL, stripeTaxRateAL, lineasDeStripe } = require('../lib/impuestos');
+const { TASA_AL, lineasDeStripe } = require('../lib/impuestos');
 const { sendOwnerOrderNotification } = require('../notifications');
 const orders = require('../models/orders');
 const { sendNewOrderEmails } = require('../lib/email');
 
 const router = express.Router();
-
-// Último error de Stripe con las tasas por destino (se ve en /api/checkout/estado-impuesto).
-let lastTaxError = null;
-const STRIPE_TAX_API_VERSION = process.env.STRIPE_TAX_API_VERSION || '2024-06-20';
 
 // Inicialización tolerante: si aún no hay llave, el server sigue vivo
 // y los endpoints responden 503 en vez de crashear al arrancar. El
@@ -178,23 +174,13 @@ router.post('/', rateLimit, async (req, res) => {
   }
   if (promoApplied) allFreeShip = true;
 
-  // Impuesto por DESTINO (lib/impuestos.js): la tasa de Alabama va en cada
-  // producto como dynamic_tax_rate y Stripe solo la cobra si la dirección de
-  // envío es de Alabama (otros estados: 0%). El envío no lleva impuesto.
-  // Si no se pudiera preparar la tasa, se cobra como antes, en una línea fija
-  // con la tasa de Alabama, para no dejar el checkout sin funcionar.
-  let taxRateId = null;
-  if (TASA_AL > 0) {
-    try {
-      taxRateId = await stripeTaxRateAL(stripe);
-    } catch (e) {
-      console.error('No se pudo preparar la tasa de impuesto de Stripe:', e.message);
-      lastTaxError = { at: new Date().toISOString(), message: 'tasa: ' + String(e.message || '').slice(0, 300) };
-    }
-  }
-  if (taxRateId) {
-    for (const li of line_items) li.dynamic_tax_rates = [taxRateId];
-  } else if (TASA_AL > 0) {
+  // Impuesto por DESTINO (lib/impuestos.js): el cliente elige en el carrito
+  // si se envía a Alabama (4%) u otro estado (0%). Stripe ya no permite tasas
+  // por estado en el checkout (dynamic_tax_rates fue retirado), por eso se
+  // elige antes. Sin elección (un cart.js viejo en caché) se cobra el 4%.
+  // El webhook avisa al dueño si la dirección no coincide con lo elegido.
+  const destino = req.body && req.body.destino === 'otro' ? 'otro' : 'AL';
+  if (destino === 'AL' && TASA_AL > 0) {
     const taxCents = Math.round(subtotalCents * TASA_AL);
     if (taxCents > 0) {
       line_items.push({
@@ -240,46 +226,16 @@ router.post('/', rateLimit, async (req, res) => {
       metadata: {
         // Resumen compacto (< 500 chars) para reconstruir el pedido en el webhook.
         items: JSON.stringify(orderItems.map((i) => ({ id: i.id, qty: i.qty }))).slice(0, 500),
+        destino, // 'AL' u 'otro': lo que eligió el cliente para el impuesto
       },
     };
   try {
-    let session;
-    try {
-      // dynamic_tax_rates ya no existe en la versión de API de la librería
-      // (2025-02-24.acacia: "unknown parameter"); en versiones anteriores
-      // sí. Solo ESTA llamada usa una versión anterior (env
-      // STRIPE_TAX_API_VERSION); el resto de Stripe sigue igual.
-      session = taxRateId
-        ? await stripe.checkout.sessions.create(opciones, { apiVersion: STRIPE_TAX_API_VERSION })
-        : await stripe.checkout.sessions.create(opciones);
-    } catch (err) {
-      // Si Stripe rechaza las tasas por destino, el pago NO se puede quedar
-      // sin funcionar: se crea igual con el impuesto de Alabama en una línea
-      // fija (como antes) y el error queda en el log para corregirlo.
-      if (!taxRateId) throw err;
-      console.error('Stripe rechazó dynamic_tax_rates; se usa la línea fija:', err.message);
-      lastTaxError = { at: new Date().toISOString(), message: String(err.message || '').slice(0, 300) };
-      opciones.line_items = opciones.line_items.map((li) => { const c = { ...li }; delete c.dynamic_tax_rates; return c; });
-      const taxCents = Math.round(subtotalCents * TASA_AL);
-      if (taxCents > 0) {
-        opciones.line_items.push({
-          quantity: 1,
-          price_data: { currency: CURRENCY, unit_amount: taxCents, product_data: { name: lang === 'en' ? 'Tax' : 'Impuestos' } },
-        });
-      }
-      session = await stripe.checkout.sessions.create(opciones);
-    }
+    const session = await stripe.checkout.sessions.create(opciones);
     return res.json({ url: session.url, id: session.id });
   } catch (err) {
     console.error('Error creando sesión de Stripe:', err.message);
     return res.status(502).json({ error: 'No se pudo iniciar el pago. Intenta de nuevo.' });
   }
-});
-
-// GET /api/checkout/estado-impuesto — diagnóstico del impuesto por destino
-// (sin datos de clientes): si la tasa de Stripe está lista y el último error.
-router.get('/estado-impuesto', rateLimit, (_req, res) => {
-  res.json({ tasaAL: TASA_AL, listo: Boolean(stripe), apiVersion: STRIPE_TAX_API_VERSION, ultimoError: lastTaxError });
 });
 
 // GET /api/checkout/session?id=cs_...  — resumen del pago para la página de éxito
@@ -391,6 +347,12 @@ async function webhookHandler(req, res) {
         })();
       }
 
+      // ¿La dirección coincide con el estado que eligió para el impuesto?
+      const elegido = session.metadata && session.metadata.destino;
+      const estadoEnvio = sd && sd.address ? String(sd.address.state || '').toUpperCase() : '';
+      let aviso = '';
+      if (elegido === 'otro' && estadoEnvio === 'AL') aviso = 'Eligió "otro estado" pero la dirección es de Alabama: NO se cobró el 4% de impuesto.';
+      else if (elegido === 'AL' && estadoEnvio && estadoEnvio !== 'AL') aviso = `Eligió Alabama pero envía a ${estadoEnvio}: se cobró 4% de impuesto que no corresponde (puedes reembolsarlo en Stripe).`;
       sendOwnerOrderNotification({
         total: (session.amount_total || 0) / 100,
         currency: session.currency,
@@ -398,6 +360,7 @@ async function webhookHandler(req, res) {
         address,
         items,
         reference: session.id,
+        aviso,
       }).catch((e) => console.error('Order notification failed:', e.message));
     }
   }

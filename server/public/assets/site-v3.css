@@ -1112,6 +1112,15 @@ footer {
 }
 .cart-total strong { font-size: 22px; font-weight: 800; }
 .cart-note { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 12px 0 20px; }
+/* ¿A dónde lo enviamos? (impuesto por destino, 2026-11-30) */
+.cart-destino { margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.cart-destino-t { display: block; font-size: 13.5px; color: var(--muted-2); margin-bottom: 10px; }
+.cart-destino-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cart-destino-ops button { height: 40px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.cart-destino-ops button:hover { border-color: rgba(255, 255, 255, .4); }
+.cart-destino-ops button[aria-checked="true"] { background: #fff; color: #0a0a0c; border-color: #fff; }
+.cart-destino.falta .cart-destino-ops button { border-color: #c8a24b; }
+.cart-destino.falta .cart-destino-t { color: #c8a24b; }
 .cart-summary .btn { width: 100%; margin-top: 10px; }
 .btn[disabled] { opacity: .65; cursor: progress; pointer-events: none; }
 .btn .btn-spin {

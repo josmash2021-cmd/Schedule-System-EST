@@ -142,6 +142,7 @@ async function sendOwnerOrderNotification(order) {
     order.email ? `Cliente: ${order.email}` : '',
     order.address ? `Envío: ${order.address}` : '',
     order.reference ? `Ref: ${order.reference}` : '',
+    order.aviso ? `AVISO: ${order.aviso}` : '',
     '',
     `ElectronicST - ${STORE_ADDRESS}`,
   ]
@@ -157,6 +158,7 @@ async function sendOwnerOrderNotification(order) {
     order.email ? `Cliente: ${order.email}` : '',
     order.address ? `Envío: ${order.address}` : '',
     order.reference ? `Ref: ${order.reference}` : '',
+    order.aviso ? `AVISO: ${order.aviso}` : '',
     '',
     `ElectronicST - ${STORE_ADDRESS}`,
   ]

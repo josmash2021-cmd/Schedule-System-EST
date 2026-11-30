@@ -684,20 +684,27 @@ aplica porque tiene tienda en Hoover). Ahora `server/lib/impuestos.js`:
   allá, regla 810-6-5-.04.02). **Otro estado → 0%.** En la tienda se cobra la
   tasa completa de Hoover (~9.5%) desde el panel. Límite: un envío a una
   dirección DENTRO de Hoover sale con 4% (Stripe solo distingue por estado).
-- **Stripe:** cada producto lleva `dynamic_tax_rates` con una Tax Rate de AL
-  (se busca por `metadata.est = 'al-estado'` o se crea una vez, "Sales tax");
-  Stripe la aplica solo si la dirección de envío es de AL. El envío no lleva
-  impuesto. Si no se pudiera preparar la tasa, se cobra una línea fija de 4%
-  como antes (para no romper el checkout). Webhook y sync del panel usan
-  `lineasDeStripe` (precio SIN impuesto + línea "Impuestos"/"Tax" aparte), así
-  facturas, correos y /track lo separan por nombre como siempre.
+- **Stripe (tarjeta):** el hosted Checkout NO puede cambiar el impuesto con la
+  dirección: `dynamic_tax_rates` fue retirado ("unknown parameter … deprecated",
+  probado el 2026-11-30 también con apiVersion 2024-06-20; quedó una Tax Rate
+  "Sales tax 4% AL" sin uso en la cuenta, `metadata.est = 'al-estado'`). Por
+  eso el carrito pregunta **"¿A dónde lo enviamos?" Alabama / Otro estado**
+  (`#cartDestino`, `localStorage['est_destino']`; sin elegir no deja pagar con
+  tarjeta; desde el cajón manda a /cart). `/api/checkout` recibe `destino`
+  ('AL' → línea "Impuestos" de 4%; 'otro' → sin impuesto; ausente = cart.js
+  viejo en caché → 4%) y lo guarda en `metadata.destino`. El webhook compara
+  con el estado de la dirección de envío y, si no coincide, el aviso al dueño
+  (WhatsApp/SMS de "Nueva compra") lleva "AVISO: …". `lineasDeStripe` (precio
+  sin impuesto + línea de impuesto aparte) queda para webhook y sync. La
+  alternativa oficial es Stripe Tax (`automatic_tax`, ~0.5% por venta y lo
+  activa el dueño en Stripe; cobraría también lo local del destino).
 - **PayPal:** la orden se crea con impuesto 0 y `onShippingAddressChange` (en
   `cart.js`) llama a `POST /api/paypal/shipping-change`, que recalcula y hace
   PATCH al monto; solo EE. UU. (422 → PayPal rechaza la dirección). Se quitó
   el botón de tarjeta de PayPal (`disable-funding=card`: las tarjetas van por
   Stripe y ese botón podía saltarse el cálculo). `soft_descriptor:
   'ELECTRONICST'` → en el banco sale "PAYPAL *ELECTRONICST".
-- **Carrito:** Impuestos = "Al pagar" y una nota con el 4% si es a Alabama.
+- **Carrito:** el impuesto y el total cambian al elegir Alabama / Otro estado; nota abajo del total.
 - Falta del dueño: confirmar con su contador; nombre en Stripe (sale
   "Personal & Business Solutions", descriptor "ELECTRONIC SERVICE").
 
