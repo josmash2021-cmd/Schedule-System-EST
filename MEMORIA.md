@@ -601,10 +601,12 @@ carrusel moderno de los productos. Está en `index.html` (`#carrusel`, sección
   todas. Hoy (2026-11-29) quedan 6: MacBook Pro 2020, MacBook Pro 2019, iPad
   2025, AirPods Max, Alienware y HP Pentium.
 - **Teléfono:** tarjetas centradas (78vw), la del centro resalta (`--k` =
-  distancia al centro → escala/opacidad). **Computadora (≥641px):** la fila
-  empieza en el borde del contenido (1180px) con `scroll-snap-align: start`,
-  sin efecto de centro; al final se marca el último punto y "siguiente" vuelve
-  al inicio.
+  distancia al centro → escala/opacidad). **Computadora (≥641px):** la fila va
+  casi de borde a borde (margen `clamp(20px, 2.5vw, 44px)`; antes empezaba en el
+  borde del contenido de 1180px y el dueño vio un hueco negro a la izquierda en
+  pantallas anchas), con `scroll-snap-align: start` y sin efecto de centro.
+  Flechas y avance automático usan `paso()`: se mueven un ancho de tarjeta y
+  al llegar al final vuelven al inicio (y al revés).
 - **Movimiento:** entrada escalonada al verse; avanza solo cada 5 s (el punto
   activo se llena) solo mientras se ve y sin el mouse encima; se detiene para
   siempre al tocar, arrastrar, rueda horizontal, flechas o puntos. Arrastre con

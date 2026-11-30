@@ -95,11 +95,14 @@
 
 /* Computadora: la primera tarjeta empieza en el borde del contenido (como el
    resto de la página) y la fila se ve llena; sin el efecto de la del centro. */
+/* La fila va casi de borde a borde de la pantalla (pedido del dueño,
+   2026-11-29: antes empezaba alineada al texto y dejaba un hueco negro a la
+   izquierda en pantallas anchas). */
 @media (min-width: 641px) {
     .pc-track {
-        padding-left: max(24px, calc((100% - 1180px) / 2 + 24px));
-        padding-right: max(24px, calc((100% - 1180px) / 2 + 24px));
-        scroll-padding-inline: max(24px, calc((100% - 1180px) / 2 + 24px));
+        padding-left: clamp(20px, 2.5vw, 44px);
+        padding-right: clamp(20px, 2.5vw, 44px);
+        scroll-padding-inline: clamp(20px, 2.5vw, 44px);
     }
     .pc-item { scroll-snap-align: start; transform: none; opacity: 1; }
 }

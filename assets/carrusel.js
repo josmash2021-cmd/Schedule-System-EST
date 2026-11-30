@@ -75,6 +75,20 @@
         track.scrollTo({ left: left, behavior: (inmediato || reducido) ? 'auto' : 'smooth' });
     }
 
+    // Una tarjeta adelante (1) o atrás (-1). En la computadora la fila no deja
+    // llegar las últimas tarjetas al borde, así que se mueve por ancho de tarjeta
+    // y al final vuelve al principio (y al revés).
+    function paso(dir) {
+        if (!items.length) return;
+        if (!alInicio()) return ir(actual + dir);
+        var max = track.scrollWidth - track.clientWidth;
+        var ancho = items[0].offsetWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
+        var destino;
+        if (dir > 0) destino = alFinal() ? 0 : Math.min(max, track.scrollLeft + ancho);
+        else destino = track.scrollLeft <= 2 ? max : Math.max(0, track.scrollLeft - ancho);
+        track.scrollTo({ left: destino, behavior: reducido ? 'auto' : 'smooth' });
+    }
+
     function armarPuntos() {
         items = visibles();
         puntos.innerHTML = '';
@@ -100,12 +114,12 @@
         if (detenido || !enVista || encima || document.hidden || items.length < 2 || raiz.classList.contains('pc-sin-scroll')) return;
         void puntos.offsetWidth;                // reinicia la barrita del punto
         raiz.classList.add('pc-corriendo');
-        timer = setTimeout(function () { ir(actual + 1); setTimeout(programar, 700); }, INTERVALO);
+        timer = setTimeout(function () { paso(1); setTimeout(programar, 700); }, INTERVALO);
     }
     function parar() { detenido = true; programar(); }
 
-    raiz.querySelector('.pc-prev').addEventListener('click', function () { parar(); ir(actual - 1); });
-    raiz.querySelector('.pc-next').addEventListener('click', function () { parar(); ir(actual + 1); });
+    raiz.querySelector('.pc-prev').addEventListener('click', function () { parar(); paso(-1); });
+    raiz.querySelector('.pc-next').addEventListener('click', function () { parar(); paso(1); });
     track.addEventListener('touchstart', parar, { passive: true });
     track.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) parar(); }, { passive: true });
     track.addEventListener('focusin', parar);
