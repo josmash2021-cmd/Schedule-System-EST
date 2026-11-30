@@ -85,8 +85,29 @@
     });
 
     // Inventario (con tope de espera para no dejar la página vacía).
-    raiz.classList.add('pr-cargando');
-    var tope = setTimeout(function () { armar(null); }, 1200);
+    // Al volver con "atrás" (2026-11-30) la cuadrícula NO espera: se arma al
+    // instante con el inventario ya leído en esta visita, para que la foto del
+    // producto que regresa (transición de vista) llegue a una tarjeta visible.
+    var nav = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+    var guardado = null;
+    try { guardado = sessionStorage.getItem('est_stock_mapa'); } catch (e) { guardado = null; }
+    var rapido = nav.type === 'back_forward' && guardado;
+    var tope = null;
+    if (nav.type === 'back_forward') {
+        // Las fotos ya están en caché: que se pinten ya (no "lazy"/async), así
+        // la foto que regresa encuentra su tarjeta con imagen.
+        Array.prototype.forEach.call(grid.querySelectorAll('.pr-media img'), function (img) {
+            img.loading = 'eager';
+            img.decoding = 'sync';
+        });
+    }
+    if (rapido) {
+        try { armar(JSON.parse(guardado)); } catch (e) { rapido = false; }
+    }
+    if (!rapido) {
+        raiz.classList.add('pr-cargando');
+        tope = setTimeout(function () { armar(null); }, 1200);
+    }
     fetch('/api/stock')
         .then(function (r) { return r.json(); })
         .then(function (d) {
@@ -96,7 +117,13 @@
                 if (i.sku) mapa[String(i.sku).trim().toLowerCase()] = i;
                 if (i.name) mapa[String(i.name).trim().toLowerCase()] = i;
             });
+            var txt = JSON.stringify(mapa);
+            try { sessionStorage.setItem('est_stock_mapa', txt); } catch (e) { /* modo privado */ }
+            if (rapido) {
+                if (txt !== guardado) { conInventario = false; armar(mapa); }
+                return;
+            }
             armar(mapa);
         })
-        .catch(function () { clearTimeout(tope); armar(null); });
+        .catch(function () { clearTimeout(tope); if (!rapido) armar(null); });
 })();

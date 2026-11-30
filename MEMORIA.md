@@ -756,6 +756,20 @@ site-v3). El menú (`.nav`) y el botón del chat tienen `view-transition-name`
 y no se mueven al cambiar de página. Los demás navegadores siguen con el
 fundido viejo.
 
+### Páginas de producto rehechas (2026-11-30, opción A del dueño)
+Antes: "Agendar visita" era el botón principal, una sola foto arriba (las
+otras 3 hasta abajo), 8 cajas de Características/Condiciones con datos
+repetidos, la `.cta-banner` vieja con el (205) y fondo de seda. Se eligió la
+A ("Compra clara") entre A/B (estilo Apple)/C (pestañas). Ver AGENTS.md.
+- `rehacer.py` usa regex sobre la plantilla vieja (no hay bs4); los ids que
+  usan otros scripts se conservan: `#addToCart` (cart.js, stock-sync.js),
+  `#priceAmount`/`#priceNote` (selector de condición y stock-sync),
+  `.condition-options` (MacBook Air 13), `.card-badge` y `data-inv`.
+- La animación vieja de "agregar al carrito" (`flyToCart` en cart.js) tarda
+  ~2.6 s antes de guardar el equipo (las pruebas deben esperar).
+- La barra del teléfono (`#ppBarra`) solo toca el botón real; se esconde si
+  el equipo está vendido (MutationObserver sobre `.pp-acc`).
+
 ## 4. Backend Express (`server/`) — el vivo
 
 - `index.js`: CORS (`CORS_ORIGIN`, default `*`), JSON, `/api/health`, monta

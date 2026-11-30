@@ -194,6 +194,24 @@ cambies estructura, flujos o convenciones.
   nombre "ElectronicST" gigante que se desvanece en dorado, y © año · Términos
   · Privacidad · pago seguro · envío a todo EE. UU. Si agregas una página,
   copia el mismo bloque y enlaza `pie.css`/`pie.js`. Detalle en MEMORIA.md §3.
+- **Páginas de cada producto (13, opción A del dueño "Compra clara", 2026-11-30):**
+  `assets/producto.css|js` (prefijo `pp-`). Las arma
+  `server/scripts/producto/rehacer.py` desde la página vieja (textos es +
+  data-en, fotos, precio, badge, selector de condición, botón `#addToCart`);
+  el script salta las que ya tienen el diseño nuevo — para cambiar el diseño
+  de las 13 hay que editarlas a mano o adaptar el script. Fotos con
+  miniaturas (deslizables en el teléfono), panel fijo con precio, "Agregar al
+  carrito" principal + "Agendar visita", logos de pago y confianza; "Lo que
+  tiene" en lista sin cajas; otros equipos desde `/products`; el cierre `.ci`
+  del inicio; barra fija de compra en el teléfono. `stock-sync.js` sigue
+  marcando Vendido/Queda 1 por `data-inv` (en `.pp-top`).
+- **La foto viaja (transición de elemento compartido, 2026-11-30):** cada foto
+  de producto lleva `style="view-transition-name: prod-<página>;
+  view-transition-class: producto"` en `products.html`, en el carrusel del
+  inicio, en la foto principal de su página y en "otros equipos"; al tocarla
+  crece hasta la página del producto y al volver regresa a su tarjeta (CSS en
+  `site-v3.css`). El nombre debe ser ÚNICO en cada página. `productos.js`
+  arma la cuadrícula al instante al volver con "atrás".
 - **Carrito (`cart.html`, opción C del dueño, 2026-11-30):** `assets/carrito.css`
   (prefijo `ca-`) + `cart.js` (`itemHTML`, `renderCartPage`): fondo negro,
   "← Seguir comprando", equipo SIN caja entre líneas (un solo precio,

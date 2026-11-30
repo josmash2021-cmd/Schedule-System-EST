@@ -1,0 +1,114 @@
+/* ============================================================
+   ElectronicST — Página de cada producto (prefijo pp-)
+   Opción A del dueño "Compra clara" (2026-11-30): fotos con
+   miniaturas (en el teléfono se deslizan con el dedo), panel fijo con
+   precio, "Agregar al carrito" como botón principal, logos de pago y
+   confianza; "Lo que tiene" en lista sin cajas; otros equipos; el
+   cierre de citas del inicio y barra fija de compra en el teléfono.
+   Las páginas las arma server/scripts/producto/rehacer.py.
+   ============================================================ */
+.pp { padding-top: 88px; }
+.pp-migas { display: inline-flex; gap: 6px; color: var(--muted-2); font-size: 14px; text-decoration: none; margin-bottom: 22px; transition: color .2s; }
+.pp-migas:hover { color: #fff; }
+.pp-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; align-items: start; }
+
+/* Fotos */
+.pp-foto { position: relative; border-radius: 26px; overflow: hidden; background: #111; aspect-ratio: 1; }
+.pp-foto .card-badge { position: absolute; top: 16px; left: 16px; right: auto; width: auto; z-index: 2; }
+.pp-pista { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; outline: none; }
+.pp-pista::-webkit-scrollbar { display: none; }
+.pp-slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.pp-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pp-puntos { display: none; }
+.pp-minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.pp-minis[hidden] { display: none; }
+.pp-minis button { padding: 0; border: 2px solid transparent; border-radius: 14px; overflow: hidden; background: #111; cursor: pointer; opacity: .6; transition: opacity .25s, border-color .25s; aspect-ratio: 1; }
+.pp-minis button:hover { opacity: .9; }
+.pp-minis button.on { opacity: 1; border-color: #c8a24b; }
+.pp-minis img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Panel de compra */
+.pp-panel { position: sticky; top: 96px; }
+.pp-panel h1 { font-size: clamp(32px, 4vw, 48px); font-weight: 800; letter-spacing: -.035em; line-height: 1.06; margin: 12px 0 8px; text-wrap: balance; }
+.pp-panel .sub { color: var(--muted-2); font-size: 16px; line-height: 1.5; }
+.pp-precio { display: grid; gap: 2px; margin: 22px 0 6px; }
+.pp-precio small:first-child { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pp-precio .amount { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: #fff; }
+.pp-precio #priceNote { color: var(--muted-2); font-size: 13.5px; }
+.pp-acc { display: grid; gap: 12px; margin-top: 18px; }
+.pp-btn-1, .pp-btn-2 { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 16px; text-decoration: none; cursor: pointer; transition: transform .2s, background .2s, border-color .2s, box-shadow .3s; }
+.pp-btn-1 { border: 0; background: #fff; color: #0a0a0c; }
+.pp-btn-1:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(255, 255, 255, .12); }
+.pp-btn-1:disabled { opacity: .45; cursor: default; transform: none; box-shadow: none; }
+.pp-btn-2 { border: 1px solid rgba(255, 255, 255, .2); background: transparent; color: #fff; }
+.pp-btn-2:hover { border-color: rgba(255, 255, 255, .45); }
+.pp-logos { display: flex; justify-content: center; margin-top: 14px; }
+.pp-logos img { width: 100%; max-width: 268px; height: auto; }
+.pp-conf { list-style: none; display: grid; gap: 14px; margin: 26px 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); }
+.pp-conf li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; }
+.pp-conf svg { width: 20px; height: 20px; color: #c8a24b; margin-top: 1px; }
+.pp-conf p { margin: 0; font-size: 14px; color: var(--muted-2); line-height: 1.45; }
+.pp-conf b { display: block; color: #fff; font-size: 15px; font-weight: 600; }
+
+/* Lo que tiene */
+.pp-specs { margin-top: 76px; }
+.pp-t { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #c8a24b; font-weight: 600; margin-bottom: 12px; }
+.pp-lista { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; margin: 0; }
+.pp-lista > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 15px 0; border-top: 1px solid var(--line); }
+.pp-lista dt { color: var(--muted); font-size: 14px; }
+.pp-lista dd { margin: 0; color: var(--muted-2); font-size: 14px; line-height: 1.45; }
+.pp-lista dd b { display: block; color: #fff; font-size: 15.5px; font-weight: 600; margin-bottom: 2px; }
+/* Los textos vienen de las tarjetas viejas (component-label/value/desc): aquí van en lista. */
+.pp-lista .component-label { display: inline; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); margin: 0; }
+.pp-lista .component-value { display: inline; font-size: 16px; font-weight: 600; letter-spacing: 0; color: #fff; margin: 0; }
+.pp-lista .component-desc { display: block; font-size: 13.5px; color: var(--muted-2); margin-top: 2px; }
+.pp-desc { color: var(--muted-2); font-size: 15.5px; line-height: 1.7; max-width: 64ch; margin-top: 26px; }
+
+/* Otros equipos */
+.pp-rel { margin-top: 76px; }
+.pp-rel h2 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 16px; }
+.pp-rel-fila { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.pp-rc { display: grid; gap: 4px; padding: 12px 12px 16px; border-radius: 22px; background: #0c0c0f; border: 1px solid rgba(255, 255, 255, .08); color: #fff; text-decoration: none; transition: border-color .3s, transform .4s var(--ease); animation: ppSube .55s var(--ease) both; }
+.pp-rc:nth-child(2) { animation-delay: .07s; } .pp-rc:nth-child(3) { animation-delay: .14s; }
+.pp-rc:hover { border-color: rgba(255, 255, 255, .2); transform: translateY(-4px); }
+.pp-rc img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; margin-bottom: 8px; display: block; }
+.pp-rc b { font-size: 15px; } .pp-rc span { color: var(--muted); font-size: 13px; } .pp-rc em { font-style: normal; font-weight: 700; margin-top: 2px; }
+@keyframes ppSube { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Barra fija del teléfono */
+.pp-barra { display: none; }
+
+@media (max-width: 900px) {
+    .pp-grid { grid-template-columns: 1fr; gap: 28px; }
+    .pp-panel { position: static; }
+    .pp-minis { display: none; }
+    .pp-puntos:not([hidden]) { display: flex; position: absolute; left: 0; right: 0; bottom: 14px; justify-content: center; gap: 7px; z-index: 2; pointer-events: none; }
+    .pp-puntos i { width: 7px; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .5); transition: width .3s var(--ease), background .3s; }
+    .pp-puntos i.on { width: 22px; background: #fff; }
+    .pp-lista { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+    .pp { padding-top: 70px; }
+    .pp-lista > div { grid-template-columns: 120px minmax(0, 1fr); }
+    .pp-rel-fila { grid-template-columns: 1fr 1fr; }
+    .pp-rel-fila .pp-rc:nth-child(3) { display: none; }
+    .pp-barra:not([hidden]) {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+        align-items: center; justify-content: space-between; gap: 14px;
+        padding: 12px max(20px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+        background: rgba(12, 12, 15, .96); border-top: 1px solid var(--line);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        transition: transform .35s var(--ease);
+        animation: ppBarra .55s var(--ease) .4s backwards;
+    }
+    .pp-barra.fuera { transform: translateY(110%); }
+    .pp-barra p { margin: 0; }
+    .pp-barra b { display: block; color: #fff; font-size: 20px; }
+    .pp-barra small { color: var(--muted); font-size: 12px; }
+    .pp-barra .pp-btn-1 { height: 46px; padding: 0 22px; font-size: 15px; }
+    body.pp-con-barra .chat-widget { bottom: 92px; }
+    @keyframes ppBarra { from { transform: translateY(110%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pp-rc, .pp-barra { animation: none !important; transition: none; }
+}
