@@ -36,8 +36,8 @@
 .cb-tarjeta h2 { font-size: clamp(36px, 4vw, 46px); font-weight: 800; letter-spacing: -.04em; line-height: 1.04; margin: 14px 0 14px; }
 .cb-sub { color: var(--muted); font-size: 16.5px; line-height: 1.55; }
 .cb-datos { list-style: none; display: grid; gap: 15px; margin: 24px 0 26px; padding: 0; }
-.cb-datos li { display: grid; grid-template-columns: 24px 1fr; gap: 14px; align-items: start; font-size: 16px; line-height: 1.45; }
-.cb-datos svg { width: 22px; height: 22px; color: #c8a24b; margin-top: 1px; }
+.cb-datos li { display: grid; grid-template-columns: 26px 1fr; gap: 14px; align-items: start; font-size: 16px; line-height: 1.45; }
+.cb-datos svg { width: 24px; height: 24px; color: #c8a24b; margin-top: 1px; }
 .cb-datos b { font-weight: 600; display: block; color: var(--text); }
 .cb-datos b a { color: inherit; text-decoration: none; }
 .cb-datos b a:hover { text-decoration: underline; text-underline-offset: 3px; }

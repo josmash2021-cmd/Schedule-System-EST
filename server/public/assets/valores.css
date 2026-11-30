@@ -1,0 +1,28 @@
+/* ============================================================
+   ElectronicST — "Por qué ElectronicST" en el inicio (prefijo va-)
+   Opción A del dueño (2026-11-29): título + 4 columnas sueltas, sin
+   cajas, separadas por líneas finas doradas; íconos de línea fina
+   (estilo A, los mismos de "Visítanos"). En el teléfono quedan 2 y 2.
+   Entrada con el .reveal del sitio, una columna tras otra (--d).
+   ============================================================ */
+.va { max-width: 1180px; margin: 0 auto; padding: 110px 24px 30px; }
+.va-cab { text-align: center; margin-bottom: 46px; }
+.va-cab h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -.035em; line-height: 1.08; margin: 12px 0 0; text-wrap: balance; }
+.va-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.va-col { padding: 6px 30px 10px; border-left: 1px solid rgba(200, 162, 75, .28); }
+.va-col:first-child { border-left: 0; padding-left: 0; }
+.va-col.reveal { transition-delay: var(--d, 0s); }
+.va-col svg { width: 36px; height: 36px; color: #c8a24b; display: block; margin-bottom: 22px; }
+.va-col h3 { font-size: 19px; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; margin: 0 0 8px; }
+.va-col p { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0; }
+
+@media (max-width: 700px) {
+    .va { padding: 80px 20px 20px; }
+    .va-cab { margin-bottom: 34px; }
+    .va-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 30px; }
+    .va-col { padding: 0 0 0 16px; }
+    .va-col:nth-child(odd) { border-left: 0; padding-left: 0; padding-right: 14px; }
+    .va-col svg { width: 30px; height: 30px; margin-bottom: 14px; }
+    .va-col h3 { font-size: 16.5px; }
+    .va-col p { font-size: 14px; }
+}

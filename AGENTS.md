@@ -162,6 +162,16 @@ cambies estructura, flujos o convenciones.
   sale de la cuadrícula SOLO con `/api/stock` (stock 0) o `data-vendido="1"`;
   ya no usa `stock-sync.js` ni la `.cta-banner`. Para agregar un equipo: copiar
   un `<article class="pr-card">` con sus `data-*` (cat, inv, orden, precio…).
+- **Íconos estilo A (2026-11-29, elegido por el dueño):** línea fina dorada
+  (trazo 1.5, sin cuadrito, formas propias: pin, reloj, globo con puntitos,
+  camión, insignia con palomita, escudo con palomita, llave, dos globos) en
+  "Visítanos", en "Por qué ElectronicST" y en la franja de confianza de
+  `products.html`. Usar los mismos en lo nuevo.
+- **"Por qué ElectronicST" del inicio (opción A del dueño):** reemplazó las 4
+  cajas `.values` ("Guidance in Spanish"…) por `.va` (`assets/valores.css`):
+  título "Compra y repara con confianza." y 4 columnas sin cajas con líneas
+  doradas (Originales y revisados · Garantía de 30 días · Reparación experta ·
+  En inglés o español); 2 y 2 en el teléfono; entrada con `.reveal`.
 - **Cierre de citas del inicio (2026-11-29, opción A del dueño):** la vieja
   `.cta-banner` del inicio (logo grande, 3 botones iguales, QR siempre, "sigue
   disponible", SMS al (205)) se cambió por `.ci` (`assets/cierre.css`): un
