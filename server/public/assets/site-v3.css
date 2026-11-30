@@ -937,6 +937,24 @@ a { -webkit-tap-highlight-color: transparent; }
 .reveal-scale { opacity: 0; transform: scale(.94) translateY(20px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
 .reveal.in, .reveal-scale.in { opacity: 1; transform: none; }
 
+/* ---------------- Transiciones entre páginas (2026-11-30) ----------------
+   El navegador funde una página con la otra sin pasar por negro. El menú y
+   el botón del chat no se mueven al cambiar de página. Las fotos de los
+   productos (view-transition-class: producto) viajan de la tarjeta a la
+   página del producto y de regreso. */
+@view-transition { navigation: auto; }
+.nav { view-transition-name: menu; }
+.chat-widget { view-transition-name: chat-boton; }
+::view-transition-old(root) { animation: vtFuera .22s ease both; }
+::view-transition-new(root) { animation: vtDentro .38s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes vtFuera { to { opacity: 0; } }
+@keyframes vtDentro { from { opacity: 0; transform: translateY(8px); } }
+::view-transition-group(*.producto) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-old(*.producto), ::view-transition-new(*.producto) { height: 100%; width: 100%; object-fit: cover; overflow: clip; }
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
 /* ---------------- Footer ---------------- */
 footer {
     position: relative;

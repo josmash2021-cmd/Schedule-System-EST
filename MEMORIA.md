@@ -734,6 +734,27 @@ sugerencias) en la página de muestra. Ver AGENTS.md ("Carrito"). Detalles:
   `products.html`, revisar `cargarSugerencias()` en `cart.js`.
 - Los logos de pago: el dueño pidió logos en vez de los nombres. Las
   tarjetas eran un recorte borroso de Stripe; ahora todo es un SVG propio.
+- **Movimiento (2026-11-30, "que abra suave, no de golpe ni parpadee"):**
+  la primera vez entran en orden (título → equipos → confianza → resumen,
+  clase `ca-entra` 1.3 s); PayPal tiene su espacio apartado (`min-height:
+  101px`, `pp-no` si no hay PayPal) y aparece con fundido; las fotos se
+  funden al cargar y las ya vistas salen fijas (`fotosVistas`). Al volver a
+  pintar NO se usa innerHTML: `reconciliar()` reusa los nodos de equipos y
+  sugerencias que no cambiaron (si no, las fotos se apagaban un instante);
+  solo lo nuevo se anima (`ca-nuevo`) y lo que se quita se cierra suave
+  (`ca-sale`, alto → 0). En el teléfono la barra de "Pagar" sube al entrar.
+
+### Cambio de página sin pasar por negro (2026-11-30)
+`transitions.js` antes interceptaba cada clic: apagaba la página a negro
+(`pt-out`) y la nueva aparecía desde negro (`html.pt body {opacity:0}`) — el
+dueño lo veía como parpadeo. Ahora, si el navegador tiene transiciones de
+vista entre páginas (`'onpagereveal' in window`: Chrome/Edge 126+, Safari
+18.2+), no se intercepta nada y el navegador funde las páginas
+(`@view-transition { navigation: auto }` + `::view-transition-old/new(root)`
+en `site-v3.css`; `book-appointment.html` lo trae inline porque no carga
+site-v3). El menú (`.nav`) y el botón del chat tienen `view-transition-name`
+y no se mueven al cambiar de página. Los demás navegadores siguen con el
+fundido viejo.
 
 ## 4. Backend Express (`server/`) — el vivo
 

@@ -7,6 +7,11 @@
     'use strict';
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Navegadores con transiciones de vista entre páginas (Chrome/Edge 126+,
+    // Safari 18.2+): el cambio de página lo hace el navegador, con un fundido
+    // suave y SIN pasar por negro (2026-11-30: el dueño veía un parpadeo al
+    // abrir el carrito). El fundido manual de abajo queda solo para los demás.
+    var vtNativa = 'onpagereveal' in window;
 
     /* 1. Estilos inyectados (funcionan en cualquier página) */
     var css = [
@@ -27,8 +32,8 @@
     style.textContent = css.join('\n');
     document.head.appendChild(style);
 
-    /* 2. Entrada de la página */
-    document.documentElement.classList.add('pt');
+    /* 2. Entrada de la página (solo sin transición nativa) */
+    if (!vtNativa) document.documentElement.classList.add('pt');
     requestAnimationFrame(function () {
         requestAnimationFrame(function () {
             if (document.body) document.body.classList.add('pt-in');
@@ -56,6 +61,7 @@
 
     /* 4. Salida con fade antes de navegar */
     document.addEventListener('click', function (e) {
+        if (vtNativa) return; /* el navegador hace la transición */
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         var a = e.target.closest ? e.target.closest('a[href]') : null;
         if (!isInternal(a)) return;

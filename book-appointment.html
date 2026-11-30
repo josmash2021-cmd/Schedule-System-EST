@@ -359,6 +359,12 @@
         .footer-bottom a:hover { color: var(--accent-dark); text-decoration: underline; }
         /* El footer (assets/pie.css) va de borde a borde: se come el padding de 24px del body. */
         body footer.pie { margin-left: -24px; margin-right: -24px; margin-bottom: -24px; }
+        /* Transición suave entre páginas (igual que site-v3.css) */
+        @view-transition { navigation: auto; }
+        ::view-transition-old(root) { animation: vtFuera .22s ease both; }
+        ::view-transition-new(root) { animation: vtDentro .38s cubic-bezier(.22, 1, .36, 1) both; }
+        @keyframes vtFuera { to { opacity: 0; } }
+        @keyframes vtDentro { from { opacity: 0; transform: translateY(8px); } }
     </style>
     <script src="assets/i18n.js"></script>
     <link rel="stylesheet" href="assets/pie.css">
