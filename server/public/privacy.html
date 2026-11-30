@@ -64,6 +64,7 @@
         .footer-links a:hover { text-decoration: underline; }
     </style>
     <script src="assets/i18n.js"></script>
+    <link rel="stylesheet" href="assets/pie.css">
 </head>
 <body>
     <header>
@@ -107,18 +108,36 @@
         </div>
     </main>
 
-    <footer>
-        <div class="container">
-            <div class="footer-links">
-                <a href="/terms" data-en="Terms and conditions">Términos y condiciones</a>
-                <a href="/privacy" data-en="Privacy policy">Políticas de privacidad</a>
-                <a href="/" data-en="Home">Inicio</a>
+    <!-- ================= FOOTER (opción B del dueño, assets/pie.css|js) =================
+         Enlaces, dirección / horario con "Abierto ahora" en vivo / número, y el nombre gigante. -->
+    <footer class="pie">
+        <div class="pie-linea" aria-hidden="true"></div>
+        <div class="pie-in">
+            <div class="pie-top">
+                <nav class="pie-links" aria-label="Enlaces del pie de página" data-en-aria="Footer links">
+                    <a href="/products" data-en="Products">Productos</a>
+                    <a href="/track" data-en="My order">Mi pedido</a>
+                    <a href="/reviews" data-en="Reviews">Reseñas</a>
+                    <a href="/book-appointment" data-en="Book appointment">Reservar cita</a>
+                </nav>
+                <div class="pie-datos">
+                    <a class="pie-dir" href="https://maps.google.com/?q=3659%20Lorna%20Rd%20Suite%20157%2C%20Hoover%2C%20AL%2035216" target="_blank" rel="noopener">3659 Lorna Rd Suite 157, Hoover, AL 35216</a>
+                    <span><span data-en="Mon–Sat · 10 a.m.–3 p.m.">Lun–sáb · 10 a.m.–3 p.m.</span><span class="pie-estado" hidden></span></span>
+                    <span><a class="pie-tel" href="sms:+13854612042">(385) 461-2042</a> · <span data-en="Text only">Solo mensajes</span></span>
+                </div>
             </div>
-            <p data-en="3659 Lorna Rd Suite 157, Hoover, AL 35216">3659 Lorna Rd Suite 157, Hoover, AL 35216</p>
+        </div>
+        <div class="pie-nombre" aria-hidden="true">ElectronicST</div>
+        <div class="pie-in">
+            <div class="pie-bot">
+                <span>© <span class="pie-anio">2026</span> ElectronicST · <a href="/terms" data-en="Terms">Términos</a> · <a href="/privacy" data-en="Privacy">Privacidad</a></span>
+                <span data-en="Secure checkout · card or PayPal · Ships across the U.S.">Pago seguro con tarjeta o PayPal · Envío a todo EE. UU.</span>
+            </div>
         </div>
     </footer>
     <script src="assets/security.js" defer></script>
     <script src="assets/transitions.js" defer></script>
     <script src="assets/chat.js" defer></script>
+    <script src="assets/pie.js" defer></script>
 </body>
 </html>

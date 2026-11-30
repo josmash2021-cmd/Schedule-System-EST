@@ -614,6 +614,33 @@ carrusel moderno de los productos. Está en `index.html` (`#carrusel`, sección
   llega al enlace) y el clic tras arrastrar se cancela. Reduce motion: sin
   avance solo ni entrada.
 
+### Footer de todas las páginas (2026-11-30, opción B del dueño)
+El footer viejo (logo + frase, 4 enlaces en fila, (205) 573-7840 para llamar)
+se cambió en las 22 páginas por `<footer class="pie">` con
+`assets/pie.css|js` (prefijo `pie-`). Se eligió entre 3 opciones (A columnas
+útiles, B nombre gigante, C centrado mínimo) en la página de muestra.
+- **Contenido:** enlaces grandes Productos · Mi pedido · Reseñas · Reservar
+  cita; a la derecha la dirección (Google Maps; `pie.js` la cambia a Apple Maps
+  en iOS), "Lun–sáb · 10 a.m.–3 p.m. · ● Abierto ahora/Cerrado" en vivo (hora
+  de Hoover, mismo horario que Visítanos) y "(385) 461-2042 · Solo mensajes"
+  (`sms:`); "ElectronicST" gigante (15.4vw, `aria-hidden`, degradado blanco →
+  dorado → transparente); abajo © año (lo pone `pie.js`) · Términos ·
+  Privacidad y "Pago seguro con tarjeta o PayPal · Envío a todo EE. UU.".
+- **Autocontenido:** `book-appointment.html`, `terms.html` y `privacy.html` NO
+  cargan `site-v3.css`, por eso `pie.css` trae su propio ancho (`.pie-in`,
+  1180px), colores y letra, y gana a los `footer {}` de cada página con
+  `footer.pie`. En `book-appointment.html` el footer se sacó de `.page` (máx.
+  920px) y lleva `body footer.pie { margin: 0 -24px -24px }` por el padding del
+  body. Las reglas viejas `.footer-inner/.footer-brand/.footer-links/
+  .footer-bottom` quedaron sin uso.
+- **Entrada:** al verse, enlaces y datos suben y el nombre gigante sube
+  despacio (`.pie-anim` → `.pie-visto`); sin JS o con reduce motion se ve quieto.
+- **Teléfono:** enlaces 2×2, datos a la izquierda, `padding-bottom: 96px` para
+  que el botón del chat no tape el texto. En `track.html` en PC el footer sigue
+  oculto (página sin scroll).
+- OJO: el menú del teléfono (`nav-meta` en `site.js`) y la `.cta-banner` de las
+  páginas de cada producto siguen con el (205) 573-7840.
+
 ## 4. Backend Express (`server/`) — el vivo
 
 - `index.js`: CORS (`CORS_ORIGIN`, default `*`), JSON, `/api/health`, monta

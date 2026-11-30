@@ -183,6 +183,14 @@ cambies estructura, flujos o convenciones.
   lo leen las cámaras de iPhone/Android, no algunas apps viejas) —, brillo dorado; entra uno tras otro con
   el `.reveal` del sitio (`--d`). OJO: las páginas de cada
   producto siguen con su propia `.cta-banner` (textos distintos y SMS al (205)).
+- **Footer de TODAS las páginas (2026-11-30, opción B del dueño):**
+  `<footer class="pie">` + `assets/pie.css|js` (prefijo `pie-`, autocontenido
+  porque citas/términos/privacidad no cargan `site-v3.css`): enlaces grandes
+  (Productos, Mi pedido, Reseñas, Reservar cita), dirección + horario con
+  "Abierto ahora/Cerrado" en vivo + "(385) 461-2042 · Solo mensajes", el
+  nombre "ElectronicST" gigante que se desvanece en dorado, y © año · Términos
+  · Privacidad · pago seguro · envío a todo EE. UU. Si agregas una página,
+  copia el mismo bloque y enlaza `pie.css`/`pie.js`. Detalle en MEMORIA.md §3.
 - **Carrusel de productos (2026-11-29):** reemplazó el capítulo del iPhone
   16 Pro en `index.html` (`#carrusel`, "Disponibles hoy"), con
   `assets/carrusel.css|js` (prefijo `pc-`). Tarjetas copiadas de

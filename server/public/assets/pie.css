@@ -1,0 +1,62 @@
+/* ============================================================
+   ElectronicST — Footer de todas las páginas (prefijo pie-)
+   Opción B del dueño (2026-11-30): enlaces grandes a la izquierda,
+   dirección / horario con "Abierto ahora" en vivo / número a la
+   derecha, y "ElectronicST" gigante a todo lo ancho que se desvanece
+   en dorado. Autocontenido: citas, términos y privacidad no cargan
+   site-v3.css, así que aquí va todo (colores, letra, ancho).
+   pie.js pone el estado abierto/cerrado, el año y Apple Maps en iOS.
+   ============================================================ */
+footer.pie {
+    position: relative; overflow: hidden;
+    margin: 110px 0 0; padding: 0; border: 0;
+    background: #000; backdrop-filter: none; -webkit-backdrop-filter: none;
+    color: #a1a1aa; font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 14.5px; line-height: 1.6; text-align: left;
+}
+footer.pie a { color: inherit; text-decoration: none; transition: color .2s; }
+footer.pie a:hover { color: #fff; text-decoration: none; }
+.pie-linea { height: 1px; background: linear-gradient(90deg, rgba(200, 162, 75, 0), rgba(200, 162, 75, .55) 50%, rgba(200, 162, 75, 0)); }
+.pie-in { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+.pie-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 30px 60px; padding: 60px 0 10px; }
+.pie-links { display: flex; flex-wrap: wrap; gap: 10px 30px; }
+footer.pie .pie-links a { color: #fff; font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
+footer.pie .pie-links a:hover { color: #c8a24b; }
+.pie-datos { display: grid; gap: 8px; text-align: right; }
+footer.pie .pie-tel { color: #fff; font-weight: 600; }
+.pie-ab { color: #34c759; font-weight: 600; }
+.pie-ce { color: #ff6b5f; font-weight: 600; }
+
+/* El nombre gigante: solo decoración (aria-hidden). Se desvanece hacia abajo. */
+.pie-nombre {
+    font-weight: 800; font-size: 15.4vw; letter-spacing: -.065em; line-height: .78;
+    white-space: nowrap; text-align: center; margin: 46px 0 -.06em; padding-bottom: .06em;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .2) 0%, rgba(200, 162, 75, .16) 50%, rgba(200, 162, 75, 0) 94%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-user-select: none; user-select: none; pointer-events: none;
+}
+
+.pie-bot { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding: 18px 0 30px; border-top: 1px solid rgba(255, 255, 255, .12); color: #86868b; font-size: 13px; }
+
+/* Entrada (pie.js pone .pie-anim y luego .pie-visto al llegar): el nombre sube
+   despacio y los datos aparecen uno tras otro. Sin JS se ve todo quieto. */
+.pie-anim .pie-nombre { opacity: 0; transform: translateY(28%); transition: opacity 1.4s cubic-bezier(.22, 1, .36, 1), transform 1.4s cubic-bezier(.22, 1, .36, 1); }
+.pie-anim .pie-links, .pie-anim .pie-datos { opacity: 0; transform: translateY(16px); transition: opacity .8s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1); }
+.pie-anim .pie-datos { transition-delay: .12s; }
+.pie-anim.pie-visto .pie-nombre { opacity: 1; transform: none; transition-delay: .2s; }
+.pie-anim.pie-visto .pie-links, .pie-anim.pie-visto .pie-datos { opacity: 1; transform: none; }
+
+@media (max-width: 700px) {
+    footer.pie { margin-top: 70px; }
+    .pie-in { padding: 0 24px; }
+    .pie-top { flex-direction: column; gap: 26px; padding-top: 46px; }
+    .pie-links { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+    .pie-datos { text-align: left; }
+    .pie-nombre { margin-top: 34px; }
+    /* Aire abajo para que el botón flotante del chat no tape el texto. */
+    .pie-bot { flex-direction: column; padding-bottom: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pie-anim .pie-nombre, .pie-anim .pie-links, .pie-anim .pie-datos { opacity: 1; transform: none; transition: none; }
+}
