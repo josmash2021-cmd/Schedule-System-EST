@@ -36,7 +36,7 @@
 .pp-precio .amount { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: #fff; }
 .pp-precio #priceNote { color: var(--muted-2); font-size: 13.5px; }
 .pp-acc { display: grid; gap: 12px; margin-top: 18px; }
-.pp-btn-1, .pp-btn-2 { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 16px; text-decoration: none; cursor: pointer; transition: transform .2s, background .2s, border-color .2s, box-shadow .3s; }
+.pp-btn-1, .pp-btn-2 { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 16px; text-decoration: none; cursor: pointer; transition: transform .2s, background .4s ease, color .2s ease, border-color .2s, box-shadow .3s; }
 .pp-btn-1 { border: 0; background: #fff; color: #0a0a0c; }
 .pp-btn-1:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(255, 255, 255, .12); }
 .pp-btn-1:disabled { opacity: .45; cursor: default; transform: none; box-shadow: none; }
@@ -77,8 +77,13 @@
 
 /* "✓ Agregado" al tocar "Agregar al carrito" (opción A, cart.js animarAgregar) */
 .pp-btn-1.atc-ok { background: #c8a24b; color: #0a0a0c; }
+.pp-btn-1.atc-ok span { animation: ppTexto .3s cubic-bezier(.22, 1, .36, 1) both; }
+/* De regreso: el texto se desvanece (color transparente), el dorado pasa a
+   blanco y "Agregar al carrito" vuelve a aparecer con el mismo fundido. */
+.pp-btn-1.atc-fundido { color: transparent; }
 .atc-ok-ico { width: 18px; height: 18px; animation: ppCheck .35s cubic-bezier(.34, 1.56, .64, 1) both; }
 @keyframes ppCheck { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ppTexto { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* Barra fija del teléfono */
 .pp-barra { display: none; }
@@ -115,5 +120,5 @@
     @keyframes ppBarra { from { transform: translateY(110%); } }
 }
 @media (prefers-reduced-motion: reduce) {
-    .pp-rc, .pp-barra, .atc-ok-ico { animation: none !important; transition: none; }
+    .pp-rc, .pp-barra, .atc-ok-ico, .pp-btn-1.atc-ok span { animation: none !important; transition: none; }
 }

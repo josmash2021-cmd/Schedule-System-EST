@@ -778,6 +778,23 @@ A ("Compra clara") entre A/B (estilo Apple)/C (pestañas). Ver AGENTS.md.
   Pruebas con Playwright: PayPal abre marcos about:blank del mismo origen y un
   `addInitScript` que borre `est_cart` corre también ahí y vacía el carrito —
   limitarlo a `window.top === window`.
+- **Salidas suaves (dueño: "cierra de golpe… así como creas la animación al
+  inicio debe tener una para cerrar").** Lo que se encontró con video cuadro
+  por cuadro: (1) el fondo del mini-carrito (`backdrop-filter: blur` + negro)
+  se animaba con `opacity` y el blur se quitaba de golpe al primer cuadro
+  (PC) o a media salida (teléfono) → ahora se animan el color y el blur
+  mismos y `visibility` lo saca al final; (2) el panel salía en .38 s con
+  curva acelerada → .5 s `cubic-bezier(.4,0,.2,1)` + el contenido se
+  desvanece (`cdItemOut`); (3) `body{overflow:hidden}` quitaba la barra de
+  scroll de Windows y la página se corría ~15 px al abrir y al cerrar →
+  `bloquearScroll()` pone `scrollbar-gutter: stable` solo si hay barra.
+  Además: el código en el cajón ya no redibuja todo (antes repetía la
+  entrada y recargaba PayPal); en `/cart` el código se despliega/pliega con
+  altura, totales y cuenta cambian con `cambiarSuave` (en la primera pintada
+  van directo: `textoDirecto`), la sugerencia agregada se desvanece y las
+  otras se deslizan (`moverSuave`), al quitar el último equipo todo se
+  desvanece antes del "carrito vacío" y la barra del teléfono baja (`.sale`,
+  aparte de `.fuera` porque esa la maneja el IntersectionObserver).
 - La barra del teléfono (`#ppBarra`) solo toca el botón real; se esconde si
   el equipo está vendido (MutationObserver sobre `.pp-acc`).
 

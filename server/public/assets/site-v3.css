@@ -1277,14 +1277,23 @@ footer {
 }
 
 /* ---------------- Mini-carrito lateral al agregar (solo PC) ---------------- */
+/* El fondo se oscurece y se desenfoca POCO A POCO, al abrir y al cerrar: se
+   animan el color y el blur mismos (con opacity, el blur se quitaba de golpe
+   al cerrar). visibility lo saca del todo al terminar de cerrar. */
 .cart-drawer-overlay {
-    position: fixed; inset: 0; z-index: 129; background: rgba(0, 0, 0, .5);
-    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-    opacity: 0; pointer-events: none; transition: opacity .45s ease;
-    will-change: opacity;
+    position: fixed; inset: 0; z-index: 129;
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px);
+    pointer-events: none; visibility: hidden;
+    transition: background-color .45s ease, backdrop-filter .45s ease, -webkit-backdrop-filter .45s ease, visibility 0s linear .45s;
 }
-.cart-drawer-overlay.closing { transition: opacity .3s ease; }
-.cart-drawer-overlay.open { opacity: 1; pointer-events: auto; }
+.cart-drawer-overlay.open {
+    background: rgba(0, 0, 0, .5);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    pointer-events: auto; visibility: visible;
+    transition: background-color .45s ease, backdrop-filter .45s ease, -webkit-backdrop-filter .45s ease, visibility 0s;
+}
+.cart-drawer-overlay.closing { transition-duration: .5s, .5s, .5s, 0s; transition-delay: 0s, 0s, 0s, .5s; }
 .cart-drawer {
     position: fixed; top: 0; right: 0; z-index: 130; height: 100vh; height: 100dvh;
     width: 400px; max-width: 92vw; padding: 28px 24px;
@@ -1301,7 +1310,11 @@ footer {
     background: linear-gradient(90deg, transparent, #d4af37, transparent);
 }
 .cart-drawer.open { transform: none; }
-.cart-drawer.closing { transition: transform .38s cubic-bezier(.55, 0, .55, .95); }
+/* Al cerrar: sale con curva suave (sin frenazo al final) y el contenido se
+   desvanece un poco antes, igual de cuidado que la entrada. */
+.cart-drawer.closing { transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
+.cart-drawer.closing > * { animation: cdItemOut .26s ease-in forwards; }
+@keyframes cdItemOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px); } }
 /* Entrada escalonada del contenido */
 .cart-drawer.open > * { animation: cdItemIn .5s var(--ease) backwards; }
 .cart-drawer.open > *:nth-child(2) { animation-delay: .08s; }
@@ -1379,8 +1392,8 @@ footer {
 }
 body.cart-drawer-lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
-    .cart-drawer, .cart-drawer-overlay { transition: none; }
-    .cart-drawer.open > *, .cd-check { animation: none; }
+    .cart-drawer, .cart-drawer-overlay, .cart-drawer-overlay.closing { transition: none; }
+    .cart-drawer.open > *, .cart-drawer.closing > *, .cd-check { animation: none; }
 }
 
 /* Animación contenida del botón Agregar al carrito (tarjetas) */

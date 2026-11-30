@@ -213,6 +213,17 @@ cambies estructura, flujos o convenciones.
   (+ `.atc-ok` en `producto.css`); reemplazó la bolsa vieja de 2.6 s
   (`flyToCart`, borrada). Toques seguidos = una sola vez. Los botones
   redondos de las tarjetas usan `quickAddCard` (sin cambio).
+- **Regla del dueño (2026-11-30): lo que entra con animación SE QUITA con
+  animación; nada aparece, cambia ni desaparece de golpe.** En el carrito:
+  el mini-carrito se cierra suave (el fondo se aclara y se desenfoca poco a
+  poco animando `background-color` + `backdrop-filter` — NO `opacity`, que
+  quitaba el blur de golpe —, el contenido se desvanece y el panel sale con
+  curva suave); el scroll se bloquea con `scrollbar-gutter: stable` para que
+  la página no brinque; el "✓ Agregado" vuelve con fundido (`.atc-fundido`);
+  el código en el cajón solo cambia precio/subtotal/mensaje
+  (`refrescarCajon`, sin redibujar ni recargar PayPal). Ayudantes en
+  `cart.js`: `cambiarSuave` (textos y totales), `ponerMsg` (mensajes) y
+  `moverSuave` (FLIP: lo que se queda se desliza). Úsalos en lo nuevo.
 - **La foto viaja (transición de elemento compartido, 2026-11-30):** cada foto
   de producto lleva `style="view-transition-name: prod-<página>;
   view-transition-class: producto"` en `products.html`, en el carrusel del
@@ -220,7 +231,7 @@ cambies estructura, flujos o convenciones.
   crece hasta la página del producto y al volver regresa a su tarjeta (CSS en
   `site-v3.css`). El nombre debe ser ÚNICO en cada página. `productos.js`
   arma la cuadrícula al instante al volver con "atrás".
-- **Carrito (`cart.html`, opción C del dueño, 2026-11-30):** `assets/carrito.css`
+- **Carrito (`cart.html`, opción C del dueño, 2026-11-30; salidas suaves 2026-11-30):** `assets/carrito.css`
   (prefijo `ca-`) + `cart.js` (`itemHTML`, `renderCartPage`): fondo negro,
   "← Seguir comprando", equipo SIN caja entre líneas (un solo precio,
   condición en dorado), confianza (garantía / envío con rastreo / dudas) con

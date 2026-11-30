@@ -140,6 +140,7 @@
         transform: translateY(0); transition: transform .35s var(--ease);
     }
     .ca-barra.fuera { transform: translateY(110%); }
+    .ca-barra.sale { transform: translateY(110%) !important; } /* carrito vacío: baja y se esconde */
     .ca-barra:not([hidden]) { animation: caBarraSube .55s cubic-bezier(.22, 1, .36, 1) .35s backwards; }
     @keyframes caBarraSube { from { transform: translateY(110%); } }
     .ca-barra p { margin: 0; font-size: 14px; color: var(--muted-2); }

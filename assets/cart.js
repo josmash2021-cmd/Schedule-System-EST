@@ -144,6 +144,70 @@
        abre el mini-carrito. ~0.7 s. Con prefers-reduced-motion solo cambia el
        botón y se abre el mini-carrito. */
     var SIN_MOVIMIENTO = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    /* ---------- Cambios suaves (dueño, 2026-11-30: "lo que aparece con
+       animación también se quita con animación; nada de golpe") ---------- */
+    // Cambia un texto: el viejo sale hacia arriba y el nuevo entra desde abajo.
+    var textoDirecto = false;
+    function cambiarSuave(el, texto) {
+        if (!el) return;
+        var actual = el._meta != null ? el._meta : el.textContent;
+        if (actual === texto) return;
+        el._meta = texto;
+        if (textoDirecto || SIN_MOVIMIENTO.matches || !el.animate || !el.textContent) {
+            if (el._sale) { el._sale.cancel(); el._sale = null; }
+            el.textContent = texto; el._meta = null; return;
+        }
+        if (el._sale) return; // ya va saliendo: al terminar pone el texto más nuevo
+        el._sale = el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-5px)' }], { duration: 130, easing: 'ease-in', fill: 'forwards' });
+        el._sale.onfinish = function () {
+            var s = el._sale; el._sale = null;
+            if (el._meta != null) el.textContent = el._meta;
+            el._meta = null;
+            s.cancel();
+            el.animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' });
+        };
+    }
+    // Mensaje corto (código aplicado / inválido): entra y se va con fundido.
+    function ponerMsg(el, texto, clase) {
+        if (!el) return;
+        if (el._fuera) { el._fuera.cancel(); el._fuera = null; }
+        var antes = el.textContent;
+        if (!texto) {
+            if (!antes) { el.classList.remove('ok', 'bad'); el.classList.add('hidden'); return; }
+            var limpiar = function () { el._fuera = null; el.textContent = ''; el.classList.remove('ok', 'bad'); el.classList.add('hidden'); };
+            if (SIN_MOVIMIENTO.matches || !el.animate) return limpiar();
+            el._fuera = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+            el._fuera.onfinish = function () { var f = el._fuera; limpiar(); if (f) f.cancel(); };
+            return;
+        }
+        el.classList.remove('hidden', 'ok', 'bad');
+        el.textContent = texto;
+        if (clase) el.classList.add(clase);
+        if (texto !== antes && !SIN_MOVIMIENTO.matches && el.animate) {
+            el.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' });
+        }
+    }
+    // Movimiento FLIP: lo que se queda se desliza a su lugar nuevo en vez de saltar.
+    function moverSuave(cont, cambiar) {
+        if (SIN_MOVIMIENTO.matches || !cont || !cont.animate) return cambiar();
+        var antes = new Map();
+        Array.prototype.forEach.call(cont.children, function (n) { antes.set(n, n.getBoundingClientRect()); });
+        var r = cambiar();
+        Array.prototype.forEach.call(cont.children, function (n) {
+            var a = antes.get(n);
+            if (!a) return;
+            var b = n.getBoundingClientRect();
+            if (!a.width && !a.height) {   // estaba escondida (p. ej. 3a tarjeta en el teléfono): solo aparece
+                if (b.width) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+                return;
+            }
+            var dx = a.left - b.left, dy = a.top - b.top;
+            if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+            n.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+        });
+        return r;
+    }
     // Rect del elemento solo si de verdad se ve (el menú cerrado del teléfono
     // tiene tamaño pero opacidad 0).
     function rectVisible(el) {
@@ -171,10 +235,14 @@
         btn.classList.add('atc-ok');
         btn.innerHTML = '<svg class="atc-ok-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>' + T('Agregado', 'Added') + '</span>';
         if (!SIN_MOVIMIENTO.matches) btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(.95)' }, { transform: 'scale(1)' }], { duration: 280, easing: 'ease-out' });
+        // De regreso a "Agregar al carrito" con fundido: el texto se desvanece,
+        // el dorado pasa a blanco y el texto vuelve a aparecer (nada de golpe).
         setTimeout(function () {
             if (!btn.classList.contains('atc-ok')) return;
-            btn.classList.remove('atc-ok');
-            btn.innerHTML = antes;
+            var volver = function () { btn.classList.remove('atc-ok', 'atc-fundido'); btn.innerHTML = antes; };
+            if (SIN_MOVIMIENTO.matches) return volver();
+            btn.classList.add('atc-fundido');
+            setTimeout(volver, 200);
         }, 1900);
     }
     function volarFoto(src, desde, dest, listo) {
@@ -295,13 +363,42 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
     }
 
+    // Bloquea el scroll de la página mientras el mini-carrito está abierto SIN
+    // que la página brinque: en Windows la barra de scroll desaparecía y todo
+    // se corría ~15 px al abrir y al cerrar. scrollbar-gutter guarda su lugar.
+    function bloquearScroll(si) {
+        var html = document.documentElement;
+        if (si) {
+            if (window.innerWidth - html.clientWidth > 0) html.style.scrollbarGutter = 'stable';
+            document.body.classList.add('cart-drawer-lock');
+        } else {
+            document.body.classList.remove('cart-drawer-lock');
+            html.style.scrollbarGutter = '';
+        }
+    }
+
+    // Se cierra igual de suave que como abre: el contenido se desvanece, el
+    // fondo se aclara y se desenfoca poco a poco y el panel sale deslizándose.
     function closeDrawer() {
-        if (!drawer) return;
+        if (!drawer || !drawer.classList.contains('open')) return;
         drawer.classList.add('closing');
         drawerOverlay.classList.add('closing');
         drawer.classList.remove('open');
         drawerOverlay.classList.remove('open');
-        document.body.classList.remove('cart-drawer-lock');
+        bloquearScroll(false);
+    }
+    function pintarMsgCajon(m) {
+        if (!getPromo()) return ponerMsg(m, '');
+        if (promoValid()) ponerMsg(m, promoOkText(), 'ok');
+        else ponerMsg(m, promoNaText(), 'bad');
+    }
+    // Al aplicar un código con el mini-carrito abierto: solo cambian el precio,
+    // el subtotal y el mensaje (sin redibujar todo ni recargar PayPal).
+    function refrescarCajon(item) {
+        if (!drawer) return;
+        cambiarSuave(drawer.querySelector('.cd-price'), money(effectivePrice(item)));
+        cambiarSuave(drawer.querySelector('.cd-subtotal strong'), money(cartTotal()));
+        pintarMsgCajon(drawer.querySelector('.cd-promo-msg'));
     }
 
     function openCartDrawer(item) {
@@ -353,14 +450,14 @@
             else { pMsg.textContent = promoNaText(); pMsg.classList.add('bad'); }
         }
         wirePromo(drawer.querySelector('.cd-promo-input'), drawer.querySelector('.cd-promo-apply'), pMsg, function () {
-            openCartDrawer(item);
+            refrescarCajon(item);
         });
         drawer.classList.remove('closing');
         drawerOverlay.classList.remove('closing');
         void drawer.offsetWidth; // reflow para animar la entrada
         drawer.classList.add('open');
         drawerOverlay.classList.add('open');
-        document.body.classList.add('cart-drawer-lock');
+        bloquearScroll(true);
     }
 
     /* ---------- Checkout con Stripe ---------- */
@@ -631,6 +728,14 @@
             return !enCarrito.some(function (id) { return id === p.item.id || id.indexOf(p.base + '-') === 0; });
         }).slice(0, 3);
         var primera = caja.hidden && lista.length > 0 && sugAnteriores === null;
+        if (!lista.length && !caja.hidden && sugAnteriores !== null && !SIN_MOVIMIENTO.matches && caja.animate) {
+            // Ya no queda nada que sugerir: la sección se desvanece, no desaparece de golpe.
+            if (caja._sale) return;
+            caja._sale = caja.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px)' }], { duration: 280, easing: 'ease-in', fill: 'forwards' });
+            caja._sale.onfinish = function () { var s = caja._sale; caja._sale = null; caja.hidden = true; s.cancel(); fila.innerHTML = ''; sugAnteriores = []; };
+            return;
+        }
+        if (caja._sale) { caja._sale.cancel(); caja._sale = null; }
         caja.hidden = !lista.length;
         sugAnteriores = lista.map(function (p) { return p.item.id; });
         var html = function (p, n) {
@@ -642,9 +747,11 @@
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>' +
                 '</div>';
         };
-        var nuevos = reconciliar(fila, sugAnteriores, function (n) { return nodoDe(html(lista[n], n)); }, function (nodo, n) {
-            var b = nodo.querySelector('[data-sug]');
-            if (b) b.setAttribute('data-sug', n);
+        var nuevos = moverSuave(fila, function () {
+            return reconciliar(fila, sugAnteriores, function (n) { return nodoDe(html(lista[n], n)); }, function (nodo, n) {
+                var b = nodo.querySelector('[data-sug]');
+                if (b) b.setAttribute('data-sug', n);
+            });
         });
         if (!primera) nuevos.forEach(function (n) { n.classList.add('ca-nuevo'); });
         fila._lista = lista;
@@ -662,9 +769,16 @@
             if (!b || !fila._lista) return;
             var p = fila._lista[Number(b.getAttribute('data-sug'))];
             if (!p) return;
+            if (b.classList.contains('listo')) return;
             b.classList.add('listo');
             b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-            setTimeout(function () { addItem(p.item); renderCartPage(); }, 380);
+            // La tarjeta se va con fundido (después de ver la palomita) y las
+            // demás se deslizan a su lugar (moverSuave en pintarSugerencias).
+            var tarjeta = b.closest('.ca-sg');
+            if (tarjeta && tarjeta.animate && !SIN_MOVIMIENTO.matches) {
+                tarjeta.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 260, delay: 180, easing: 'ease-in', fill: 'forwards' });
+            }
+            setTimeout(function () { addItem(p.item); renderCartPage(); }, 460);
         });
     }
 
@@ -677,9 +791,35 @@
             abrir.setAttribute('aria-expanded', abierto ? 'true' : 'false');
         };
         poner(Boolean(getPromo()));
+        // Se despliega y se pliega con altura + fundido (antes aparecía y
+        // desaparecía de golpe).
+        var anim = null;
         abrir.addEventListener('click', function () {
-            poner(caja.hidden);
-            if (!caja.hidden) { var inp = document.getElementById('promoInput'); if (inp) inp.focus(); }
+            var abriendo = caja.hidden || caja._cerrando;
+            if (anim) { anim.cancel(); anim = null; }
+            caja._cerrando = false;
+            if (SIN_MOVIMIENTO.matches || !caja.animate) {
+                poner(abriendo);
+            } else if (abriendo) {
+                poner(true);
+                var mt = getComputedStyle(caja).marginTop;
+                caja.style.overflow = 'hidden';
+                anim = caja.animate([
+                    { height: '0px', marginTop: '0px', opacity: 0 },
+                    { height: caja.scrollHeight + 'px', marginTop: mt, opacity: 1 }
+                ], { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' });
+                anim.onfinish = function () { anim = null; caja.style.overflow = ''; };
+            } else {
+                caja._cerrando = true;
+                abrir.setAttribute('aria-expanded', 'false');
+                caja.style.overflow = 'hidden';
+                anim = caja.animate([
+                    { height: caja.offsetHeight + 'px', marginTop: getComputedStyle(caja).marginTop, opacity: 1 },
+                    { height: '0px', marginTop: '0px', opacity: 0 }
+                ], { duration: 280, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+                anim.onfinish = function () { var a = anim; anim = null; caja._cerrando = false; caja.style.overflow = ''; poner(false); if (a) a.cancel(); };
+            }
+            if (abriendo) { var inp = document.getElementById('promoInput'); if (inp) inp.focus({ preventScroll: true }); }
         });
     }
 
@@ -699,20 +839,50 @@
     function pintarBarra(total, hay) {
         var barra = document.getElementById('caBarra');
         if (!barra) return;
+        clearTimeout(barra._t);
+        if (!hay && !barra.hidden && !SIN_MOVIMIENTO.matches) {
+            // Carrito vacío: la barra baja deslizándose antes de esconderse.
+            barra.classList.add('sale');
+            document.body.classList.remove('ca-con-barra');
+            barra._t = setTimeout(function () { barra.hidden = true; barra.classList.remove('sale'); }, 380);
+            return;
+        }
+        barra.classList.remove('sale');
         barra.hidden = !hay;
         document.body.classList.toggle('ca-con-barra', hay);
         var t = document.getElementById('caBarraTotal');
-        if (t) t.textContent = money(total);
+        if (t) cambiarSuave(t, money(total));
     }
 
     var firstRender = true;
+    // En la primera pintada los números se ponen directo (ya entran con la
+    // animación de la página); después, cada cambio va con cambiarSuave.
     function renderCartPage() {
+        textoDirecto = firstRender;
+        try { pintarCarrito(); } finally { textoDirecto = false; }
+    }
+    function pintarCarrito() {
         var itemsEl = document.getElementById('cartItems');
         if (!itemsEl) return;
         var emptyEl = document.getElementById('cartEmpty');
         var contentEl = document.getElementById('cartContent');
         var items = getCart();
         var hasItems = items.length > 0;
+        // Se quitó el último equipo: todo el carrito (resumen, sugerencias…) se
+        // desvanece primero y luego entra el "carrito vacío" — nada de golpe.
+        if (!hasItems && !firstRender && !contentEl.classList.contains('hidden') && !SIN_MOVIMIENTO.matches && contentEl.animate) {
+            if (contentEl._vaciando) return;
+            pintarBarra(0, false);
+            contentEl._vaciando = contentEl.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+            contentEl._vaciando.onfinish = function () {
+                var a = contentEl._vaciando; contentEl._vaciando = null;
+                contentEl.classList.add('hidden');
+                if (a) a.cancel();
+                renderCartPage();
+            };
+            return;
+        }
+        if (contentEl._vaciando) { contentEl._vaciando.cancel(); contentEl._vaciando = null; }
         emptyEl.classList.toggle('hidden', hasItems);
         contentEl.classList.toggle('hidden', !hasItems);
         // Entrada animada solo en la PRIMERA carga de la página (después, al
@@ -732,7 +902,7 @@
         var cuenta = document.getElementById('caCuenta');
         if (cuenta) {
             var n = cartCount();
-            cuenta.textContent = n ? (n === 1 ? T('1 equipo', '1 item') : n + T(' equipos', ' items')) : '';
+            cambiarSuave(cuenta, n ? (n === 1 ? T('1 equipo', '1 item') : n + T(' equipos', ' items')) : '');
         }
         pintarBarra(cartTotal() + cartShipping(), hasItems);
         if (!hasItems) return;
@@ -740,7 +910,14 @@
             return nodoDe(itemHTML(items[n]));
         }, function (nodo, n) {
             var info = nodo.querySelector('.ca-it-info');
-            if (info) info.outerHTML = infoHTML(items[n]);
+            if (!info) return;
+            var nuevo = nodoDe(infoHTML(items[n]));
+            if (info.outerHTML === nuevo.outerHTML) return; // nada cambió: no se toca
+            info.replaceWith(nuevo);
+            // Cambió (cantidad o precio con código): el texto nuevo entra con fundido.
+            if (!textoDirecto && !SIN_MOVIMIENTO.matches && nuevo.animate) {
+                nuevo.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+            }
         });
         if (!primeraVez) nuevosItems.forEach(function (n) { n.classList.add('ca-nuevo'); });
         fundirFotos(itemsEl);
@@ -748,10 +925,10 @@
         cargarSugerencias();
         var subtotal = cartTotal();
         var ship = cartShipping();
-        document.getElementById('cartSubtotal').textContent = money(subtotal);
+        cambiarSuave(document.getElementById('cartSubtotal'), money(subtotal));
         document.getElementById('cartTax').textContent = T('Se calculan al pagar', 'Calculated at checkout');
-        document.getElementById('cartShipping').textContent = ship === 0 ? T('Gratis', 'Free') : money(ship);
-        document.getElementById('cartTotal').textContent = money(subtotal + ship);
+        cambiarSuave(document.getElementById('cartShipping'), ship === 0 ? T('Gratis', 'Free') : money(ship));
+        cambiarSuave(document.getElementById('cartTotal'), money(subtotal + ship));
         refreshPromoMsg();
     }
 
@@ -792,9 +969,7 @@
             return;
         }
         if (code.toLowerCase() !== PROMO_CODE) {
-            msg.classList.remove('hidden', 'ok', 'bad');
-            msg.textContent = T('Código inválido.', 'Invalid code.');
-            msg.classList.add('bad');
+            ponerMsg(msg, T('Código inválido.', 'Invalid code.'), 'bad');
             return;
         }
         setPromo(code);
@@ -810,10 +985,9 @@
         var msg = document.getElementById('promoMsg');
         if (!msg) return;
         var code = getPromo();
-        msg.classList.remove('hidden', 'ok', 'bad');
-        if (!code || !getCart().length) return; // queda oculto
-        if (promoValid()) { msg.textContent = promoOkText(); msg.classList.add('ok'); }
-        else { msg.textContent = promoNaText(); msg.classList.add('bad'); }
+        if (!code || !getCart().length) return ponerMsg(msg, ''); // queda oculto
+        if (promoValid()) ponerMsg(msg, promoOkText(), 'ok');
+        else ponerMsg(msg, promoNaText(), 'bad');
     }
     function wirePromoPage() {
         var input = document.getElementById('promoInput');
