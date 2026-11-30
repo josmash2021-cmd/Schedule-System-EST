@@ -198,6 +198,16 @@ en vivo a lo ancho (noche a color, 3D, gira) con una tarjeta oscura encima. Arch
   segundo (la página sigue a 60). Fuera de pantalla (`.cb-fuera`) se pausa el
   giro y las animaciones; al volver sigue donde iba. Reducir movimiento: se
   crea ya en la vista final, quieto (`.cb-quieto`), sin giro.
+- **Bug arreglado 2026-11-30 (dueño: "en teléfono cuando se sigue scroleando
+  como que se detiene la cámara"):** al hacer scroll en el teléfono la barra
+  de direcciones se esconde/aparece → `resize` de solo ALTO → el handler hacía
+  `mapa.jumpTo({padding})`, y `jumpTo` llama `stop()`: la bajada quedaba a
+  medias (zoom 13.6, inclinación 11°) y empezaba a girar desde ahí, con salto
+  de ángulo. Ahora: el handler ignora cambios de solo alto, no toca la cámara
+  mientras baja (`margenPendiente`), `bajar()` retoma si algo la interrumpe
+  y el giro arranca desde `mapa.getBearing()`. Prueba: `pw/mapa-scroll.cjs`
+  (cambia el alto de la ventana a mitad de la bajada). Cualquier `jumpTo`/
+  `setPadding`/`easeTo` nuevo durante la bajada la interrumpe igual.
 - OJO: Mapbox GL JS 3.9.4 **ignora la opción `pixelRatio`** (siempre usa el
   `devicePixelRatio` de la pantalla): en Retina dibuja a 2x, se ve nítido.
 - Si Mapbox no carga: `.cb-sin-mapa` + la foto `assets/img/visitanos/

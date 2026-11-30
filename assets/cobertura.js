@@ -157,13 +157,42 @@
             raiz.classList.add('cb-mapa-listo');          // aparece con un fundido
             if (final) { raiz.classList.add('cb-quieto'); return; }
             raiz.classList.add('cb-anim');
-            mapa.easeTo({ center: TIENDA, zoom: zFinal(), pitch: P1, bearing: B1, duration: BAJADA, easing: suave, essential: true });
-            mapa.once('moveend', function () { girando = true; arrancarGiro(); });
+            bajar(BAJADA, 0);
         });
-        var cambio = null;
+        // OJO (2026-11-30, "en el teléfono al seguir el scroll se detiene la
+        // cámara"): al hacer scroll en el teléfono la barra del navegador se
+        // esconde/aparece y eso dispara 'resize' SOLO de alto. Antes eso hacía
+        // jumpTo(), que para en seco la bajada de la cámara (quedaba lejos y
+        // casi plana). Ahora solo cuenta un cambio de ANCHO (girar el teléfono,
+        // ventana de PC) y nunca interrumpe la bajada: espera a que termine.
+        var cambio = null, anchoAntes = window.innerWidth;
         window.addEventListener('resize', function () {
+            if (window.innerWidth === anchoAntes) return;
+            anchoAntes = window.innerWidth;
             clearTimeout(cambio);
-            cambio = setTimeout(function () { if (mapa) mapa.jumpTo({ padding: margen() }); }, 150);
+            cambio = setTimeout(function () {
+                if (!mapa) return;
+                if (bajando) { margenPendiente = true; return; }
+                mapa.jumpTo({ padding: margen() });
+            }, 150);
+        });
+    }
+
+    // Bajada de la cámara (zoom + inclinación). Si algo la interrumpe, sigue
+    // desde donde quedó hasta llegar, y el giro arranca desde el ángulo real
+    // (sin saltos).
+    var bajando = false, margenPendiente = false;
+    function bajar(dur, intento) {
+        bajando = true;
+        mapa.easeTo({ center: TIENDA, zoom: zFinal(), pitch: P1, bearing: B1, duration: dur, easing: suave, essential: true });
+        mapa.once('moveend', function () {
+            var falta = Math.abs(mapa.getZoom() - zFinal()) > 0.02 || Math.abs(mapa.getPitch() - P1) > 0.5;
+            if (falta && intento < 3) return bajar(1400, intento + 1);
+            bajando = false;
+            if (margenPendiente) { margenPendiente = false; mapa.jumpTo({ padding: margen() }); }
+            bearing = mapa.getBearing();
+            girando = true;
+            arrancarGiro();
         });
     }
 

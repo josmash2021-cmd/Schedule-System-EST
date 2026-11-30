@@ -154,7 +154,10 @@ cambies estructura, flujos o convenciones.
   número (385) 461-2042 solo mensajes, Cómo llegar Apple/Google Maps). El mapa
   se crea y aparece cuando el cliente llega, la cámara baja, cae el punto, sube
   la luz dorada con la dirección arriba y luego gira despacio (pausa fuera de
-  pantalla, no se reinicia). Detalle en MEMORIA.md §3.
+  pantalla, no se reinicia). OJO: en el teléfono, al hacer scroll la barra
+  del navegador cambia el alto y dispara `resize`: solo un cambio de ANCHO
+  reacomoda el mapa y nunca durante la bajada (antes `jumpTo` la paraba en
+  seco). Detalle en MEMORIA.md §3.
 - **Página de productos (`products.html`, rediseño aprobado 2026-11-29):**
   `assets/productos.css|js` (prefijo `pr-`), fondo negro puro: encabezado con
   4 razones, filtros con números armados con lo disponible (abre en "Todos"),
