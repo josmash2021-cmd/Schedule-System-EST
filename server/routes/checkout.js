@@ -14,6 +14,9 @@ const { sendNewOrderEmails } = require('../lib/email');
 
 const router = express.Router();
 
+// Último error de Stripe con las tasas por destino (se ve en /api/checkout/estado-impuesto).
+let lastTaxError = null;
+
 // Inicialización tolerante: si aún no hay llave, el server sigue vivo
 // y los endpoints responden 503 en vez de crashear al arrancar. El
 // try/catch evita además que un fallo del módulo tumbe el resto de la API.
@@ -185,6 +188,7 @@ router.post('/', rateLimit, async (req, res) => {
       taxRateId = await stripeTaxRateAL(stripe);
     } catch (e) {
       console.error('No se pudo preparar la tasa de impuesto de Stripe:', e.message);
+      lastTaxError = { at: new Date().toISOString(), message: 'tasa: ' + String(e.message || '').slice(0, 300) };
     }
   }
   if (taxRateId) {
@@ -221,8 +225,7 @@ router.post('/', rateLimit, async (req, res) => {
     });
   }
 
-  try {
-    const session = await stripe.checkout.sessions.create({
+  const opciones = {
       mode: 'payment',
       line_items,
       locale: lang === 'en' ? 'en' : 'es',
@@ -237,12 +240,39 @@ router.post('/', rateLimit, async (req, res) => {
         // Resumen compacto (< 500 chars) para reconstruir el pedido en el webhook.
         items: JSON.stringify(orderItems.map((i) => ({ id: i.id, qty: i.qty }))).slice(0, 500),
       },
-    });
+    };
+  try {
+    let session;
+    try {
+      session = await stripe.checkout.sessions.create(opciones);
+    } catch (err) {
+      // Si Stripe rechaza las tasas por destino, el pago NO se puede quedar
+      // sin funcionar: se crea igual con el impuesto de Alabama en una línea
+      // fija (como antes) y el error queda en el log para corregirlo.
+      if (!taxRateId) throw err;
+      console.error('Stripe rechazó dynamic_tax_rates; se usa la línea fija:', err.message);
+      lastTaxError = { at: new Date().toISOString(), message: String(err.message || '').slice(0, 300) };
+      opciones.line_items = opciones.line_items.map((li) => { const c = { ...li }; delete c.dynamic_tax_rates; return c; });
+      const taxCents = Math.round(subtotalCents * TASA_AL);
+      if (taxCents > 0) {
+        opciones.line_items.push({
+          quantity: 1,
+          price_data: { currency: CURRENCY, unit_amount: taxCents, product_data: { name: lang === 'en' ? 'Tax' : 'Impuestos' } },
+        });
+      }
+      session = await stripe.checkout.sessions.create(opciones);
+    }
     return res.json({ url: session.url, id: session.id });
   } catch (err) {
     console.error('Error creando sesión de Stripe:', err.message);
     return res.status(502).json({ error: 'No se pudo iniciar el pago. Intenta de nuevo.' });
   }
+});
+
+// GET /api/checkout/estado-impuesto — diagnóstico del impuesto por destino
+// (sin datos de clientes): si la tasa de Stripe está lista y el último error.
+router.get('/estado-impuesto', rateLimit, (_req, res) => {
+  res.json({ tasaAL: TASA_AL, listo: Boolean(stripe), ultimoError: lastTaxError });
 });
 
 // GET /api/checkout/session?id=cs_...  — resumen del pago para la página de éxito
