@@ -14,6 +14,42 @@ const { sendNewOrderEmails } = require('../lib/email');
 
 const router = express.Router();
 
+// Marca de ElectronicST en la página de pago de Stripe (nombre, logo y
+// colores), mandada en cada sesión con branding_settings — así no depende de
+// la configuración de la cuenta (que hoy dice "Personal & Business
+// Solutions"). Es un parámetro de versiones nuevas de la API: solo ESTAS
+// llamadas usan MARCA_API. Si Stripe lo rechaza, la sesión se crea igual sin
+// marca y se reintenta en una hora (GET /api/checkout/marca muestra el error).
+const SITIO_PUBLICO = 'https://electronicservicetechnology.com';
+const MARCA_API = process.env.STRIPE_BRANDING_API_VERSION || '2025-09-30.clover';
+const MARCA = {
+  display_name: 'ElectronicST',
+  background_color: '#0b0b0e',
+  button_color: '#c8a24b',
+  border_style: 'rounded',
+  icon: { type: 'url', url: `${SITIO_PUBLICO}/assets/img/logo-avatar.png` },
+  logo: { type: 'url', url: `${SITIO_PUBLICO}/assets/img/logo-cruise.png` },
+};
+let marcaOk = null;
+let marcaFalloEn = 0;
+let marcaError = null;
+async function crearSesion(params) {
+  if (marcaOk !== false || Date.now() - marcaFalloEn > 60 * 60 * 1000) {
+    try {
+      const s = await stripe.checkout.sessions.create({ ...params, branding_settings: MARCA }, { apiVersion: MARCA_API });
+      marcaOk = true;
+      marcaError = null;
+      return s;
+    } catch (err) {
+      marcaOk = false;
+      marcaFalloEn = Date.now();
+      marcaError = { at: new Date().toISOString(), message: String(err.message || '').slice(0, 300) };
+      console.error('Stripe rechazó branding_settings; se crea sin marca:', err.message);
+    }
+  }
+  return stripe.checkout.sessions.create(params);
+}
+
 // Inicialización tolerante: si aún no hay llave, el server sigue vivo
 // y los endpoints responden 503 en vez de crashear al arrancar. El
 // try/catch evita además que un fallo del módulo tumbe el resto de la API.
@@ -233,7 +269,7 @@ router.post('/', rateLimit, async (req, res) => {
     let session;
     if (conStripeTax) {
       try {
-        session = await stripe.checkout.sessions.create({ ...opciones, automatic_tax: { enabled: true } });
+        session = await crearSesion({ ...opciones, automatic_tax: { enabled: true } });
       } catch (err) {
         // Stripe Tax sin terminar de configurar: se paga igual con el 4% fijo.
         console.error('automatic_tax rechazado, se usa la línea fija de 4%:', err.message);
@@ -245,10 +281,10 @@ router.post('/', rateLimit, async (req, res) => {
         });
         const li = lineaImpuesto();
         if (li) opciones.line_items.splice(opciones.line_items.length - (SHIPPING_FLAT > 0 && !allFreeShip ? 1 : 0), 0, li);
-        session = await stripe.checkout.sessions.create(opciones);
+        session = await crearSesion(opciones);
       }
     } else {
-      session = await stripe.checkout.sessions.create(opciones);
+      session = await crearSesion(opciones);
     }
     return res.json({ url: session.url, id: session.id });
   } catch (err) {
@@ -256,6 +292,9 @@ router.post('/', rateLimit, async (req, res) => {
     return res.status(502).json({ error: 'No se pudo iniciar el pago. Intenta de nuevo.' });
   }
 });
+
+// GET /api/checkout/marca — ¿Stripe aceptó la marca? (diagnóstico, sin datos de clientes)
+router.get('/marca', rateLimit, (_req, res) => res.json({ marcaOk, apiVersion: MARCA_API, error: marcaError }));
 
 // GET /api/checkout/session?id=cs_...  — resumen del pago para la página de éxito
 router.get('/session', rateLimit, async (req, res) => {
