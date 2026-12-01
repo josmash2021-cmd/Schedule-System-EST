@@ -10,9 +10,11 @@
      arbolito (CSS) ya está en el primer cuadro y no aparece de golpe. Entra
      animado solo en la primera página de la visita (html.nv-entra).
    - Portada: "✦ Temporada de regalos ✦" sobre el título y el aviso de la
-     fecha límite bajo los botones (entran con las letras de la portada),
-     nieve blanca y dorada que aparece con un fundido cuando terminan las
-     letras (solo en la portada, se pausa fuera de pantalla).
+     fecha límite bajo los botones (entran con las letras de la portada).
+   - Nieve en TODAS las páginas (puntitos, copos de seis puntas que giran y
+     copos grandes desenfocados) en un lienzo fijo; en la portada aparece
+     cuando terminan las letras. Profundidad al bajar; pausa si la pestaña
+     no se ve.
    - Guía de regalos bajo la portada: equipos disponibles por presupuesto
      (de /products + /api/stock) y los 3 pasos para que llegue a tiempo;
      entra escalonada al verse. Cada tarjeta abre /products?hasta=… .
@@ -60,14 +62,14 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         var hero = document.querySelector('.hero');
-        // Solo la portada (con "reducir movimiento" la portada quita su video,
+        // La portada (con "reducir movimiento" la portada quita su video,
         // pero el contenedor .hero-media siempre está).
-        if (!hero || !hero.querySelector('.hero-media')) return;
-        portada(hero);
-        guia(hero);
+        var esPortada = !!(hero && hero.querySelector('.hero-media'));
+        if (esPortada) { portada(hero); guia(hero); }
+        if (!reducido) nieve(esPortada ? hero : null);
     });
 
-    /* ---------- Portada: ceja, aviso y nieve ---------- */
+    /* ---------- Portada: ceja y aviso ---------- */
     function portada(hero) {
         var h1 = hero.querySelector('h1'), ctas = hero.querySelector('.hero-ctas');
         if (h1) {
@@ -80,65 +82,107 @@
                 : T('¿Lo necesitas para Navidad? <b>Recógelo en la tienda</b> en Hoover.', 'Need it by Christmas? <b>Pick it up at our store</b> in Hoover.');
             ctas.insertAdjacentHTML('beforeend', '<p class="nv-aviso">' + REGALO + '<span>' + aviso + '</span></p>');
         }
-        if (!reducido) nieve(hero);
     }
 
+    /* ---------- Nieve en TODAS las páginas (dueño, 2026-12-01: "toda la
+       página tenga nieve y copos de nieve") ----------
+       Un lienzo fijo sobre toda la pantalla (encima del contenido, debajo del
+       menú, las barras fijas, el chat y el mini-carrito; no se puede tocar).
+       Tres capas: puntitos de nieve, copos de seis puntas que giran despacio
+       y unos pocos copos grandes desenfocados. Al bajar por la página la
+       nieve más cercana se mueve más (profundidad). Se pausa si la pestaña
+       no se ve. Aparece con fundido: largo en la primera página de la visita
+       (en la portada, cuando terminan las letras) y corto en las demás. */
     function nieve(hero) {
         var c = document.createElement('canvas');
         c.className = 'nv-nieve';
         c.setAttribute('aria-hidden', 'true');
-        hero.appendChild(c);
+        document.body.appendChild(c);
         var ctx = c.getContext('2d');
         if (!ctx) return;
-        var dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, copos = [];
+        var W = 0, H = 0, dpr = 1, copos = [];
         function medir() {
-            W = hero.clientWidth; H = hero.clientHeight;
+            W = window.innerWidth; H = window.innerHeight;
+            dpr = Math.min(W < 700 ? 1.5 : 2, window.devicePixelRatio || 1);
             c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-            c.style.width = W + 'px'; c.style.height = H + 'px';
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
-        function copo(arriba) {
-            var grande = Math.random() < .12;
-            return {
-                x: Math.random() * W, y: arriba ? -12 : Math.random() * H,
-                r: grande ? 3 + Math.random() * 3.5 : .7 + Math.random() * 1.7,
-                v: grande ? .18 + Math.random() * .2 : .3 + Math.random() * .55,
-                f: Math.random() * 6.28, a: grande ? .16 + Math.random() * .14 : .4 + Math.random() * .5,
-                oro: Math.random() < .38, grande: grande
-            };
+        // Copo de seis puntas dibujado una vez (blanco y dorado) y reusado.
+        function dibujarCopo(color) {
+            var s = document.createElement('canvas'), n = 64;
+            s.width = s.height = n;
+            var g = s.getContext('2d');
+            g.translate(n / 2, n / 2);
+            g.strokeStyle = color; g.lineWidth = 3; g.lineCap = 'round';
+            g.shadowColor = color; g.shadowBlur = 5;
+            for (var i = 0; i < 6; i++) {
+                g.save(); g.rotate(i * Math.PI / 3);
+                g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -25);
+                g.moveTo(0, -13); g.lineTo(-7, -19); g.moveTo(0, -13); g.lineTo(7, -19);
+                g.moveTo(0, -20); g.lineTo(-4.5, -24); g.moveTo(0, -20); g.lineTo(4.5, -24);
+                g.stroke(); g.restore();
+            }
+            return s;
+        }
+        var COPO_BLANCO = dibujarCopo('#ffffff'), COPO_ORO = dibujarCopo('#e6c77f');
+        function nuevo(tipo, arriba) {
+            var p = { tipo: tipo, x: Math.random() * W, y: arriba ? -20 - Math.random() * 40 : Math.random() * H, f: Math.random() * 6.28, oro: Math.random() < (tipo === 'copo' ? .25 : .35) };
+            if (tipo === 'punto') { p.r = .7 + Math.random() * 1.6; p.v = .3 + Math.random() * .5; p.a = .35 + Math.random() * .45; p.z = .3 + Math.random() * .4; }
+            else if (tipo === 'copo') { p.t = (W < 700 ? 10 : 11) + Math.random() * (W < 700 ? 8 : 10); p.v = .35 + Math.random() * .35; p.a = .55 + Math.random() * .35; p.z = .6 + Math.random() * .4; p.g = Math.random() * 6.28; p.vg = (Math.random() - .5) * .02; }
+            else { p.r = 3 + Math.random() * 3.5; p.v = .16 + Math.random() * .16; p.a = .12 + Math.random() * .12; p.z = 1.1; }
+            return p;
         }
         medir();
-        var N = W < 700 ? 45 : 95;
-        for (var i = 0; i < N; i++) copos.push(copo(false));
+        var tel = W < 700;
+        [['punto', tel ? 38 : 70], ['copo', tel ? 8 : 15], ['bokeh', tel ? 3 : 6]].forEach(function (k) {
+            for (var i = 0; i < k[1]; i++) copos.push(nuevo(k[0], false));
+        });
         var cambio = null;
-        window.addEventListener('resize', function () { clearTimeout(cambio); cambio = setTimeout(medir, 120); });
+        window.addEventListener('resize', function () { clearTimeout(cambio); cambio = setTimeout(medir, 150); });
+        // Profundidad al bajar por la página.
+        var ultimoY = window.scrollY, dyPend = 0;
+        window.addEventListener('scroll', function () { dyPend += window.scrollY - ultimoY; ultimoY = window.scrollY; }, { passive: true });
 
-        var visible = true, corriendo = false, antes = 0;
+        var corriendo = false, antes = 0;
         function paso(t) {
-            if (!visible) { corriendo = false; return; }
+            if (document.hidden) { corriendo = false; return; }
             var dt = antes ? Math.min(50, t - antes) / 16.7 : 1;
             antes = t;
+            var dy = Math.max(-120, Math.min(120, dyPend)); dyPend = 0;
             ctx.clearRect(0, 0, W, H);
             for (var i = 0; i < copos.length; i++) {
                 var p = copos[i];
-                p.y += p.v * dt; p.f += .012 * dt; p.x += Math.sin(p.f) * .35 * dt;
-                if (p.y > H + 12) copos[i] = p = copo(true);
-                var baja = Math.max(0, Math.min(1, (H - p.y) / (H * .3)));   // se desvanece al llegar abajo
-                ctx.globalAlpha = p.a * baja;
-                ctx.fillStyle = p.oro ? '#e6c77f' : '#ffffff';
-                ctx.shadowBlur = p.grande ? 10 : 0;
-                ctx.shadowColor = p.oro ? '#c8a24b' : '#ffffff';
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+                p.y += p.v * dt - dy * p.z * .22;
+                p.f += .012 * dt; p.x += Math.sin(p.f) * .35 * dt;
+                if (p.y > H + 24) { copos[i] = p = nuevo(p.tipo, true); }
+                else if (p.y < -60) { p.y = H + 10; p.x = Math.random() * W; }
+                if (p.x < -24) p.x = W + 20; else if (p.x > W + 24) p.x = -20;
+                ctx.globalAlpha = p.a;
+                if (p.tipo === 'copo') {
+                    p.g += p.vg * dt;
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.g);
+                    ctx.drawImage(p.oro ? COPO_ORO : COPO_BLANCO, -p.t / 2, -p.t / 2, p.t, p.t);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = p.oro ? '#e6c77f' : '#ffffff';
+                    ctx.shadowBlur = p.tipo === 'bokeh' ? 10 : 0;
+                    ctx.shadowColor = p.oro ? '#c8a24b' : '#ffffff';
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
             }
             requestAnimationFrame(paso);
         }
-        function arrancar() { if (!corriendo && visible) { corriendo = true; antes = 0; requestAnimationFrame(paso); } }
-        if ('IntersectionObserver' in window) {
-            new IntersectionObserver(function (e) { visible = e[0].isIntersecting; arrancar(); }).observe(hero);
-        }
-        // La nieve aparece con un fundido cuando terminan de entrar las letras.
-        var mostrar = function () { arrancar(); requestAnimationFrame(function () { c.classList.add('on'); }); };
-        if (!hero.classList.contains('hero-espera')) { setTimeout(mostrar, 400); return; }
+        function arrancar() { if (!corriendo && !document.hidden) { corriendo = true; antes = 0; requestAnimationFrame(paso); } }
+        document.addEventListener('visibilitychange', arrancar);
+        window.addEventListener('pageshow', arrancar);
+
+        var primera = true;
+        try { primera = !sessionStorage.getItem('est_nv_nieve'); sessionStorage.setItem('est_nv_nieve', '1'); } catch (e) { primera = true; }
+        if (!primera) c.classList.add('rapida');
+        var mostrar = function () { arrancar(); requestAnimationFrame(function () { requestAnimationFrame(function () { c.classList.add('on'); }); }); };
+        // En la portada (primera vez) espera a que terminen de entrar las letras.
+        if (!hero || !primera || !hero.classList.contains('hero-espera')) { setTimeout(mostrar, primera ? 450 : 60); return; }
         var listo = false;
         var mo = new MutationObserver(function () {
             if (listo || hero.classList.contains('hero-espera')) return;

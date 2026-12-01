@@ -799,6 +799,12 @@ debe aparecer con animación, fluida y super smooth". Ver AGENTS.md.
 - Prueba completa: `pw/navidad-prueba.cjs` (portada, nieve, guía, filtro,
   inglés, reducir movimiento, fuera de temporada); cámara lenta:
   `pw/navidad-lento.cjs`.
+- Nieve en todas las páginas (mismo día): lienzo fijo a pantalla completa en
+  vez del de la portada; los copos de seis puntas se dibujan UNA vez en un
+  lienzo pequeño (blanco y dorado) y se reusan con drawImage. Medido: 61
+  cuadros/s en computadora y teléfono; los clics pasan (se abrió el
+  mini-carrito con la nieve encima). Prueba: `pw/nieve-prueba.cjs` (8
+  páginas; en la 1a página de la visita la nieve tarda 2.4 s en aparecer).
 - Pendiente del dueño: qué servicio de USPS usa (la fecha límite asume Ground
   Advantage), horario de fiestas y si extiende devoluciones de regalos.
 

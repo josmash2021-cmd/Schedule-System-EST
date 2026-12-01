@@ -44,12 +44,19 @@ html.navidad .hero h1 { position: relative; }
 }
 .nv-aviso b { color: #fff; font-weight: 600; }
 .nv-aviso svg { display: inline-block; width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3.5px; color: #c8a24b; }
-.nv-nieve { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 2.4s cubic-bezier(.4, 0, .2, 1); }
-.nv-nieve.on { opacity: 1; }
 @media (max-width: 640px) {
     .nv-ceja { font-size: 11px; letter-spacing: .2em; gap: 8px; bottom: calc(100% + 8px); }
     .hero-ctas .nv-aviso { font-size: 13.5px; padding: 0 12px; top: calc(100% + 16px); }
 }
+
+/* ---------- Nieve en todas las páginas ----------
+   Fija sobre toda la pantalla: encima del contenido y debajo del menú (60),
+   las barras fijas del teléfono (60), el chat (120) y el mini-carrito (130).
+   Aparece con fundido (2.4 s la primera vez, 0.8 s en las demás páginas). */
+.nv-nieve { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 55; pointer-events: none; opacity: 0; transition: opacity 2.4s cubic-bezier(.4, 0, .2, 1); }
+.nv-nieve.rapida { transition-duration: .8s; }
+.nv-nieve.on { opacity: 1; }
+@media print { .nv-nieve { display: none; } }
 
 /* ---------- Guía de regalos (opción C) ---------- */
 .nv-guia {
