@@ -951,8 +951,21 @@ a { -webkit-tap-highlight-color: transparent; }
 @keyframes vtDentro { from { opacity: 0; transform: translateY(8px); } }
 ::view-transition-group(*.producto) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
 ::view-transition-old(*.producto), ::view-transition-new(*.producto) { height: 100%; width: 100%; object-fit: cover; overflow: clip; }
+/* Las esquinas redondas viajan CON la foto (2026-12-01, dueño: "abre cuadrada
+   y después se le ponen las esquinas"): la foto se copia sin el recorte de su
+   tarjeta, así que el recorte va en el par de imágenes y pasa suave de la
+   forma de donde sale a la de donde llega. Las variables van en <html>
+   (de ahí cuelgan los pseudo-elementos) y las pone la página que LLEGA. */
+:root { --vt-esq-ini: 26px; --vt-esq-fin: 26px 26px 0 0; }            /* llega a una lista: tarjeta redonda arriba */
+html:has(.pc-card) { --vt-esq-fin: 28px 28px 0 0; }                    /* carrusel del inicio */
+html:has(body.producto) { --vt-esq-ini: 26px 26px 0 0; --vt-esq-fin: 26px; } /* llega a la página del producto */
+::view-transition-image-pair(*.producto) {
+    overflow: clip; border-radius: var(--vt-esq-fin);
+    animation: vtEsquinas .55s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes vtEsquinas { from { border-radius: var(--vt-esq-ini); } to { border-radius: var(--vt-esq-fin); } }
 @media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*), ::view-transition-image-pair(*) { animation: none !important; }
 }
 
 /* ---------------- Footer ---------------- */

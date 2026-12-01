@@ -172,6 +172,10 @@ def rehacer(slug):
     a = '    <link rel="stylesheet" href="assets/site-v3.css">\n'
     assert s.count(a) == 1
     s = s.replace(a, a + '    <link rel="stylesheet" href="assets/producto.css">\n    <link rel="stylesheet" href="assets/cierre.css">\n')
+    # vt.js va en el <head> SIN defer: elige qué foto viaja al cambiar de página (2026-12-01).
+    a = '    <script src="assets/i18n.js"></script>\n'
+    if 'assets/vt.js' not in s and s.count(a) == 1:
+        s = s.replace(a, a + '    <script src="assets/vt.js"></script>\n')
     s = re.sub(r'<body( class="[^"]*")?>', '<body class="fondo-negro producto">', s, count=1)
     a = '    <script src="assets/stock-sync.js" defer></script>\n'
     assert s.count(a) == 1

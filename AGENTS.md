@@ -234,6 +234,19 @@ cambies estructura, flujos o convenciones.
   crece hasta la página del producto y al volver regresa a su tarjeta (CSS en
   `site-v3.css`). El nombre debe ser ÚNICO en cada página. `productos.js`
   arma la cuadrícula al instante al volver con "atrás".
+  **2026-12-01 (dueño: "abre cuadrada y después se le ponen las esquinas" y
+  "al hacer atrás la página se reinicia"):** `assets/vt.js` (en el `<head>`
+  SIN defer de index, products y los 13 productos — `pagereveal` sale antes
+  del primer cuadro) deja que SOLO viaje la foto del producto que abres o
+  del que regresas, y le pone el nombre a su CAJA (`.pr-media`/`.pc-media`/
+  `.pp-foto`) para que viaje con su etiqueta y su degradado; las esquinas
+  redondas van en `::view-transition-image-pair` (`vtEsquinas`, variables
+  `--vt-esq-ini/fin` que pone la página que llega). "← Productos" en la
+  página del producto hace `history.back()` si vienes de la lista (vuelve
+  de la caché en el mismo lugar y la foto regresa en reversa); la lista se
+  arma al instante si ya hay inventario guardado en la visita. Página de
+  producto nueva: lleva `<script src="assets/vt.js"></script>` tras i18n.js
+  (`rehacer.py` ya lo pone).
 - **Carrito (`cart.html`, opción C del dueño, 2026-11-30; salidas suaves 2026-11-30):** `assets/carrito.css`
   (prefijo `ca-`) + `cart.js` (`itemHTML`, `renderCartPage`): fondo negro,
   "← Seguir comprando", equipo SIN caja entre líneas (un solo precio,

@@ -129,4 +129,34 @@
         }
         pintar();
     }
+
+    /* ---------- "← Productos" = atrás de verdad (2026-12-01) ----------
+       Si llegaste desde la lista de productos, el enlace hace un "atrás" del
+       navegador: la lista vuelve tal como estaba (mismo lugar del scroll, sin
+       volver a cargarse) y la foto regresa en reversa a su tarjeta. Antes
+       abría la lista como página nueva, desde arriba ("se reinicia"). Si
+       llegaste de otro lado (inicio, Google, un enlace), abre la lista normal. */
+    var migas = document.querySelector('.pp-migas');
+    if (migas) {
+        migas.addEventListener('click', function (e) {
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            var limpia = function (p) { return p.replace(/\.html$/, '').replace(/\/+$/, '') || '/'; };
+            var destino = limpia(new URL(migas.getAttribute('href'), location.href).pathname);
+            var previa = null;
+            try {
+                var nav = window.navigation;
+                if (nav && nav.currentEntry && typeof nav.entries === 'function') {
+                    var lista = nav.entries(), i = nav.currentEntry.index;
+                    if (i > 0 && lista[i - 1] && lista[i - 1].url) {
+                        var u = new URL(lista[i - 1].url);
+                        if (u.origin === location.origin) previa = limpia(u.pathname);
+                    }
+                } else if (document.referrer && history.length > 1) {
+                    var r = new URL(document.referrer);
+                    if (r.origin === location.origin) previa = limpia(r.pathname);
+                }
+            } catch (err) { previa = null; }
+            if (previa === destino) { e.preventDefault(); history.back(); }
+        });
+    }
 })();

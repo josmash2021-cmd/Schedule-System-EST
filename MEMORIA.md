@@ -784,6 +784,38 @@ site-v3). El menú (`.nav`) y el botón del chat tienen `view-transition-name`
 y no se mueven al cambiar de página. Los demás navegadores siguen con el
 fundido viejo.
 
+### La foto que viaja: esquinas, etiquetas y "atrás" (2026-12-01)
+Quejas del dueño: la foto "abre cuadrada y después se le ponen las esquinas"
+y "cuando se hace atrás la página se reinicia, en vez de una reversa fluida".
+- **Esquinas:** la transición copia el `<img>` SIN el recorte redondo de su
+  tarjeta (el recorte es de un padre) → volaba cuadrada. Ahora el recorte
+  va en `::view-transition-image-pair(*.producto)` con `overflow: clip` y la
+  animación `vtEsquinas` (de `--vt-esq-ini` a `--vt-esq-fin`, en `<html>`
+  porque de ahí cuelgan los pseudo-elementos; las pone la página que
+  llega: lista 26/20 px arriba, carrusel 28 px arriba, producto 26 px).
+- **Etiquetas que aparecían de golpe:** con TODAS las fotos nombradas, cada
+  una subía a su capa durante el cambio y tapaba su etiqueta ("Nuevo",
+  "Queda 1") y el degradado → reaparecían al final. `assets/vt.js` (en el
+  `<head>`, sin defer: con defer el `pagereveal` de una página nueva ya
+  había pasado — probado) en `pageswap`/`pagereveal` deja el nombre solo a
+  la foto que viaja y se lo pasa a su caja; luego lo devuelve. De dónde
+  vienes: `sessionStorage['est_vt_desde']` (lo escribe `pageswap`), si no
+  `navigation.activation.from`; a dónde vas: `e.activation.entry.url` o el
+  último enlace tocado (Safari).
+- **"Atrás":** con la caché de atrás (bfcache) Chrome SÍ devuelve la lista
+  tal cual y en su lugar (probado activándola en Playwright con
+  `ignoreDefaultArgs: ['--disable-back-forward-cache']` — Playwright la apaga
+  por defecto, por eso antes parecía que recargaba). Lo que "reiniciaba" era
+  el enlace "← Productos" (página nueva desde arriba, y la cuadrícula
+  escondida hasta 1.2 s esperando el inventario). Ahora ese enlace hace
+  `history.back()` si la entrada anterior es /products, y la lista se arma
+  al instante si hay inventario guardado en la visita.
+- OJO al revisar videos de Playwright: al volver de bfcache el video repite
+  ~200 ms el último cuadro guardado de la lista ANTES de la animación; NO
+  pasa en la pantalla real (una ráfaga de capturas lo confirma:
+  `pw/vt-rafaga-atras.cjs`, con la animación a 1/4 de velocidad vía CDP
+  `Animation.setPlaybackRate`).
+
 ### Páginas de producto rehechas (2026-11-30, opción A del dueño)
 Antes: "Agendar visita" era el botón principal, una sola foto arriba (las
 otras 3 hasta abajo), 8 cajas de Características/Condiciones con datos

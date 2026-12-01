@@ -95,6 +95,7 @@
     .pr-orden { width: 100%; justify-content: flex-end; }
     .pr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .pr-card { border-radius: 20px; }
+    html:has(.pr-card) { --vt-esq-fin: 20px 20px 0 0; } /* la foto que regresa llega con la forma de esta tarjeta */
     .pr-card:hover { transform: none; }
     .pr-media { aspect-ratio: 1; }
     .pr-badge { top: 10px; left: 10px; font-size: 9.5px; padding: 4px 9px; }

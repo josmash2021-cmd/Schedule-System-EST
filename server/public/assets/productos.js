@@ -91,7 +91,10 @@
     var nav = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
     var guardado = null;
     try { guardado = sessionStorage.getItem('est_stock_mapa'); } catch (e) { guardado = null; }
-    var rapido = nav.type === 'back_forward' && guardado;
+    // 2026-12-01: también en una visita normal si ya hay inventario de esta
+    // visita (p. ej. "← Productos" desde un equipo): la cuadrícula ya no se
+    // esconde hasta 1.2 s esperando, la foto que regresa encuentra su tarjeta.
+    var rapido = !!guardado;
     var tope = null;
     if (nav.type === 'back_forward') {
         // Las fotos ya están en caché: que se pinten ya (no "lazy"/async), así
