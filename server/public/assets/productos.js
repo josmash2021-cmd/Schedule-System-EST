@@ -24,13 +24,57 @@
     var filtro = 'all';
     var listo = false, conInventario = false;
 
+    // Rango de precio desde la URL (?hasta=300, ?desde=300&hasta=600,
+    // ?desde=600 — lo usan las tarjetas de la guía de regalos, 2026-12-01):
+    // "desde" no incluye ese precio y "hasta" sí. Se muestra una línea con el
+    // rango y "Ver todos" para quitarlo (con fundido, sin recargar).
+    var rango = (function () {
+        var q = new URLSearchParams(location.search);
+        var d = Number(q.get('desde')), h = Number(q.get('hasta'));
+        var r = { desde: q.has('desde') && isFinite(d) ? d : null, hasta: q.has('hasta') && isFinite(h) ? h : null };
+        return r.desde === null && r.hasta === null ? null : r;
+    })();
+    function enRango(c) {
+        if (!rango) return true;
+        var p = Number(c.getAttribute('data-precio'));
+        return (rango.desde === null || p > rango.desde) && (rango.hasta === null || p <= rango.hasta);
+    }
+    var lineaRango = null;
+    if (rango) {
+        var txt = rango.desde === null ? T('Hasta $' + rango.hasta, 'Up to $' + rango.hasta)
+            : rango.hasta === null ? T('Más de $' + rango.desde, 'Over $' + rango.desde)
+            : T('De $' + rango.desde + ' a $' + rango.hasta, '$' + rango.desde + ' to $' + rango.hasta);
+        lineaRango = document.createElement('p');
+        lineaRango.className = 'pr-rango container';
+        lineaRango.innerHTML = '<b>' + esc(txt) + '</b>' +
+            '<button type="button">' + T('Ver todos', 'See all') + ' <span aria-hidden="true">×</span></button>';
+        grid.parentNode.insertBefore(lineaRango, grid);
+        // Llegas desde la guía de regalos: la página baja sola, suave, hasta
+        // los equipos de ese precio (si no te has movido).
+        setTimeout(function () {
+            if (window.scrollY > 40) return;
+            var barra = raiz.querySelector('.pr-barra') || lineaRango;
+            window.scrollTo({ top: barra.getBoundingClientRect().top + window.scrollY - 96, behavior: 'smooth' });
+        }, 650);
+        lineaRango.querySelector('button').addEventListener('click', function () {
+            rango = null;
+            try { history.replaceState(history.state, '', location.pathname); } catch (e) { /* sin historial */ }
+            var l = lineaRango;
+            l.classList.add('sale');
+            setTimeout(function () { l.remove(); }, 380);
+            conInventario = false; listo = false;
+            armar(ultimoMapa);
+        });
+    }
+    var ultimoMapa = null;
+
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
     // Se arma sin inventario si tarda, y se vuelve a armar en cuanto llega.
     function armar(mapa) {
         if (mapa ? conInventario : listo) return;
         listo = true;
-        if (mapa) conInventario = true;
+        if (mapa) { conInventario = true; ultimoMapa = mapa; }
         var vend = [];
         tarjetas.forEach(function (c) {
             c.removeAttribute('data-agotado');
@@ -50,7 +94,7 @@
         }).join('');
         vendidos.hidden = !vend.length;
         // Filtros con números (solo categorías con equipos disponibles).
-        var disp = tarjetas.filter(function (c) { return !c.hasAttribute('data-agotado'); });
+        var disp = tarjetas.filter(function (c) { return !c.hasAttribute('data-agotado') && enRango(c); });
         var cuenta = {};
         disp.forEach(function (c) { var k = c.getAttribute('data-cat'); cuenta[k] = (cuenta[k] || 0) + 1; });
         var html = '<button class="pr-pill on" type="button" data-filtro="all">' + T('Todos', 'All') + ' <b>' + disp.length + '</b></button>';
@@ -60,10 +104,22 @@
         raiz.classList.remove('pr-cargando');
     }
 
+    // Las tarjetas que vuelven a verse (filtro, "Ver todos") entran con un
+    // fundido escalonado en vez de aparecer de golpe.
+    var pintado = false;
     function aplicar() {
+        var k = 0;
         tarjetas.forEach(function (c) {
-            c.hidden = c.hasAttribute('data-agotado') || (filtro !== 'all' && c.getAttribute('data-cat') !== filtro);
+            var antes = c.hidden;
+            c.hidden = c.hasAttribute('data-agotado') || !enRango(c) || (filtro !== 'all' && c.getAttribute('data-cat') !== filtro);
+            if (pintado && antes && !c.hidden) {
+                c.classList.remove('pr-aparece');
+                void c.offsetWidth;
+                c.style.setProperty('--k', k++);
+                c.classList.add('pr-aparece');
+            }
         });
+        pintado = true;
     }
 
     pills.addEventListener('click', function (e) {

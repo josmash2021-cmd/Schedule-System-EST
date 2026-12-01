@@ -176,6 +176,13 @@ def rehacer(slug):
     a = '    <script src="assets/i18n.js"></script>\n'
     if 'assets/vt.js' not in s and s.count(a) == 1:
         s = s.replace(a, a + '    <script src="assets/vt.js"></script>\n')
+    # Navidad (se prende sola del 1 dic. al 6 ene.): navidad.js en el <head> sin
+    # defer y navidad.css tras site-v3.css (2026-12-01).
+    if 'assets/navidad.js' not in s and s.count(a) == 1:
+        s = s.replace(a, a + '    <script src="assets/navidad.js"></script>\n')
+    b = '    <link rel="stylesheet" href="assets/site-v3.css">\n'
+    if 'assets/navidad.css' not in s and s.count(b) == 1:
+        s = s.replace(b, b + '    <link rel="stylesheet" href="assets/navidad.css">\n')
     s = re.sub(r'<body( class="[^"]*")?>', '<body class="fondo-negro producto">', s, count=1)
     a = '    <script src="assets/stock-sync.js" defer></script>\n'
     assert s.count(a) == 1

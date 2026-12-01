@@ -784,6 +784,24 @@ site-v3). El menú (`.nav`) y el botón del chat tienen `view-transition-name`
 y no se mueven al cambiar de página. Los demás navegadores siguen con el
 fundido viejo.
 
+### Navidad (2026-12-01, opción "A + C" + arbolito)
+El dueño pidió un diseño navideño moderno; se le mostraron A (nieve dorada),
+B (luces cálidas + moños dorados en las fotos) y C (guía de regalos) en la
+página de muestra, y eligió A + C con un arbolito en "ElectronicST" y "todo
+debe aparecer con animación, fluida y super smooth". Ver AGENTS.md.
+- navidad.js va en el `<head>` sin defer para poner `html.navidad` ANTES de
+  pintar (el arbolito es CSS y no aparece de golpe; con las transiciones de
+  página el menú no parpadea). Lo de la portada y la guía se arma en
+  DOMContentLoaded. La portada se detecta por `.hero .hero-media` (con
+  "reducir movimiento" la portada QUITA su `.hero-video`: se probó).
+- Ceja y aviso van en absoluto dentro del `h1` y de `.hero-ctas`: entran con
+  las letras (`h-in`) y no mueven el video (probado: 0 px).
+- Prueba completa: `pw/navidad-prueba.cjs` (portada, nieve, guía, filtro,
+  inglés, reducir movimiento, fuera de temporada); cámara lenta:
+  `pw/navidad-lento.cjs`.
+- Pendiente del dueño: qué servicio de USPS usa (la fecha límite asume Ground
+  Advantage), horario de fiestas y si extiende devoluciones de regalos.
+
 ### La foto que viaja: esquinas, etiquetas y "atrás" (2026-12-01)
 Quejas del dueño: la foto "abre cuadrada y después se le ponen las esquinas"
 y "cuando se hace atrás la página se reinicia, en vez de una reversa fluida".

@@ -158,6 +158,23 @@ cambies estructura, flujos o convenciones.
   del navegador cambia el alto y dispara `resize`: solo un cambio de ANCHO
   reacomoda el mapa y nunca durante la bajada (antes `jumpTo` la paraba en
   seco). Detalle en MEMORIA.md §3.
+- **Navidad (elegido por el dueño 2026-12-01: "A + C" + arbolito):**
+  `assets/navidad.css|js` (prefijo `nv-`), en el `<head>` de las 22 páginas
+  con menú (navidad.js SIN defer, tras i18n.js; navidad.css tras site-v3).
+  **Se prende sola del 1 dic. al 6 ene. (hora de Hoover) y se apaga sola**;
+  `?navidad=1`/`=0` para probar (se recuerda en la visita). Arbolito dorado
+  con estrella que titila junto a "ElectronicST" del menú (pseudo-elementos
+  de `.brand > span`, entra creciendo solo en la 1a página de la visita:
+  `html.nv-entra`); portada: "✦ Temporada de regalos ✦" sobre el título y
+  "Pide antes del 16 de diciembre…" bajo los botones (en absoluto: la
+  portada no se mueve ni un pixel) + nieve blanca/dorada en canvas que
+  aparece con fundido al terminar las letras; **Guía de regalos** tras la
+  franja de la portada: equipos disponibles por precio (≤$300, $300–600,
+  >$600, de /products + /api/stock) → `/products?hasta=300` etc.
+  (`productos.js` filtra por `desde`/`hasta`, línea "Hasta $300 · Ver
+  todos ×" y baja sola, suave, a los equipos) y los 3 pasos de envío.
+  `LIMITE = 16` (USPS Ground Advantage 2026: 17 dic.); del 17 al 24 dice
+  "recógelo en la tienda", del 25 al 6 "Felices fiestas" sin fecha.
 - **Página de productos (`products.html`, rediseño aprobado 2026-11-29):**
   `assets/productos.css|js` (prefijo `pr-`), fondo negro puro: encabezado con
   4 razones, filtros con números armados con lo disponible (abre en "Todos"),
