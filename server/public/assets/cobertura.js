@@ -157,7 +157,7 @@
             raiz.classList.add('cb-mapa-listo');          // aparece con un fundido
             if (final) { raiz.classList.add('cb-quieto'); return; }
             raiz.classList.add('cb-anim');
-            bajar(BAJADA, 0);
+            bajar();
         });
         // OJO (2026-11-30, "en el teléfono al seguir el scroll se detiene la
         // cámara"): al hacer scroll en el teléfono la barra del navegador se
@@ -178,25 +178,42 @@
         });
     }
 
-    // Bajada de la cámara (zoom + inclinación). Si algo la interrumpe, sigue
-    // desde donde quedó hasta llegar, y el giro arranca desde el ángulo real
-    // (sin saltos).
+    // La cámara en el punto x (0 a 1) de la bajada. Zoom e inclinación siguen
+    // la curva suave y se asientan; el giro empieza quieto y termina girando a
+    // la velocidad del giro lento, en el mismo sentido, así la cámara nunca se
+    // detiene ni da la vuelta al acomodarse (dueño, 2026-12-01: "cuando se está
+    // acomodando la cámara se pone un segundo lento": antes la bajada frenaba
+    // hasta parar y el giro arrancaba de cero hacia el otro lado).
+    function enLaBajada(x) {
+        var e = suave(x);
+        var k = GIRO * BAJADA / 1000 / (B0 - B1);           // pendiente final del giro
+        var g = -2 * x * x * x + 3 * x * x + k * (x * x * x - x * x);
+        return { center: TIENDA, zoom: Z0 + (zFinal() - Z0) * e, pitch: P1 * e, bearing: B0 + (B1 - B0) * g };
+    }
+
+    // Bajada de la cámara cuadro por cuadro (nadie la puede parar a medias:
+    // un cambio de tamaño espera a que termine, ver 'resize'). Al llegar sigue
+    // el giro lento sin pausa.
     var bajando = false, margenPendiente = false;
-    function bajar(dur, intento) {
+    function bajar() {
         bajando = true;
-        mapa.easeTo({ center: TIENDA, zoom: zFinal(), pitch: P1, bearing: B1, duration: dur, easing: suave, essential: true });
-        mapa.once('moveend', function () {
-            var falta = Math.abs(mapa.getZoom() - zFinal()) > 0.02 || Math.abs(mapa.getPitch() - P1) > 0.5;
-            if (falta && intento < 3) return bajar(1400, intento + 1);
+        var inicio = null;
+        requestAnimationFrame(function paso(ts) {
+            if (inicio === null) inicio = ts;
+            var x = Math.min(1, (ts - inicio) / BAJADA);
+            mapa.jumpTo(enLaBajada(x));
+            if (x < 1) { requestAnimationFrame(paso); return; }
             bajando = false;
             if (margenPendiente) { margenPendiente = false; mapa.jumpTo({ padding: margen() }); }
             bearing = mapa.getBearing();
+            velocidad = GIRO;                                // ya viene girando: sin arrancar de cero
             girando = true;
             arrancarGiro();
         });
     }
 
-    // Giro lento: arranca suave y redibuja el mapa a 30 por segundo.
+    // Giro lento (en el sentido de la bajada): redibuja el mapa a 30 por
+    // segundo. Al volver de estar fuera de pantalla sigue donde iba.
     function arrancarGiro() {
         if (!girando || !visible || rafGiro !== null) return;
         var ultimo = null, ultimoDibujo = 0;
@@ -205,7 +222,7 @@
             if (ultimo !== null) {
                 var dt = Math.min(100, ts - ultimo);
                 velocidad = Math.min(GIRO, velocidad + GIRO * dt / 1500);
-                bearing += velocidad * dt / 1000;
+                bearing -= velocidad * dt / 1000;
             }
             ultimo = ts;
             if (ts - ultimoDibujo >= 31) { ultimoDibujo = ts; mapa.setBearing(bearing); }

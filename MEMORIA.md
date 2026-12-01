@@ -192,12 +192,28 @@ en vivo a lo ancho (noche a color, 3D, gira) con una tarjeta oscura encima. Arch
   1200 px de la sección; el MAPA se crea solo cuando el 60 % de `#cbMapa` está
   a la vista y aparece con un fundido (`.cb-mapa-listo`) al primer `idle`.
 - **Animación:** la cámara baja de zoom 13.2 a 16 (15.4 en teléfono) e inclina
-  a 60° con `easeTo` (3 s) mientras las animaciones CSS (`.cb-anim`) hacen caer
-  el punto, subir la luz y aparecer la dirección; al terminar (`moveend`) la
-  cámara **gira a 4°/s** (arranca suave en 1.5 s) redibujando el mapa a 30 por
-  segundo (la página sigue a 60). Fuera de pantalla (`.cb-fuera`) se pausa el
-  giro y las animaciones; al volver sigue donde iba. Reducir movimiento: se
-  crea ya en la vista final, quieto (`.cb-quieto`), sin giro.
+  a 60° en 3 s, **cuadro por cuadro** (`bajar()` + `enLaBajada(x)`: zoom e
+  inclinación con la curva suave; el giro con una curva que empieza quieta y
+  termina girando a 4°/s) mientras las animaciones CSS (`.cb-anim`) hacen caer
+  el punto, subir la luz y aparecer la dirección; al terminar sigue el giro
+  lento **en el mismo sentido y sin pausa** (bearing bajando 4°/s), redibujando
+  el mapa a 30 por segundo (la página sigue a 60). Fuera de pantalla
+  (`.cb-fuera`) se pausa el giro y las animaciones; al volver sigue donde iba.
+  Reducir movimiento: se crea ya en la vista final, quieto (`.cb-quieto`), sin giro.
+- **Arreglado 2026-12-01 (dueño: "cuando se está acomodando la cámara se
+  ralentiza o se pone un segundo lento"):** antes la bajada era un `easeTo` que
+  frenaba hasta parar y el giro arrancaba de cero (1.5 s) hacia el lado
+  contrario: ~1–2 s de cámara casi quieta. Medido en el sitio real con Intel
+  Iris Plus. Queda pendiente un trabón de ~0.2–0.5 s a la mitad de la bajada
+  (zoom ~15, inclinación ~45°): llegan de golpe las teselas de cerca y los
+  edificios 3D (`cb-edificios`, minzoom 14). Probado: visitar el camino de la
+  bajada mientras el mapa es invisible lo quita, pero el mapa aparecía 1.7 s
+  más tarde y traba la página mientras se prepara (no se publicó).
+- **Medir el mapa:** las teselas de Mapbox solo cargan desde el dominio (la
+  llave está limitada: desde 127.0.0.1 dan 403). Se mide en el sitio real con
+  Chrome por CDP, cambiando solo en ese Chrome `assets/cobertura.js` por la
+  versión local (Fetch.fulfillRequest, como las "local overrides"); con la
+  emulación de teléfono de CDP el mapa no carga: usar una ventana angosta.
 - **Bug arreglado 2026-11-30 (dueño: "en teléfono cuando se sigue scroleando
   como que se detiene la cámara"):** al hacer scroll en el teléfono la barra
   de direcciones se esconde/aparece → `resize` de solo ALTO → el handler hacía
