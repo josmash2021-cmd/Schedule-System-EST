@@ -945,25 +945,47 @@ a { -webkit-tap-highlight-color: transparent; }
 @view-transition { navigation: auto; }
 .nav { view-transition-name: menu; }
 .chat-widget { view-transition-name: chat-boton; }
-::view-transition-old(root) { animation: vtFuera .22s ease both; }
-::view-transition-new(root) { animation: vtDentro .38s cubic-bezier(.22, 1, .36, 1) both; }
+::view-transition-old(root) { animation: vtFuera .3s ease both; }
+::view-transition-new(root) { animation: vtDentro .5s cubic-bezier(.22, 1, .36, 1) .05s both; }
 @keyframes vtFuera { to { opacity: 0; } }
 @keyframes vtDentro { from { opacity: 0; transform: translateY(8px); } }
-::view-transition-group(*.producto) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+/* La foto que viaja (2026-12-01, dueño: "lo hace de golpe, no super smooth"):
+   antes la curva hacía el 90 % del viaje en el primer 0.17 s y luego se
+   arrastraba → se veía como un salto. Ahora arranca suave, va pareja y
+   frena suave, en 0.7 s. */
+::view-transition-group(*.producto) { animation-duration: .7s; animation-timing-function: cubic-bezier(.45, 0, .15, 1); }
 ::view-transition-old(*.producto), ::view-transition-new(*.producto) { height: 100%; width: 100%; object-fit: cover; overflow: clip; }
-/* Las esquinas redondas viajan CON la foto (2026-12-01, dueño: "abre cuadrada
-   y después se le ponen las esquinas"): la foto se copia sin el recorte de su
-   tarjeta, así que el recorte va en el par de imágenes y pasa suave de la
-   forma de donde sale a la de donde llega. Las variables van en <html>
-   (de ahí cuelgan los pseudo-elementos) y las pone la página que LLEGA. */
-:root { --vt-esq-ini: 26px; --vt-esq-fin: 26px 26px 0 0; }            /* llega a una lista: tarjeta redonda arriba */
-html:has(.pc-card) { --vt-esq-fin: 28px 28px 0 0; }                    /* carrusel del inicio */
-html:has(body.producto) { --vt-esq-ini: 26px 26px 0 0; --vt-esq-fin: 26px; } /* llega a la página del producto */
+/* Esquinas: la foto se copia sin el recorte redondo de su tarjeta, así que el
+   recorte va en el par de imágenes. Se redondean enseguida, se quedan
+   redondas TODO el viaje ("esquinas puntiagudas" al revertir) y solo al
+   asentarse toman la forma de donde llega (en la tarjeta, abajo es recta
+   porque ahí sigue el texto). Las variables van en <html> (de ahí cuelgan
+   los pseudo-elementos) y las pone la página que LLEGA. */
+:root { --vt-esq-ini: 26px; --vt-esq-medio: 24px; --vt-esq-fin: 26px 26px 0 0; }   /* llega a una lista */
+html:has(.pc-card) { --vt-esq-fin: 28px 28px 0 0; }                                /* carrusel del inicio */
+html:has(body.producto) { --vt-esq-ini: 26px 26px 0 0; --vt-esq-fin: 26px; }       /* llega al producto */
 ::view-transition-image-pair(*.producto) {
     overflow: clip; border-radius: var(--vt-esq-fin);
-    animation: vtEsquinas .55s cubic-bezier(.22, 1, .36, 1) both;
+    animation: vtEsquinas .7s linear both;
 }
-@keyframes vtEsquinas { from { border-radius: var(--vt-esq-ini); } to { border-radius: var(--vt-esq-fin); } }
+@keyframes vtEsquinas {
+    from { border-radius: var(--vt-esq-ini); }
+    20% { border-radius: var(--vt-esq-medio); }
+    82% { border-radius: var(--vt-esq-medio); }
+    to { border-radius: var(--vt-esq-fin); }
+}
+/* Una sola foto a la vez (antes las dos copias —tarjeta y página del
+   producto— se mezclaban todo el viaje con recortes distintos: borde doble y
+   dos etiquetas). La copia de la página del producto es la que muestra más
+   foto, así que manda: al IR al producto aparece enseguida (al principio las
+   dos coinciden) y al VOLVER a la lista se queda hasta el final y cambia a la
+   tarjeta cuando ya coinciden. */
+::view-transition-old(*.producto) { animation: vtFotoSale .2s ease-in .5s both; }
+::view-transition-new(*.producto) { animation: vtFotoEntra .2s ease-out .5s both; }
+html:has(body.producto)::view-transition-old(*.producto) { animation: vtFotoSale .16s ease-out both; }
+html:has(body.producto)::view-transition-new(*.producto) { animation: vtFotoEntra .16s ease-out both; }
+@keyframes vtFotoSale { to { opacity: 0; } }
+@keyframes vtFotoEntra { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*), ::view-transition-image-pair(*) { animation: none !important; }
 }

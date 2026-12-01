@@ -810,6 +810,18 @@ y "cuando se hace atrás la página se reinicia, en vez de una reversa fluida".
   escondida hasta 1.2 s esperando el inventario). Ahora ese enlace hace
   `history.back()` si la entrada anterior es /products, y la lista se arma
   al instante si hay inventario guardado en la visita.
+- **Segunda vuelta (mismo día, dueño: "lo hace de golpe, no super smooth, y al
+  revertir tiene esquinas puntiagudas"):** la curva `cubic-bezier(.22,1,.36,1)`
+  hacía el 90 % del viaje en 0.17 s (salto) → ahora `.45,0,.15,1` en 0.7 s;
+  las esquinas se quedan redondas todo el viaje (`vtEsquinas` con
+  `--vt-esq-medio` del 20 % al 82 %) y solo al asentarse toman la forma de
+  la tarjeta; y ya no se mezclan las dos copias (tarjeta y producto, con
+  recortes distintos = borde doble y dos etiquetas): manda la del producto
+  (muestra más foto) — al ir aparece enseguida, al volver se queda hasta el
+  final (`vtFotoSale/Entra`, reglas con `html:has(body.producto)`).
+  Probado también con **WebKit de Playwright** (motor de Safari, ya
+  instalado: `pw/vt-motor.cjs webkit …`; ahí la lista se recarga al volver,
+  sin bfcache, y un cuadro negro al cambiar de página es de la captura).
 - OJO al revisar videos de Playwright: al volver de bfcache el video repite
   ~200 ms el último cuadro guardado de la lista ANTES de la animación; NO
   pasa en la pantalla real (una ráfaga de capturas lo confirma:
