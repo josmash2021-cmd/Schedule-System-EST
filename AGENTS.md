@@ -387,7 +387,9 @@ cambies estructura, flujos o convenciones.
   "Ver factura"),
   `Orders.jsx` (Órdenes/Envíos: compras del website automáticas vía Stripe +
   órdenes manuales de FB Marketplace; tracking number → estado
-  pendiente→enviado→entregado; polling 30 s),
+  pendiente→enviado→entregado; polling 30 s; el detalle de cada pedido
+  lleva **"Protección contra reclamos"** — `components/OrderProteccion.jsx`,
+  ver MEMORIA.md §24),
   `Inventory.jsx`, `Appointments.jsx`, `Settings.jsx`,
   `Customers.jsx` (Clientes: base de datos de compradores agregada
   automáticamente desde las facturas — una ficha por cliente agrupando por
@@ -464,15 +466,25 @@ cambies estructura, flujos o convenciones.
   Marketplace; GET sincroniza con Stripe máx. 1 vez/min, POST crea manual,
   PATCH tracking → 'enviado' o 'entregado' manual — el marcado manual de
   'entregado' también envía el correo de entrega al cliente, con el mismo
-  flag `email_delivered` para no duplicar).
+  flag `email_delivered` para no duplicar; **protección contra reclamos**
+  (§24 de MEMORIA.md): PATCH `{serie}`/`{con_firma}`, `POST /:id/fotos`
+  (multer → `ORDERS_DIR` = `UPLOADS_DIR/orders`, servidas en
+  `/x/s/orders/photo/<uuid>` ANTES del router), `DELETE /:id/fotos/:file`,
+  `GET /:id/evidencia.pdf` (`server/lib/evidenciaPdf.js`, en inglés); al
+  guardar tracking de un pedido PayPal se le manda a PayPal
+  (`lib/proteccion.js` → `/v2/checkout/orders/:id/track`)).
 - Rutas públicas (`/api/*`): `appointments.js`, `slots.js` (citas: mismo día
   con **30 min de anticipación** — `LEAD_MINUTES` en `server/utils.js`; cada
   cita nueva avisa al dueño por WhatsApp Y por correo a OWNER_EMAIL vía
   `email.sendNewAppointmentOwnerEmail`; el wizard acepta
   `?pickup=repair&rep=REP-1xxx` — modo "recoger equipo reparado" desde el
   correo de reparación lista: solo la tarjeta Pickup preseleccionada — y el
-  `?pickup=1` clásico del carrito), `checkout.js`
-  (**impuesto por DESTINO** con `server/lib/impuestos.js`: 4% si se envía a
+  `?pickup=1` clásico del carrito), `checkout.js` (**casilla obligatoria
+  de términos** `consent_collection` + garantía bajo el botón, y **3D Secure
+  desde $300** `request_three_d_secure: 'any'` — si Stripe rechaza la casilla
+  (falta el link de términos en la cuenta) cobra sin ella y lo dice
+  `GET /api/checkout/marca` → `terminos`; ver MEMORIA.md §24;
+  **impuesto por DESTINO** con `server/lib/impuestos.js`: 4% si se envía a
   Alabama, 9.5% dentro de Hoover, 0% a otros estados — PayPal lo calcula con
   la dirección; con tarjeta 4% fijo a todos hasta que el dueño active Stripe
   Tax (entonces `automatic_tax` solo); ver MEMORIA.md §3;

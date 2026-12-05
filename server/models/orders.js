@@ -246,15 +246,91 @@ async function setCosto(id, costo) {
   await pool.query('UPDATE online_orders SET costo = $2 WHERE id = $1', [id, Math.max(0, Number(costo) || 0)]);
 }
 
-// Marca un correo como enviado para no reenviarlo (whitelist estricta).
+// Marca un correo como enviado para no reenviarlo (whitelist estricta). La
+// fecha queda en proteccion.correos (el paquete de evidencia la muestra).
 const EMAIL_FLAGS = ['email_shipped', 'email_transit', 'email_delivered'];
 async function markEmailSent(id, flag) {
   if (!EMAIL_FLAGS.includes(flag)) return;
+  // Primero el flag (es lo que evita reenviar el correo); la fecha va aparte
+  // y si fallara no afecta al envío.
   await pool.query(`UPDATE online_orders SET ${flag} = true WHERE id = $1`, [id]);
+  try {
+    await pool.query(
+      `UPDATE online_orders SET proteccion = COALESCE(proteccion, '{}'::jsonb) || jsonb_build_object('correos',
+              COALESCE(proteccion->'correos', '{}'::jsonb) || jsonb_build_object($2::text, NOW()))
+        WHERE id = $1`,
+      [id, flag]
+    );
+  } catch (e) {
+    console.error('No se guardó la fecha del correo:', e.message);
+  }
+}
+
+// ---------- Protección contra reclamos y contracargos ----------
+
+// Mezcla datos en proteccion (JSONB). Con sub (p. ej. 'paypal') los mezcla
+// dentro de esa llave sin borrar lo que ya había ahí.
+async function mergeProteccion(id, datos, sub) {
+  const json = JSON.stringify(datos || {});
+  const r = sub
+    ? await pool.query(
+      `UPDATE online_orders SET proteccion = COALESCE(proteccion, '{}'::jsonb) || jsonb_build_object($3::text,
+              COALESCE(proteccion->($3::text), '{}'::jsonb) || $2::jsonb)
+        WHERE id = $1 RETURNING *`, [id, json, sub])
+    : await pool.query(
+      `UPDATE online_orders SET proteccion = COALESCE(proteccion, '{}'::jsonb) || $2::jsonb
+        WHERE id = $1 RETURNING *`, [id, json]);
+  return r.rows[0] || null;
+}
+
+// Número de serie / IMEI y "lo envié con firma" (los escribe el dueño).
+async function updateProteccionManual(id, { serie, con_firma }) {
+  const sets = [];
+  const vals = [id];
+  if (serie !== undefined) { vals.push(serie); sets.push(`serie = $${vals.length}`); }
+  if (con_firma !== undefined) { vals.push(Boolean(con_firma)); sets.push(`con_firma = $${vals.length}`); }
+  if (!sets.length) return findById(id);
+  const r = await pool.query(`UPDATE online_orders SET ${sets.join(', ')} WHERE id = $1 RETURNING *`, vals);
+  return r.rows[0] || null;
+}
+
+// Fotos del equipo antes de enviarlo: [{file, at}] (archivo en ORDERS_DIR).
+async function addFotos(id, files) {
+  const nuevas = (files || []).map((file) => ({ file, at: new Date().toISOString() }));
+  const r = await pool.query(
+    `UPDATE online_orders SET fotos = COALESCE(fotos, '[]'::jsonb) || $2::jsonb WHERE id = $1 RETURNING *`,
+    [id, JSON.stringify(nuevas)]
+  );
+  return r.rows[0] || null;
+}
+
+async function removeFoto(id, file) {
+  const r = await pool.query(
+    `UPDATE online_orders SET fotos = COALESCE((
+        SELECT jsonb_agg(f) FROM jsonb_array_elements(fotos) f WHERE f->>'file' <> $2
+      ), '[]'::jsonb)
+      WHERE id = $1 RETURNING *`,
+    [id, String(file)]
+  );
+  return r.rows[0] || null;
+}
+
+// Órdenes de Stripe recientes sin datos de protección (pagadas antes de que
+// existiera): la sincronización del panel las completa de a pocas.
+async function listStripeSinProteccion(limit = 10) {
+  const r = await pool.query(
+    `SELECT id, stripe_session_id FROM online_orders
+      WHERE stripe_session_id LIKE 'cs\_%' AND (proteccion IS NULL OR NOT (proteccion ? 'revisado_at'))
+        AND created_at > NOW() - INTERVAL '120 days'
+      ORDER BY created_at DESC LIMIT $1`,
+    [limit]
+  );
+  return r.rows;
 }
 
 module.exports = {
   createFromStripe, createManual, listAll, listSessionIds,
   updateTracking, updateShipStatus, updateShipTag, updateExpectedDelivery, listInTransit,
   findByTrackToken, findByTrackingNumber, findByTrackingId, findById, setCosto, markEmailSent, applySaleToInventory, backfillCosts, SHIP_STATUSES,
+  mergeProteccion, updateProteccionManual, addFotos, removeFoto, listStripeSinProteccion,
 };

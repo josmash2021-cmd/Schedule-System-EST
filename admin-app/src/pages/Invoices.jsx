@@ -125,6 +125,7 @@ function InvoiceDoc({ inv, items }) {
           <div className="idoc-line"><b>Date:</b> <span>{inv.sale_date ? inv.sale_date.split('-').reverse().join('/') : '—'}</span></div>
           <div className="idoc-line"><b>Time:</b> <span>{inv.sale_time || '—'}</span></div>
           <div className="idoc-line"><b>Payment Method:</b> <span>{pago}</span></div>
+          {inv.order_serie && <div className="idoc-line"><b>Serial / IMEI:</b> <span>{inv.order_serie}</span></div>}
         </div>
       </div>
 

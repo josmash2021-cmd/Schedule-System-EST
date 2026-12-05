@@ -5,13 +5,37 @@
    pagos que falten, p. ej. compras anteriores al webhook), así el panel
    siempre está al día sin intervención del usuario. */
 const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('node:crypto');
+const multer = require('multer');
 const orders = require('../models/orders');
 const invoices = require('../models/invoices');
 const { buildInvoicePdf } = require('../lib/invoicePdf');
+const { buildEvidenciaPdf } = require('../lib/evidenciaPdf');
+const proteccion = require('../lib/proteccion');
 const tracking = require('../lib/tracking');
 const email = require('../lib/email');
 const { verifyToken, loadUser, requireRole } = require('../middleware/auth');
-const { STRIPE_SECRET_KEY } = require('../config');
+const { STRIPE_SECRET_KEY, ORDERS_DIR } = require('../config');
+
+// Fotos del equipo antes de enviarlo (protección contra reclamos): volumen de
+// Railway, nombre UUID no adivinable (mismo patrón que las de reparaciones).
+fs.mkdirSync(ORDERS_DIR, { recursive: true });
+const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+const MAX_FOTOS = 12;
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, ORDERS_DIR),
+    filename: (_req, file, cb) => cb(null, crypto.randomUUID() + (EXT[file.mimetype] || '.jpg')),
+  }),
+  limits: { fileSize: 10 * 1024 * 1024, files: 6 },
+  fileFilter: (_req, file, cb) => {
+    if (EXT[file.mimetype]) cb(null, true);
+    else cb(new Error('Solo se permiten fotos JPG, PNG o WEBP.'));
+  },
+});
+const borrarArchivos = (files) => (files || []).forEach((f) => fs.unlink(f.path, () => {}));
 
 const router = express.Router();
 router.use(verifyToken, loadUser);
@@ -70,6 +94,8 @@ async function syncFromStripe() {
     // Correos de pedido nuevo (dueño + confirmación al cliente) también para
     // órdenes recuperadas por sync — el webhook pudo no haber llegado.
     if (saved) {
+      // Protección contra reclamos: términos, 3D Secure y revisión de la tarjeta.
+      try { await proteccion.guardarStripe(saved.id, s.id); } catch (e) { console.error('protección del pago:', e.message); }
       email.sendNewOrderEmails(saved).catch((e) => console.error('Order emails failed:', e.message));
       // Inventario: descontar stock y guardar el costo real (igual que el
       // webhook; solo si la orden se insertó ahora). metaItems ya viene
@@ -82,6 +108,8 @@ async function syncFromStripe() {
       }
     }
   }
+  // Órdenes de antes de la protección: se completan de a pocas.
+  try { await proteccion.completarPendientes(); } catch (e) { console.error('protección pendientes:', e.message); }
 }
 
 router.get('/', requireRole('admin'), async (_req, res) => {
@@ -165,6 +193,19 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
   const b = req.body || {};
 
   try {
+    // c) { serie } y/o { con_firma } → protección contra reclamos.
+    if (b.serie !== undefined || b.con_firma !== undefined) {
+      const cambios = {};
+      if (b.serie !== undefined) {
+        const serie = String(b.serie || '').trim().replace(/\s+/g, ' ').slice(0, 64);
+        cambios.serie = serie || null;
+      }
+      if (b.con_firma !== undefined) cambios.con_firma = Boolean(b.con_firma);
+      const order = await orders.updateProteccionManual(id, cambios);
+      if (!order) return res.status(404).json({ error: 'Orden no encontrada.' });
+      return res.json({ order });
+    }
+
     if (b.ship_status !== undefined) {
       if (!orders.SHIP_STATUSES.includes(b.ship_status)) {
         return res.status(400).json({ error: 'Estado de envío inválido.' });
@@ -188,12 +229,15 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
     if (trackingNumber.length > 64) return res.status(400).json({ error: 'Número de tracking demasiado largo.' });
 
     const trackingId = await tracking.register(trackingNumber, carrier); // null si no hay API key
-    const order = await orders.updateTracking(id, {
+    let order = await orders.updateTracking(id, {
       tracking_number: trackingNumber,
       carrier: carrier || null,
       tracking_id: trackingId,
     });
     if (!order) return res.status(404).json({ error: 'Orden no encontrada.' });
+    // Pagos con PayPal: se le manda el rastreo (lo exige su protección al
+    // vendedor). Si PayPal falla, el tracking igual queda guardado.
+    if (proteccion.esPaypal(order)) order = await proteccion.subirRastreoPayPal(order);
     // Correo "tu pedido va en camino" al cliente, una sola vez (el flag se
     // marca solo si el correo realmente salió; si falla el envío no se marca
     // y se reintenta en el próximo guardado de tracking).
@@ -230,6 +274,80 @@ router.post('/:id/send-invoice', requireRole('admin'), async (req, res) => {
   } catch (err) {
     console.error('send-invoice error:', err.message);
     res.status(500).json({ error: 'Error al enviar la factura.' });
+  }
+});
+
+// ---------- Protección contra reclamos: fotos y paquete de evidencia ----------
+
+// POST /:id/fotos — hasta 6 fotos por vez (campo "fotos"), máx. 12 por orden.
+router.post('/:id/fotos', requireRole('admin'), (req, res) => {
+  upload.array('fotos', 6)(req, res, async (err) => {
+    if (err) return res.status(400).json({ error: err.message || 'No se pudieron subir las fotos.' });
+    const files = req.files || [];
+    if (!files.length) return res.status(400).json({ error: 'No se recibió ninguna foto.' });
+    if (!/^\d+$/.test(String(req.params.id))) { borrarArchivos(files); return res.status(400).json({ error: 'Orden inválida.' }); }
+    const id = Number(req.params.id);
+    try {
+      const actual = await orders.findById(id);
+      if (!actual) { borrarArchivos(files); return res.status(404).json({ error: 'Orden no encontrada.' }); }
+      const ya = Array.isArray(actual.fotos) ? actual.fotos.length : 0;
+      if (ya + files.length > MAX_FOTOS) {
+        borrarArchivos(files);
+        return res.status(400).json({ error: `Máximo ${MAX_FOTOS} fotos por pedido (ya tiene ${ya}).` });
+      }
+      const order = await orders.addFotos(id, files.map((f) => f.filename));
+      res.status(201).json({ order });
+    } catch (e) {
+      borrarArchivos(files);
+      console.error('order fotos error:', e.message);
+      res.status(500).json({ error: 'No se pudieron guardar las fotos.' });
+    }
+  });
+});
+
+// DELETE /:id/fotos/:file — quitar una foto (p. ej. salió movida).
+router.delete('/:id/fotos/:file', requireRole('admin'), async (req, res) => {
+  if (!/^\d+$/.test(String(req.params.id))) return res.status(400).json({ error: 'Orden inválida.' });
+  const file = path.basename(String(req.params.file || ''));
+  if (!/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(file)) return res.status(400).json({ error: 'Foto inválida.' });
+  try {
+    const order = await orders.removeFoto(Number(req.params.id), file);
+    if (!order) return res.status(404).json({ error: 'Orden no encontrada.' });
+    fs.unlink(path.join(ORDERS_DIR, file), () => {});
+    res.json({ order });
+  } catch (e) {
+    console.error('order foto delete error:', e.message);
+    res.status(500).json({ error: 'No se pudo quitar la foto.' });
+  }
+});
+
+// GET /:id/evidencia.pdf — "Paquete de evidencia" (en inglés: lo lee el
+// banco) para subirlo a Stripe o PayPal si hay un reclamo. Relee el pago de
+// Stripe para que salga lo más reciente.
+router.get('/:id/evidencia.pdf', requireRole('admin'), async (req, res) => {
+  if (!/^\d+$/.test(String(req.params.id))) return res.status(400).json({ error: 'Orden inválida.' });
+  const id = Number(req.params.id);
+  try {
+    let order = await orders.findById(id);
+    if (!order) return res.status(404).json({ error: 'Orden no encontrada.' });
+    if (/^cs_/.test(String(order.stripe_session_id || ''))) {
+      try { order = (await proteccion.guardarStripe(id, order.stripe_session_id)) || order; } catch (e) { console.error('evidencia: Stripe', e.message); }
+    }
+    let invoice = null;
+    try { invoice = await invoices.findByOrderId(id); } catch (_) { /* sin factura */ }
+    let dropoff = null;
+    try {
+      const settings = require('../models/settings');
+      const d = await settings.getDropoffs();
+      dropoff = (d && order.carrier && d[String(order.carrier).toLowerCase()]) || null;
+    } catch (_) { /* sin ajustes */ }
+    const pdf = await buildEvidenciaPdf(order, { invoice, dropoff, fotosDir: ORDERS_DIR });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="Evidence-order-${id}.pdf"`);
+    res.send(pdf);
+  } catch (e) {
+    console.error('evidencia pdf error:', e.message);
+    res.status(500).json({ error: 'No se pudo armar el paquete de evidencia.' });
   }
 });
 

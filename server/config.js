@@ -94,6 +94,8 @@ if (NODE_ENV === 'production' && !ADMIN_PATH) {
 const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(process.env.DATA_DIR || path.join(__dirname, 'data'), 'uploads');
 const REPAIRS_DIR = path.join(UPLOADS_DIR, 'repairs');
 const INVENTORY_DIR = path.join(UPLOADS_DIR, 'inventory');
+// Fotos de cada pedido antes de enviarlo (prueba contra reclamos).
+const ORDERS_DIR = path.join(UPLOADS_DIR, 'orders');
 
 module.exports = {
   PORT,
@@ -129,4 +131,5 @@ module.exports = {
   UPLOADS_DIR,
   REPAIRS_DIR,
   INVENTORY_DIR,
+  ORDERS_DIR,
 };

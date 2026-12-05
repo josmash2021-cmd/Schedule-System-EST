@@ -8,22 +8,14 @@
    webhook de Stripe: correos, factura automática, inventario). */
 const express = require('express');
 const { getItem, enrichLineItems } = require('../catalog');
-const {
-  PAYPAL_CLIENT_ID,
-  PAYPAL_CLIENT_SECRET,
-  PAYPAL_ENV,
-  CURRENCY,
-} = require('../config');
+const { PAYPAL_CLIENT_ID, CURRENCY } = require('../config');
 const { tasaPara } = require('../lib/impuestos');
 const orders = require('../models/orders');
 const { sendNewOrderEmails } = require('../lib/email');
 const { sendOwnerOrderNotification } = require('../notifications');
+const { API_BASE, configured, getAccessToken } = require('../lib/paypalApi');
 
 const router = express.Router();
-
-const API_BASE = PAYPAL_ENV === 'sandbox'
-  ? 'https://api-m.sandbox.paypal.com'
-  : 'https://api-m.paypal.com';
 
 // Deben coincidir con routes/checkout.js (y con assets/cart.js en el front).
 const MAX_QTY = 10;
@@ -32,22 +24,6 @@ const SHIPPING_FLAT = 16;
 const PROMO_CODE = 'welcome26';
 const PROMO_ITEM = 'victus-gaming-excelente';
 const PROMO_PRICE = 420;
-
-const configured = () => Boolean(PAYPAL_CLIENT_ID && PAYPAL_CLIENT_SECRET);
-
-async function getAccessToken() {
-  const res = await fetch(`${API_BASE}/v1/oauth2/token`, {
-    method: 'POST',
-    headers: {
-      Authorization: 'Basic ' + Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_CLIENT_SECRET}`).toString('base64'),
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: 'grant_type=client_credentials',
-  });
-  if (!res.ok) throw new Error('PayPal OAuth HTTP ' + res.status);
-  const data = await res.json();
-  return data.access_token;
-}
 
 // Rate limit (mismo patrón que checkout).
 const RL_WINDOW_MS = 60 * 1000;
@@ -326,6 +302,15 @@ router.post('/capture-order', rateLimit, async (req, res) => {
     }
 
     if (savedOrder) {
+      // Protección contra reclamos: si PayPal cubre este pago (Seller
+      // Protection) y el id del cobro, para mandarle el rastreo después.
+      if (capture) {
+        orders.mergeProteccion(savedOrder.id, {
+          proteccion: (capture.seller_protection && capture.seller_protection.status) || null,
+          capture_id: capture.id || null,
+          pagado_at: capture.create_time || new Date().toISOString(),
+        }, 'paypal').catch((e) => console.error('No se guardó la protección de PayPal:', e.message));
+      }
       sendNewOrderEmails(savedOrder).catch((e) => console.error('Order emails failed:', e.message));
       (async () => {
         try {

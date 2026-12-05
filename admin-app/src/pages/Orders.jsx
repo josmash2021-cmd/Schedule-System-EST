@@ -4,6 +4,7 @@ import FormPage from '../components/FormPage.jsx';
 import PageHead from '../components/PageHead.jsx';
 import Tabs from '../components/Tabs.jsx';
 import MoreMenu from '../components/MoreMenu.jsx';
+import OrderProteccion from '../components/OrderProteccion.jsx';
 import { fechaCorta, hace, diasDesde, diaKey, hoyKey, iniciales } from '../fechas.js';
 import './Orders.css';
 
@@ -429,6 +430,9 @@ export default function Orders() {
           )}
           <ShipBar order={o} />
         </div>
+
+        <OrderProteccion order={o}
+          onChange={(nuevo) => setOrders((list) => (list || []).map((x) => (x.id === nuevo.id ? nuevo : x)))} />
 
         <div className="orn2-acts">
           {o.email ? (

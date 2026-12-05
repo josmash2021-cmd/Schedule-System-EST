@@ -370,6 +370,17 @@ async function initDb() {
     await client.query(`ALTER TABLE online_orders ADD COLUMN IF NOT EXISTS ship_note_en TEXT;`);
     // Cuándo se entregó el pedido (la ve el cliente en "Recorrido del paquete").
     await client.query(`ALTER TABLE online_orders ADD COLUMN IF NOT EXISTS delivered_at TIMESTAMPTZ;`);
+    // Protección contra reclamos y contracargos (2026-12-05):
+    //  serie      número de serie / IMEI del equipo enviado (sale en la factura)
+    //  fotos      [{file, at}] fotos del equipo antes de enviarlo (ORDERS_DIR)
+    //  con_firma  el dueño lo envió con firma de entrega (pedidos ≥ $750)
+    //  proteccion JSON con lo que manda el pago: términos aceptados, 3D Secure,
+    //             revisión de la tarjeta, protección de PayPal, rastreo enviado
+    //             a PayPal y la fecha de cada correo al cliente.
+    await client.query(`ALTER TABLE online_orders ADD COLUMN IF NOT EXISTS serie TEXT;`);
+    await client.query(`ALTER TABLE online_orders ADD COLUMN IF NOT EXISTS fotos JSONB NOT NULL DEFAULT '[]'::jsonb;`);
+    await client.query(`ALTER TABLE online_orders ADD COLUMN IF NOT EXISTS con_firma BOOLEAN NOT NULL DEFAULT false;`);
+    await client.query(`ALTER TABLE online_orders ADD COLUMN IF NOT EXISTS proteccion JSONB;`);
 
     // ----- Ajustes del negocio (clave → JSON) -----
     // Hoy: 'dropoffs' = dónde deja el dueño los paquetes de cada paquetería

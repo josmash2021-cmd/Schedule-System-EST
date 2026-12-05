@@ -64,3 +64,48 @@
   .orn2-ship-det { flex: 1 1 100%; }
   .orn2-chev { display: none; }
 }
+
+/* ---------- Protección contra reclamos (propuesta 2026-12-05) ----------
+   components/OrderProteccion.jsx. Lista de lo que decide un contracargo;
+   estados solo como texto/ícono de color (sin cuadros), barra dorada. */
+.orn2-pt { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(0, 0, 0, 0.07); font-size: 13.5px; }
+.orn2-pt-cab { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.orn2-pt-h { font-size: 14.5px; font-weight: 600; color: #111; }
+.orn2-pt-estado { font-size: 12.5px; margin-top: 1px; }
+.orn2-pt-barra { flex: 0 0 160px; height: 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.08); overflow: hidden; }
+.orn2-pt-barra i { display: block; height: 100%; background: var(--oro); border-radius: 3px; transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+.orn2-pt-lista { list-style: none; margin: 0; padding: 0; display: grid; }
+.orn2-pt-fila { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.05); }
+.orn2-pt-fila:last-child { border-bottom: 0; }
+.orn2-pt-ico svg { width: 18px; height: 18px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.orn2-pt-ok .orn2-pt-ico { color: #1f7a3d; }
+.orn2-pt-warn .orn2-pt-ico { color: #7a5d1c; }
+.orn2-pt-bad .orn2-pt-ico { color: #a33a3a; }
+.orn2-pt-muted .orn2-pt-ico { color: #9a9aa2; }
+.orn2-pt-muted .orn2-pt-ico svg { fill: currentColor; }
+.orn2-pt-tit { color: #111; font-weight: 600; }
+.orn2-pt-det { color: #55555c; margin-top: 2px; overflow-wrap: anywhere; }
+.orn2-pt-warn .orn2-pt-tit { color: #7a5d1c; }
+.orn2-pt-bad .orn2-pt-tit { color: #a33a3a; }
+.orn2-pt-serie { color: #111; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.orn2-pt-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
+.orn2-pt-form input { width: 220px; max-width: 100%; padding: 7px 14px; border-radius: 999px; font-size: 13px; }
+.orn2-pt-fotos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.orn2-pt-fotos img { width: 54px; height: 54px; object-fit: cover; border-radius: 10px; display: block; }
+/* Cada foto entra con fundido y se va con fundido (nada aparece ni se quita de golpe). */
+.orn2-pt-foto { position: relative; display: block; animation: orn2PtEntra .32s cubic-bezier(.22, 1, .36, 1) both; transition: opacity .26s ease, transform .26s ease; }
+.orn2-pt-foto.sale { opacity: 0; transform: scale(.86); }
+@keyframes orn2PtEntra { from { opacity: 0; transform: scale(.9); } }
+.orn2-pt-quitar { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 0; padding: 0; background: #111; color: #fff; font-size: 13px; line-height: 20px; text-align: center; cursor: pointer; opacity: .85; }
+.orn2-pt-quitar:hover { opacity: 1; }
+.orn2-pt-link { border: 0; background: none; padding: 0; color: #55555c; text-decoration: underline; cursor: pointer; font: inherit; }
+@media (prefers-reduced-motion: reduce) { .orn2-pt-foto { animation: none; transition: none; } }
+.orn2-pt-fotos label.btn { cursor: pointer; }
+.orn2-pt-check { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; color: #111; cursor: pointer; white-space: nowrap; }
+.orn2-pt-check input { width: auto; margin: 0; accent-color: #111; }
+.orn2-pt-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+@media (max-width: 720px) {
+  .orn2-pt-cab { flex-direction: column; align-items: stretch; gap: 8px; }
+  .orn2-pt-barra { flex: none; width: 100%; }
+  .orn2-pt-form input { flex: 1 1 auto; width: auto; }
+}

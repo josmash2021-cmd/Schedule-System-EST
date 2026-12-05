@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
-const { PORT, CORS_ORIGIN, ADMIN_PATH, REPAIRS_DIR, INVENTORY_DIR } = require('./config');
+const { PORT, CORS_ORIGIN, ADMIN_PATH, REPAIRS_DIR, INVENTORY_DIR, ORDERS_DIR } = require('./config');
 const { initDb } = require('./db');
 const slotsRouter = require('./routes/slots');
 const appointmentsRouter = require('./routes/appointments');
@@ -222,7 +222,9 @@ app.use('/x/s/appointments', adminAppointmentsRouter);
 // Ventas directas: registrar (admin + trabajadores), listar/anular (admin).
 app.use('/x/s/sales', adminSalesRouter);
 app.use('/x/s/expenses', adminExpensesRouter);
-// Órdenes online (Stripe): solo lectura, solo admin.
+// Órdenes online (Stripe): solo lectura, solo admin. Las fotos del equipo
+// antes de enviarlo (protección contra reclamos) van ANTES del router.
+app.use('/x/s/orders/photo', express.static(ORDERS_DIR, { index: false, fallthrough: true, maxAge: '7d' }));
 app.use('/x/s/orders', adminOrdersRouter);
 app.use('/x/s/invoices', adminInvoicesRouter);
 // Clientes: base de datos de compradores agregada desde las facturas.

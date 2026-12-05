@@ -65,9 +65,28 @@ function tituloCaja(doc, text, x, y, w) {
     .lineWidth(0.5).strokeColor('#dddddd').stroke();
 }
 
+// Número de serie / IMEI del equipo de la orden (protección contra reclamos):
+// lo escribe el dueño en el pedido y sale impreso en el recibo.
+async function serieDeOrden(inv) {
+  if (inv.order_serie !== undefined) return inv.order_serie || null;
+  if (!inv.order_id) return null;
+  try {
+    const { pool } = require('../db');
+    const r = await pool.query('SELECT serie FROM online_orders WHERE id = $1', [inv.order_id]);
+    return (r.rows[0] && r.rows[0].serie) || null;
+  } catch (_) {
+    return null;
+  }
+}
+
 // invoice: fila de `invoices` (campos texto + items JSONB).
 // Devuelve un Buffer con el PDF listo para descargar o adjuntar por correo.
-function buildInvoicePdf(inv) {
+async function buildInvoicePdf(inv) {
+  const serie = await serieDeOrden(inv);
+  return dibujarRecibo(inv, serie);
+}
+
+function dibujarRecibo(inv, serie) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: 'LETTER', margin: 0 });
     const chunks = [];
@@ -202,7 +221,7 @@ function buildInvoicePdf(inv) {
     const halfW = CW / 2;
     const saleRows = [
       ['Date:', fmtDate(inv.sale_date), 'Time:', fmtTime(inv.sale_time)],
-      ['Payment Method:', fmtPayment(inv.payment_method), '', ''],
+      ['Payment Method:', fmtPayment(inv.payment_method), serie ? 'Serial / IMEI:' : '', serie || ''],
     ];
     saleRows.forEach((r, i) => {
       const ry = rowY + i * 16;

@@ -1675,3 +1675,67 @@ Antes solo abría un panel con WhatsApp / SMS / Reservar cita.
   claves de CallMeBot/ElevenLabs. NUNCA correr `server/index.js` local con el
   `.env` de producción: arrancaría el bot de WhatsApp y chocaría con el de
   Railway.
+
+## 24. Protección contra reclamos y contracargos — 2026-12-05
+
+El dueño preguntó cómo protegerse de reclamos/contracargos falsos, vio la
+muestra y aprobó las 5 piezas con 3D Secure desde $300 ("si").
+
+1. **Términos al pagar con tarjeta** (`server/routes/checkout.js`):
+   `consent_collection.terms_of_service: 'required'` + `custom_text`
+   (casilla con link a `/terms` en es/en, y bajo el botón "Garantía de 30
+   días… (385) 461-2042"). **Stripe solo la deja poner si la cuenta tiene el
+   link de los términos en Ajustes → Datos públicos** (tarea del dueño). Si
+   lo rechaza, `crearSesion` reintenta sin la casilla (deja la garantía y el
+   3DS) y no la vuelve a intentar en 1 h; `GET /api/checkout/marca` →
+   `terminos: {ok, error}` dice si ya funciona. OJO: `crearConMarca` ya no
+   apaga la marca cuando el error es de términos/3DS/impuesto
+   (`noEsDeMarca`); antes cualquier error la apagaba 1 h.
+2. **3D Secure desde $300** (`TRES_DS_DESDE`, total aprox. con 4% + envío):
+   `payment_method_options.card.request_three_d_secure: 'any'`. El banco
+   del cliente pide código/app; si es tarjeta robada, el contracargo lo paga
+   el banco (liability shift). El panel usa el mismo umbral.
+3. **Panel → Órdenes → detalle → "Protección contra reclamos"**
+   (`admin-app/src/components/OrderProteccion.jsx`, estilos `orn2-pt-*`):
+   filas con ✓/! y barra dorada "N de M listos" → "Lista para defender ✓".
+   Stripe: términos, 3D Secure (Apple/Google Pay cuentan como verificados;
+   Klarna/Affirm = el riesgo es de ellos), tarjeta (CVC, código postal,
+   riesgo Radar). PayPal: protección al vendedor + rastreo enviado. Todas:
+   número de serie/IMEI (sale en la factura), fotos (cámara del teléfono,
+   `compressImage` de `RepairDetail.jsx`, máx. 12, × para quitar con
+   fundido), firma (solo ≥ $750, casilla "Lo envié con firma") y entrega.
+4. **Datos** (`online_orders`): `serie`, `fotos` JSONB `[{file, at}]`,
+   `con_firma`, `proteccion` JSONB. `lib/proteccion.js`:
+   `leerStripe(sessionId)` lee la sesión con `expand:
+   ['payment_intent.latest_charge']` → `{revisado_at, metodo, pagado_at,
+   terminos_at, tres_ds ('verificado'|'intentado'|'fallo'), wallet, tarjeta,
+   pais_tarjeta, cvc, postal ('ok'|'fallo'|null), riesgo, cargo_id}`; lo
+   llaman el webhook, el sync del panel y el PDF; `completarPendientes()`
+   rellena órdenes Stripe viejas (≤120 días, 10 por sync). PayPal guarda en
+   el capture `proteccion.paypal = {proteccion (seller_protection.status),
+   capture_id, pagado_at}`; al guardar tracking, `subirRastreoPayPal` hace
+   `POST /v2/checkout/orders/:id/track` (USPS/UPS/FEDEX/DHL,
+   `notify_payer:false`), guarda `rastreo_at/rastreo_numero` o
+   `rastreo_error` (botón Reintentar en el panel). Pedidos PayPal viejos sin
+   `capture_id` lo buscan en PayPal. `markEmailSent` ahora también guarda la
+   fecha de cada correo en `proteccion.correos` (en una 2ª consulta aparte:
+   si fallara, el flag que evita reenviar ya quedó).
+5. **Paquete de evidencia** (`GET /x/s/orders/:id/evidencia.pdf`,
+   `server/lib/evidenciaPdf.js`, pdfkit): en INGLÉS (lo lee el banco),
+   encabezado negro con `logo-email.png` + línea dorada; arriba "Summary for
+   the reviewer" y luego Transaction, Payment verification (relee Stripe),
+   Terms, Shipping and delivery (con el link de la paquetería y la oficina
+   de Ajustes), The exact unit shipped (serie + fotos JPG/PNG incrustadas) y
+   Messages sent. Solo hechos guardados: lo que falta se omite. Un título de
+   sección nunca queda solo al pie de una página.
+- **Recibo:** `invoicePdf.js` imprime "Serial / IMEI:" en Sale Information
+  si la orden tiene serie (`serieDeOrden`; `invoices.listAll` trae
+  `order_serie` para el documento del panel).
+- **Pruebas sin producción** (scratchpad, no en el repo): PGlite (Postgres
+  en memoria) con `initDb` real + rutas reales con token firmado; Stripe y
+  PayPal simulados. Nada real se creó en Stripe ni PayPal.
+- **Tareas del dueño:** link de términos en Stripe (Datos públicos),
+  descriptor "ELECTRONICST" con teléfono, reglas de Radar (bloquear CVC o
+  código postal incorrectos), etiqueta con firma desde $750, identificación
+  al entregar en tienda. Nunca cambiar la dirección de envío por mensaje.
+

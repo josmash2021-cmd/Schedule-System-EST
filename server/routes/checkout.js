@@ -11,6 +11,7 @@ const { TASA_AL, lineasDeStripe, stripeTaxActivo, stripeTaxFallo } = require('..
 const { sendOwnerOrderNotification } = require('../notifications');
 const orders = require('../models/orders');
 const { sendNewOrderEmails } = require('../lib/email');
+const proteccion = require('../lib/proteccion');
 
 const router = express.Router();
 
@@ -33,7 +34,10 @@ const MARCA = {
 let marcaOk = null;
 let marcaFalloEn = 0;
 let marcaError = null;
-async function crearSesion(params) {
+// Errores que NO son de la marca (términos, 3D Secure, impuesto): no deben
+// apagar la marca por una hora; los resuelve quien llamó.
+const noEsDeMarca = (msg) => !/branding/i.test(msg) && /terms|consent|three_d_secure|payment_method_options|tax/i.test(msg);
+async function crearConMarca(params) {
   if (marcaOk !== false || Date.now() - marcaFalloEn > 60 * 60 * 1000) {
     try {
       const s = await stripe.checkout.sessions.create({ ...params, branding_settings: MARCA }, { apiVersion: MARCA_API });
@@ -41,13 +45,70 @@ async function crearSesion(params) {
       marcaError = null;
       return s;
     } catch (err) {
+      const msg = String(err && err.message || '');
+      if (noEsDeMarca(msg)) throw err;
       marcaOk = false;
       marcaFalloEn = Date.now();
-      marcaError = { at: new Date().toISOString(), message: String(err.message || '').slice(0, 300) };
+      marcaError = { at: new Date().toISOString(), message: msg.slice(0, 300) };
       console.error('Stripe rechazó branding_settings; se crea sin marca:', err.message);
     }
   }
   return stripe.checkout.sessions.create(params);
+}
+
+// Protección contra reclamos (2026-12-05):
+//  - Casilla OBLIGATORIA "Acepto los Términos de venta" (consent_collection).
+//    Stripe solo la deja poner si la cuenta tiene el link de los términos en
+//    Ajustes → Datos públicos; si no, se cobra sin ella y se reintenta en una
+//    hora (GET /api/checkout/marca muestra el error en "terminos").
+//  - 3D Secure en pedidos de TRES_DS_DESDE o más: el banco del cliente lo
+//    confirma (código o app del banco) y, si resulta ser una tarjeta robada,
+//    el contracargo lo paga el banco. Si Stripe lo rechazara, se cobra sin él.
+const TRES_DS_DESDE = 300;
+let terminosOk = null;
+let terminosFalloEn = 0;
+let terminosError = null;
+function sinTerminos(p) {
+  const c = { ...p };
+  delete c.consent_collection;
+  if (c.custom_text) {
+    c.custom_text = { ...c.custom_text };
+    delete c.custom_text.terms_of_service_acceptance;
+    if (!Object.keys(c.custom_text).length) delete c.custom_text;
+  }
+  return c;
+}
+function sinTresDs(p) {
+  const c = { ...p };
+  delete c.payment_method_options;
+  return c;
+}
+async function crearSesion(params) {
+  let p = params;
+  if (terminosOk === false && Date.now() - terminosFalloEn < 60 * 60 * 1000) p = sinTerminos(p);
+  for (let intento = 0; ; intento++) {
+    try {
+      const s = await crearConMarca(p);
+      if (p.consent_collection) { terminosOk = true; terminosError = null; }
+      return s;
+    } catch (err) {
+      const msg = String(err && err.message || '');
+      if (intento < 3 && p.consent_collection && /terms|consent/i.test(msg)) {
+        terminosOk = false;
+        terminosFalloEn = Date.now();
+        terminosError = { at: new Date().toISOString(), message: msg.slice(0, 300) };
+        console.error('Stripe rechazó la casilla de términos (¿falta el link en Datos públicos?); se cobra sin ella:', msg);
+        p = sinTerminos(p);
+        continue;
+      }
+      if (intento < 3 && p.payment_method_options && /three_d_secure|payment_method_options/i.test(msg)) {
+        console.error('Stripe rechazó pedir 3D Secure; se cobra sin pedirlo:', msg);
+        p = sinTresDs(p);
+        continue;
+      }
+      throw err;
+    }
+  }
 }
 
 // Inicialización tolerante: si aún no hay llave, el server sigue vivo
@@ -264,7 +325,27 @@ router.post('/', rateLimit, async (req, res) => {
         // Resumen compacto (< 500 chars) para reconstruir el pedido en el webhook.
         items: JSON.stringify(orderItems.map((i) => ({ id: i.id, qty: i.qty }))).slice(0, 500),
       },
+      // Protección contra reclamos: casilla obligatoria de los términos (con
+      // link) y, bajo el botón de pagar, la garantía de 30 días.
+      consent_collection: { terms_of_service: 'required' },
+      custom_text: {
+        terms_of_service_acceptance: {
+          message: lang === 'en'
+            ? `I agree to ElectronicST's [Terms of Sale](${SITIO_PUBLICO}/terms), including the 30-day warranty and return policy.`
+            : `Acepto los [Términos de venta](${SITIO_PUBLICO}/terms) de ElectronicST, incluida la garantía de 30 días y la política de devoluciones.`,
+        },
+        submit: {
+          message: lang === 'en'
+            ? '30-day warranty: if the device fails, we repair it, replace it or refund you. Questions? Text (385) 461-2042.'
+            : 'Garantía de 30 días: si el equipo falla, lo reparamos, lo cambiamos o te devolvemos el dinero. ¿Dudas? Escríbenos al (385) 461-2042.',
+        },
+      },
     };
+  // 3D Secure desde $300 (total aproximado: artículos + impuesto + envío).
+  const totalAprox = (subtotalCents + Math.round(subtotalCents * TASA_AL) + (SHIPPING_FLAT > 0 && !allFreeShip ? SHIPPING_FLAT * 100 : 0)) / 100;
+  if (totalAprox >= TRES_DS_DESDE) {
+    opciones.payment_method_options = { card: { request_three_d_secure: 'any' } };
+  }
   try {
     let session;
     if (conStripeTax) {
@@ -294,7 +375,10 @@ router.post('/', rateLimit, async (req, res) => {
 });
 
 // GET /api/checkout/marca — ¿Stripe aceptó la marca? (diagnóstico, sin datos de clientes)
-router.get('/marca', rateLimit, (_req, res) => res.json({ marcaOk, apiVersion: MARCA_API, error: marcaError }));
+router.get('/marca', rateLimit, (_req, res) => res.json({
+  marcaOk, apiVersion: MARCA_API, error: marcaError,
+  terminos: { ok: terminosOk, error: terminosError },
+}));
 
 // GET /api/checkout/session?id=cs_...  — resumen del pago para la página de éxito
 router.get('/session', rateLimit, async (req, res) => {
@@ -388,6 +472,10 @@ async function webhookHandler(req, res) {
       // Correos: al dueño "nuevo pedido" y al cliente la
       // confirmación con su link de seguimiento. No bloqueantes.
       if (savedOrder) {
+        // Protección contra reclamos: términos aceptados, 3D Secure y
+        // revisión de la tarjeta (se lee el cobro de Stripe; no bloquea).
+        proteccion.guardarStripe(savedOrder.id, session.id)
+          .catch((e) => console.error('No se guardó la protección del pago:', e.message));
         sendNewOrderEmails(savedOrder).catch((e) => console.error('Order emails failed:', e.message));
 
         // Inventario: descontar el stock de los productos ligados (invId en

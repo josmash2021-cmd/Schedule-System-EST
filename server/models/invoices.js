@@ -66,11 +66,13 @@ async function listAll() {
   const r = await pool.query(
     `SELECT i.*, u.username AS created_by_username,
             s.total AS sale_total, s.created_at AS sale_created_at,
-            t.device_brand, t.device_model, t.customer_name AS repair_customer
+            t.device_brand, t.device_model, t.customer_name AS repair_customer,
+            oo.serie AS order_serie
      FROM invoices i
      LEFT JOIN users u ON u.id = i.created_by
      LEFT JOIN sales s ON s.id = i.sale_id
      LEFT JOIN repair_tickets t ON t.id = i.repair_id
+     LEFT JOIN online_orders oo ON oo.id = i.order_id
      ORDER BY i.created_at DESC`
   );
   return r.rows.map((row) => ({
