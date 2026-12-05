@@ -941,6 +941,37 @@ A ("Compra clara") entre A/B (estilo Apple)/C (pestañas). Ver AGENTS.md.
   $1,900 con envío gratis tras recargar `/cart`; Air 2019 Muy bueno a $300 en
   teléfono; sin desbordes horizontales ni errores JS/HTTP locales.
 
+### iPad 2019–2026 (alta de 12 modelos, 2026-12-05)
+
+- La empezó Kimi (dejó `agregar_ipads.py` sin correr) y la terminó Claude el
+  mismo día. Mismo sistema que las MacBook: plantilla `macbook-pro-2020.html`,
+  páginas `ipad-*.html`, tarjetas en el bloque `IPADS_NUEVAS_*` de
+  `products.html` (tras `MACBOOKS_NUEVAS_FIN`, de la más reciente a la más
+  antigua), rutas en `server/index.js` y `copy-frontend.js`, y 36 ids
+  `<slug>-bueno|muybueno|excelente` en `server/catalog.js`. No se tocaron
+  `ipad-10-2022`, `ipad-2025-a16` ni `ipad-air-1`.
+- Modelos y precios Bueno/Muy bueno/Excelente (USD): iPad 2019 A10/32 GB =
+  110/140/170; iPad 2020 A12/32 = 140/175/210; iPad 2021 A13/64 = 180/225/270;
+  Air 2020 A14/64 = 250/300/350; Air 2022 M1/64 = 325/375/425; Air 2024
+  M2/128 = 375/425/475; Air 2025 M3/128 = 425/475/525; Air 2026 M4/128 =
+  475/525/575; Pro 2021 M1/128 = 375/450/525; Pro 2022 M2/128 = 450/525/600;
+  Pro 2024 M4/256 = 650/725/800; Pro 2025 M5/256 = 750/825/900. Todas Wi-Fi,
+  cargador y cable incluidos, envío gratis, garantía 30 días.
+- **Fotos:** PNG oficiales de Apple Support con fondo transparente, puestas en
+  1200×1200 sobre gris claro (igual que las MacBook) y marcadas como
+  ilustrativas. Las primeras fuentes de iPad 2019/2020 (tres iPad diminutos
+  en fila) y Pro M1 (JPG de Newsroom con fondo negro) se veían mal en la
+  tarjeta cuadrada → se cambiaron por las de "Identify your iPad model"
+  (support.apple.com/108043): `ipad-7th-gen.png`, `ipad-8th-gen-colors.png`,
+  `2021-ipad-pro-11-colors.png`.
+- **Inventario pendiente, igual que las MacBook:** sin `invId` ni SKU en el
+  panel; se cobran bien pero no descuentan stock y el costo queda en 0.
+- Verificado (Chrome real, PC y teléfono): las 12 páginas cargan foto, precio
+  "desde", 3 condiciones y 10 filas de "Lo que tiene"; Pro M5 Excelente →
+  $900 en el carrito con id `ipad-pro-m5-2025-excelente`; `/products` muestra
+  "iPad 13" (12 nuevas + 1 existente disponible); nombres de transición
+  únicos. Prueba: `pw/ipads-prueba.cjs`.
+
 ## 4. Backend Express (`server/`) — el vivo
 
 - `index.js`: CORS (`CORS_ORIGIN`, default `*`), JSON, `/api/health`, monta

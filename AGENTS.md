@@ -159,7 +159,7 @@ cambies estructura, flujos o convenciones.
   reacomoda el mapa y nunca durante la bajada (antes `jumpTo` la paraba en
   seco). Detalle en MEMORIA.md §3.
 - **Navidad (elegido por el dueño 2026-12-01: "A + C" + arbolito):**
-  `assets/navidad.css|js` (prefijo `nv-`), en el `<head>` de las 34 páginas
+  `assets/navidad.css|js` (prefijo `nv-`), en el `<head>` de las 46 páginas
   con menú + citas (navidad.js SIN defer, tras i18n.js; navidad.css tras
   site-v3).
   **Se prende sola del 1 dic. al 6 ene. (hora de Hoover) y se apaga sola**;
@@ -220,7 +220,7 @@ cambies estructura, flujos o convenciones.
   nombre "ElectronicST" gigante que se desvanece en dorado, y © año · Términos
   · Privacidad · pago seguro · envío a todo EE. UU. Si agregas una página,
   copia el mismo bloque y enlaza `pie.css`/`pie.js`. Detalle en MEMORIA.md §3.
-- **Páginas de cada producto (25, opción A del dueño "Compra clara", 2026-11-30):**
+- **Páginas de cada producto (37, opción A del dueño "Compra clara", 2026-11-30):**
   `assets/producto.css|js` (prefijo `pp-`). Las 13 originales las armó
   `server/scripts/producto/rehacer.py` desde la página vieja (textos es +
   data-en, fotos, precio, badge, selector de condición, botón `#addToCart`);
@@ -241,6 +241,13 @@ cambies estructura, flujos o convenciones.
   `server/catalog.js`. **Sin `invId` ni stock creado en el panel:** el cobro
   funciona, pero no descuenta inventario y el costo queda 0 hasta vincularlas.
   Precios y detalle en `MEMORIA.md` §3.
+  **12 iPad nuevas (2026-12-05, mismo sistema):** iPad 2019/2020/2021,
+  Air 2020/M1/M2/M3/M4 y Pro M1/M2/M4/M5 (todas 11"/10.x" Wi-Fi),
+  conservando las iPad existentes. Datos y precios en
+  `server/scripts/producto/agregar_ipads.py` (`--imagenes` baja las fotos a
+  `assets/img/ipads/`); van tras las MacBook en `/products` (bloque
+  `IPADS_NUEVAS_*`, `data-cat="tablet"`), 36 ids más en `server/catalog.js`,
+  igual **sin `invId`** (no descuentan stock). No se destacan en el inicio.
 - **Al tocar "Agregar al carrito" (opción A del dueño, 2026-11-30):** el
   botón (y la barra del teléfono) se pone dorado con "✓ Agregado" 2 s, una
   fotito del equipo vuela en curva al ícono del carrito — en el teléfono al
@@ -269,7 +276,7 @@ cambies estructura, flujos o convenciones.
   arma la cuadrícula al instante al volver con "atrás".
   **2026-12-01 (dueño: "abre cuadrada y después se le ponen las esquinas" y
   "al hacer atrás la página se reinicia"):** `assets/vt.js` (en el `<head>`
-  SIN defer de index, products y los 25 productos — `pagereveal` sale antes
+  SIN defer de index, products y los 37 productos — `pagereveal` sale antes
   del primer cuadro) deja que SOLO viaje la foto del producto que abres o
   del que regresas, y le pone el nombre a su CAJA (`.pr-media`/`.pc-media`/
   `.pp-foto`) para que viaje con su etiqueta y su degradado; las esquinas
