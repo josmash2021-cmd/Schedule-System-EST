@@ -159,7 +159,7 @@ cambies estructura, flujos o convenciones.
   reacomoda el mapa y nunca durante la bajada (antes `jumpTo` la paraba en
   seco). Detalle en MEMORIA.md §3.
 - **Navidad (elegido por el dueño 2026-12-01: "A + C" + arbolito):**
-  `assets/navidad.css|js` (prefijo `nv-`), en el `<head>` de las 22 páginas
+  `assets/navidad.css|js` (prefijo `nv-`), en el `<head>` de las 34 páginas
   con menú + citas (navidad.js SIN defer, tras i18n.js; navidad.css tras
   site-v3).
   **Se prende sola del 1 dic. al 6 ene. (hora de Hoover) y se apaga sola**;
@@ -220,17 +220,27 @@ cambies estructura, flujos o convenciones.
   nombre "ElectronicST" gigante que se desvanece en dorado, y © año · Términos
   · Privacidad · pago seguro · envío a todo EE. UU. Si agregas una página,
   copia el mismo bloque y enlaza `pie.css`/`pie.js`. Detalle en MEMORIA.md §3.
-- **Páginas de cada producto (13, opción A del dueño "Compra clara", 2026-11-30):**
-  `assets/producto.css|js` (prefijo `pp-`). Las arma
+- **Páginas de cada producto (25, opción A del dueño "Compra clara", 2026-11-30):**
+  `assets/producto.css|js` (prefijo `pp-`). Las 13 originales las armó
   `server/scripts/producto/rehacer.py` desde la página vieja (textos es +
   data-en, fotos, precio, badge, selector de condición, botón `#addToCart`);
-  el script salta las que ya tienen el diseño nuevo — para cambiar el diseño
-  de las 13 hay que editarlas a mano o adaptar el script. Fotos con
-  miniaturas (deslizables en el teléfono), panel fijo con precio, "Agregar al
-  carrito" principal + "Agendar visita", logos de pago y confianza; "Lo que
-  tiene" en lista sin cajas; otros equipos desde `/products`; el cierre `.ci`
-  del inicio; barra fija de compra en el teléfono. `stock-sync.js` sigue
-  marcando Vendido/Queda 1 por `data-inv` (en `.pp-top`).
+  el script salta las que ya tienen el diseño nuevo — para cambiar su diseño
+  hay que editarlas a mano o adaptar el script. Fotos con miniaturas
+  (deslizables en el teléfono), panel fijo con precio, "Agregar al carrito"
+  principal + "Agendar visita", logos de pago y confianza; "Lo que tiene" en
+  lista sin cajas; otros equipos desde `/products`; el cierre `.ci` del inicio;
+  barra fija de compra en el teléfono. `stock-sync.js` sigue marcando
+  Vendido/Queda 1 por `data-inv` (en `.pp-top`).
+  **12 MacBook nuevas (2026-12-05):** Air/Pro 2019–2026 según disponibilidad
+  de generaciones, conservando las Pro 2019/2020 existentes. Sus datos y
+  precios por Bueno/Muy bueno/Excelente viven en
+  `server/scripts/producto/agregar_macbooks.py` (`--imagenes` regenera las
+  fotos); las 12 tarjetas van primero en `/products` y solo las dos 2026 se
+  destacan en el inicio. Fotos oficiales de Apple marcadas visiblemente como
+  ilustrativas (no unidades usadas reales), envío gratis y 36 ids en
+  `server/catalog.js`. **Sin `invId` ni stock creado en el panel:** el cobro
+  funciona, pero no descuenta inventario y el costo queda 0 hasta vincularlas.
+  Precios y detalle en `MEMORIA.md` §3.
 - **Al tocar "Agregar al carrito" (opción A del dueño, 2026-11-30):** el
   botón (y la barra del teléfono) se pone dorado con "✓ Agregado" 2 s, una
   fotito del equipo vuela en curva al ícono del carrito — en el teléfono al
@@ -259,7 +269,7 @@ cambies estructura, flujos o convenciones.
   arma la cuadrícula al instante al volver con "atrás".
   **2026-12-01 (dueño: "abre cuadrada y después se le ponen las esquinas" y
   "al hacer atrás la página se reinicia"):** `assets/vt.js` (en el `<head>`
-  SIN defer de index, products y los 13 productos — `pagereveal` sale antes
+  SIN defer de index, products y los 25 productos — `pagereveal` sale antes
   del primer cuadro) deja que SOLO viaje la foto del producto que abres o
   del que regresas, y le pone el nombre a su CAJA (`.pr-media`/`.pc-media`/
   `.pp-foto`) para que viaje con su etiqueta y su degradado; las esquinas
@@ -269,7 +279,7 @@ cambies estructura, flujos o convenciones.
   de la caché en el mismo lugar y la foto regresa en reversa); la lista se
   arma al instante si ya hay inventario guardado en la visita. Página de
   producto nueva: lleva `<script src="assets/vt.js"></script>` tras i18n.js
-  (`rehacer.py` ya lo pone).
+  (`rehacer.py` y `agregar_macbooks.py` ya lo ponen).
 - **Carrito (`cart.html`, opción C del dueño, 2026-11-30; salidas suaves 2026-11-30):** `assets/carrito.css`
   (prefijo `ca-`) + `cart.js` (`itemHTML`, `renderCartPage`): fondo negro,
   "← Seguir comprando", equipo SIN caja entre líneas (un solo precio,

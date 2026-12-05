@@ -892,6 +892,55 @@ A ("Compra clara") entre A/B (estilo Apple)/C (pestañas). Ver AGENTS.md.
 - La barra del teléfono (`#ppBarra`) solo toca el botón real; se esconde si
   el equipo está vendido (MutationObserver sobre `.pp-acc`).
 
+### MacBook Air y Pro 2019–2026 (alta de 12 modelos, 2026-12-05)
+
+- Se conservaron sin cambios las páginas existentes `macbook-pro-2019.html` y
+  `macbook-pro-2020.html`. Se agregaron Air 2019, Air 2020 M1, Air 2022 M2,
+  Pro 2022 13" M2, Air 2023 15" M2, Pro 2023 14" M3, Air 2024 M3, Pro 2024
+  14" M4, Air 2025 M4, Pro 2025 14" M5, Air 2026 M5 y Pro 2026 14" M6. Hay
+  25 páginas de producto en total y las 12 nuevas están primero en
+  `/products`, de la más reciente a la más antigua; el inicio solo destaca las
+  dos 2026 para no alargar demasiado el carrusel.
+- **Fuente de datos y regeneración:** `server/scripts/producto/agregar_macbooks.py`.
+  `MODELOS` contiene descripción ES/EN, especificaciones, fuente oficial de
+  Apple y precios. `python server/scripts/producto/agregar_macbooks.py` reusa
+  las imágenes; con `--imagenes` vuelve a descargar los originales oficiales de
+  Apple Support/Newsroom, recorta el espacio vacío y genera JPG de 1200×1200
+  con Pillow en `assets/img/macbooks/`. El script actualiza los bloques
+  `MACBOOKS_NUEVAS_*` de `products.html`, `server/index.js`,
+  `server/scripts/copy-frontend.js` y `server/catalog.js`, y
+  `MACBOOKS_DESTACADAS_*` de `index.html`. Después hay que ejecutar
+  `node server/scripts/copy-frontend.js`.
+- **Precios Bueno / Muy bueno / Excelente (USD):** Air 2019 i5/8/256 =
+  250/300/350; Air 2020 M1/8/256 = 375/450/525; Air 2022 M2/8/256 =
+  500/575/650; Pro 2022 M2/8/256 = 525/600/675; Air 2023 M2/8/256 =
+  625/700/775; Pro 2023 M3/16/512 = 800/900/1000; Air 2024 M3/16/256 =
+  700/775/850; Pro 2024 M4/16/512 = 1050/1175/1300; Air 2025 M4/16/256 =
+  825/900/975; Pro 2025 M5/16/512 = 1250/1375/1500; Air 2026 M5/16/512 =
+  950/1025/1100; Pro 2026 M6/16/1 TB = 1600/1750/1900. Todas incluyen
+  cargador, envío gratis con rastreo y garantía de 30 días. Las condiciones se
+  explican como desgaste visible / marcas leves / estado estético sobresaliente;
+  todas se describen como revisadas y funcionales.
+- Los 36 ids de cobro son `<slug>-bueno`, `<slug>-muybueno` y
+  `<slug>-excelente`, iguales que genera `cart.js`; sus precios están también
+  en el catálogo server-side. El selector usa `money()` para mostrar separador
+  de miles. No se hicieron cargos reales en la verificación.
+- **Las fotos son ilustrativas, no de la unidad usada que recibirá el cliente.**
+  Cada tarjeta nueva lleva `.pr-ilustrativa`/`.pc-ilustrativa` y cada página
+  `.pp-foto-nota`; el color y los detalles estéticos dependen de la unidad y la
+  condición. Los colores del producto en las imágenes no cambian el tema
+  monocromo del sitio.
+- **Inventario pendiente:** las 36 variantes nuevas NO tienen `invId` y no se
+  crearon unidades/SKU en el panel. Se pueden agregar al carrito y cobrar, pero
+  la venta no descontará stock y su costo contable será 0 hasta crear los
+  productos en Inventario y agregar sus ids reales en `server/catalog.js`.
+  `data-inv="<slug>"` permite el cruce por SKU solo si ese SKU existe.
+- Verificación local sobre `server/public` con Chrome real y `/api/stock`
+  simulado: las 12 páginas cargan foto y tres condiciones; agregado rápido de
+  Air 2026 ($950); Pro 2026 cambia $1,600/$1,750/$1,900 y conserva Excelente a
+  $1,900 con envío gratis tras recargar `/cart`; Air 2019 Muy bueno a $300 en
+  teléfono; sin desbordes horizontales ni errores JS/HTTP locales.
+
 ## 4. Backend Express (`server/`) — el vivo
 
 - `index.js`: CORS (`CORS_ORIGIN`, default `*`), JSON, `/api/health`, monta

@@ -15,6 +15,7 @@
 /* Fotos */
 .pp-foto { position: relative; border-radius: 26px; overflow: hidden; background: #111; aspect-ratio: 1; }
 .pp-foto .card-badge { position: absolute; top: 16px; left: 16px; right: auto; width: auto; z-index: 2; }
+.pp-foto-nota { margin: 10px 4px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .pp-pista { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; outline: none; }
 .pp-pista::-webkit-scrollbar { display: none; }
 .pp-slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; }
@@ -35,6 +36,7 @@
 .pp-precio small:first-child { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .pp-precio .amount { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: #fff; }
 .pp-precio #priceNote { color: var(--muted-2); font-size: 13.5px; }
+.pp-condicion-ayuda { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
 .pp-acc { display: grid; gap: 12px; margin-top: 18px; }
 .pp-btn-1, .pp-btn-2 { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 999px; font: inherit; font-weight: 700; font-size: 16px; text-decoration: none; cursor: pointer; transition: transform .2s, background .4s ease, color .2s ease, border-color .2s, box-shadow .3s; }
 .pp-btn-1 { border: 0; background: #fff; color: #0a0a0c; }

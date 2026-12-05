@@ -296,7 +296,7 @@
                 o.classList.toggle('active', o === opt);
                 o.setAttribute('aria-checked', o === opt ? 'true' : 'false');
             });
-            if (amount) amount.textContent = '$' + opt.dataset.price;
+            if (amount) amount.textContent = money(Number(opt.dataset.price));
             if (note) note.textContent = T('en condición: ', 'in condition: ') + condLabel(opt.dataset.cond);
             if (btn) {
                 btn.dataset.price = opt.dataset.price;
