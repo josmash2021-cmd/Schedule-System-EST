@@ -160,7 +160,7 @@ cambies estructura, flujos o convenciones.
   seco). Detalle en MEMORIA.md §3.
 - **Navidad (elegido por el dueño 2026-12-01: "A + C" + arbolito):**
   `assets/navidad.css|js` (prefijo `nv-`), en el `<head>` de las 46 páginas
-  con menú + citas (navidad.js SIN defer, tras i18n.js; navidad.css tras
+  con menú (navidad.js SIN defer, tras i18n.js; navidad.css tras
   site-v3).
   **Se prende sola del 1 dic. al 6 ene. (hora de Hoover) y se apaga sola**;
   `?navidad=1`/`=0` para probar (se recuerda en la visita). Arbolito dorado
@@ -168,13 +168,13 @@ cambies estructura, flujos o convenciones.
   de `.brand > span`, entra creciendo solo en la 1a página de la visita:
   `html.nv-entra`); portada: "✦ Temporada de regalos ✦" sobre el título y
   "Pide antes del 16 de diciembre…" bajo los botones (en absoluto: la
-  portada no se mueve ni un pixel); **nieve en TODAS las páginas** (dueño:
-  "toda la página tenga nieve y copos"): lienzo fijo `.nv-nieve` (z-index 55:
+  portada no se mueve ni un pixel); **nieve SOLO en la página de inicio**
+  (dueño 2026-12-05; del 1 al 5 de dic. estuvo en todas): lienzo fijo `.nv-nieve` (z-index 55:
   encima del contenido, debajo del menú/barras 60, chat 120 y mini-carrito
   130; `pointer-events: none`) con puntitos, copos de seis puntas que giran y
   copos grandes desenfocados, profundidad al hacer scroll, pausa con la
-  pestaña oculta; fundido 2.4 s en la 1a página (en la portada al terminar
-  las letras) y 0.8 s en las demás; **Guía de regalos** tras la
+  pestaña oculta; aparece al terminar las letras de la portada (fundido
+  2.4 s la 1a vez de la visita, 0.8 s después); **Guía de regalos** tras la
   franja de la portada: equipos disponibles por precio (≤$300, $300–600,
   >$600, de /products + /api/stock) → `/products?hasta=300` etc.
   (`productos.js` filtra por `desde`/`hasta`, línea "Hasta $300 · Ver

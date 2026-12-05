@@ -805,6 +805,10 @@ debe aparecer con animación, fluida y super smooth". Ver AGENTS.md.
   cuadros/s en computadora y teléfono; los clics pasan (se abrió el
   mini-carrito con la nieve encima). Prueba: `pw/nieve-prueba.cjs` (8
   páginas; en la 1a página de la visita la nieve tarda 2.4 s en aparecer).
+- **2026-12-05: el dueño la quiere SOLO en la página de inicio.** navidad.js
+  crea el lienzo solo si hay portada (`.hero .hero-media`); se quitó
+  navidad.css|js de `book-appointment.html` (solo lo cargaba por la nieve).
+  `pw/nieve-prueba.cjs` ahora revisa nieve en `/` y ninguna en las otras 7.
 - Pendiente del dueño: qué servicio de USPS usa (la fecha límite asume Ground
   Advantage), horario de fiestas y si extiende devoluciones de regalos.
 

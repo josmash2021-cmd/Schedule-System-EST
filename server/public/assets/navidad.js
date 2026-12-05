@@ -11,10 +11,10 @@
      animado solo en la primera página de la visita (html.nv-entra).
    - Portada: "✦ Temporada de regalos ✦" sobre el título y el aviso de la
      fecha límite bajo los botones (entran con las letras de la portada).
-   - Nieve en TODAS las páginas (puntitos, copos de seis puntas que giran y
-     copos grandes desenfocados) en un lienzo fijo; en la portada aparece
-     cuando terminan las letras. Profundidad al bajar; pausa si la pestaña
-     no se ve.
+   - Nieve SOLO en la página de inicio (dueño, 2026-12-05): puntitos, copos
+     de seis puntas que giran y copos grandes desenfocados en un lienzo fijo
+     mientras bajas por el inicio; aparece cuando terminan las letras de la
+     portada. Profundidad al bajar; pausa si la pestaña no se ve.
    - Guía de regalos bajo la portada: equipos disponibles por presupuesto
      (de /products + /api/stock) y los 3 pasos para que llegue a tiempo;
      entra escalonada al verse. Cada tarjeta abre /products?hasta=… .
@@ -65,8 +65,12 @@
         // La portada (con "reducir movimiento" la portada quita su video,
         // pero el contenedor .hero-media siempre está).
         var esPortada = !!(hero && hero.querySelector('.hero-media'));
-        if (esPortada) { portada(hero); guia(hero); }
-        if (!reducido) nieve(esPortada ? hero : null);
+        if (!esPortada) return;
+        portada(hero);
+        guia(hero);
+        // La nieve va SOLO en la página de inicio (dueño, 2026-12-05; antes en
+        // todas las páginas).
+        if (!reducido) nieve(hero);
     });
 
     /* ---------- Portada: ceja y aviso ---------- */
@@ -84,15 +88,15 @@
         }
     }
 
-    /* ---------- Nieve en TODAS las páginas (dueño, 2026-12-01: "toda la
-       página tenga nieve y copos de nieve") ----------
-       Un lienzo fijo sobre toda la pantalla (encima del contenido, debajo del
-       menú, las barras fijas, el chat y el mini-carrito; no se puede tocar).
-       Tres capas: puntitos de nieve, copos de seis puntas que giran despacio
-       y unos pocos copos grandes desenfocados. Al bajar por la página la
-       nieve más cercana se mueve más (profundidad). Se pausa si la pestaña
-       no se ve. Aparece con fundido: largo en la primera página de la visita
-       (en la portada, cuando terminan las letras) y corto en las demás. */
+    /* ---------- Nieve de la página de inicio ----------
+       (2026-12-01 estuvo en todas las páginas; desde 2026-12-05 el dueño la
+       quiere solo en el inicio.) Un lienzo fijo sobre toda la pantalla
+       (encima del contenido, debajo del menú, el chat y el mini-carrito; no
+       se puede tocar). Tres capas: puntitos de nieve, copos de seis puntas
+       que giran despacio y unos pocos copos grandes desenfocados. Al bajar
+       la nieve más cercana se mueve más (profundidad). Se pausa si la
+       pestaña no se ve. Aparece con fundido cuando terminan las letras de
+       la portada: largo la primera vez de la visita, corto las siguientes. */
     function nieve(hero) {
         var c = document.createElement('canvas');
         c.className = 'nv-nieve';
@@ -181,8 +185,8 @@
         try { primera = !sessionStorage.getItem('est_nv_nieve'); sessionStorage.setItem('est_nv_nieve', '1'); } catch (e) { primera = true; }
         if (!primera) c.classList.add('rapida');
         var mostrar = function () { arrancar(); requestAnimationFrame(function () { requestAnimationFrame(function () { c.classList.add('on'); }); }); };
-        // En la portada (primera vez) espera a que terminen de entrar las letras.
-        if (!hero || !primera || !hero.classList.contains('hero-espera')) { setTimeout(mostrar, primera ? 450 : 60); return; }
+        // Espera a que terminen de entrar las letras de la portada.
+        if (!hero.classList.contains('hero-espera')) { setTimeout(mostrar, primera ? 450 : 60); return; }
         var listo = false;
         var mo = new MutationObserver(function () {
             if (listo || hero.classList.contains('hero-espera')) return;
