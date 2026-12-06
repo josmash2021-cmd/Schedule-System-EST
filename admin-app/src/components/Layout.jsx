@@ -21,6 +21,7 @@ function Ico({ children }) {
 }
 
 const I = {
+  vivo: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z" /></>,
   dashboard: <><rect x="3.5" y="3.5" width="7" height="9" rx="2" /><rect x="13.5" y="3.5" width="7" height="5" rx="2" /><rect x="13.5" y="11.5" width="7" height="9" rx="2" /><rect x="3.5" y="15.5" width="7" height="5" rx="2" /></>,
   reparaciones: <><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3-3a6 6 0 0 1-7.9 7.9l-6.4 6.4a2.1 2.1 0 0 1-3-3l6.4-6.4a6 6 0 0 1 7.9-7.9z" /></>,
   citas: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3v4M16 3v4M3.5 9.5h17" /><circle className="dot" cx="15.5" cy="15" r="1.6" /></>,
@@ -40,7 +41,10 @@ const I = {
 
 // count: clave del contador de pendientes que lleva el ítem (ver useCounts).
 const GRUPOS = [
-  { label: null, items: [{ to: '/', label: 'Dashboard', end: true, icon: I.dashboard }] },
+  { label: null, items: [
+    { to: '/', label: 'Dashboard', end: true, icon: I.dashboard },
+    { to: '/en-vivo', label: 'En vivo', icon: I.vivo, count: 'vivo' },
+  ] },
   { label: 'Taller', items: [
     { to: '/reparaciones', label: 'Reparaciones', icon: I.reparaciones, count: 'reparaciones' },
     { to: '/citas', label: 'Citas', icon: I.citas, count: 'citas' },
@@ -82,13 +86,14 @@ const MAS_PAGINAS = [
   { to: '/ajustes', label: 'Ajustes', icon: I.ajustes },
 ];
 
-const TITLES = { '/': 'Dashboard', '/trabajadores': 'Trabajadores', '/tareas': 'Tareas', '/equipo': 'Asistencia', '/reparaciones': 'Reparaciones', '/ventas': 'Ventas', '/facturas': 'Facturas', '/clientes': 'Clientes', '/ordenes': 'Órdenes', '/inventario': 'Inventario', '/citas': 'Citas', '/ajustes': 'Ajustes' };
+const TITLES = { '/': 'Dashboard', '/en-vivo': 'En vivo', '/trabajadores': 'Trabajadores', '/tareas': 'Tareas', '/equipo': 'Asistencia', '/reparaciones': 'Reparaciones', '/ventas': 'Ventas', '/facturas': 'Facturas', '/clientes': 'Clientes', '/ordenes': 'Órdenes', '/inventario': 'Inventario', '/citas': 'Citas', '/ajustes': 'Ajustes' };
 
 const COUNT_TITLE = {
   reparaciones: (n) => `${n} para atender (piezas que llegaron o equipos listos para entregar)`,
   citas: (n) => `${n} cita${n === 1 ? '' : 's'} hoy`,
   ordenes: (n) => `${n} pedido${n === 1 ? '' : 's'} por enviar`,
   inventario: (n) => `${n} producto${n === 1 ? '' : 's'} agotado${n === 1 ? '' : 's'}`,
+  vivo: (n) => `${n} persona${n === 1 ? '' : 's'} en tu página ahora mismo`,
 };
 
 function chicagoHoy() {
@@ -110,6 +115,7 @@ function useCounts(pathname) {
       t.status === 'listo' || (t.ship_tag === 'Delivered' && ['recibido', 'diagnostico'].includes(t.status))).length)).catch(() => {});
     api('/orders').then((d) => set('ordenes', (d.orders || []).filter((o) => o.ship_status === 'pendiente').length)).catch(() => {});
     api('/inventory').then((d) => set('inventario', (d.items || []).filter((i) => (Number(i.stock) || 0) <= 0).length)).catch(() => {});
+    api('/vivo').then((d) => set('vivo', (d.ahora || []).length)).catch(() => {});
     apiRoot('/api/appointments?date=' + chicagoHoy()).then((d) => set('citas', (d.citas || []).filter((c) =>
       !['atendida', 'cancelada'].includes(c.estado)).length)).catch(() => {});
   }, []);
@@ -125,6 +131,8 @@ function useCounts(pathname) {
 
 function Badge({ n, k }) {
   if (!n) return null;
+  // "En vivo": el numerito lleva un punto que late (no es un pendiente).
+  if (k === 'vivo') return <span className="nav-count nav-vivo" title={COUNT_TITLE.vivo(n)}><i aria-hidden="true" />{n > 99 ? '99+' : n}</span>;
   return <span className="nav-count" title={COUNT_TITLE[k] ? COUNT_TITLE[k](n) : undefined}>{n > 99 ? '99+' : n}</span>;
 }
 

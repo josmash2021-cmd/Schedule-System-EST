@@ -390,6 +390,17 @@ cambies estructura, flujos o convenciones.
   (MacBook/iPad nuevas, que llevan "Illustrative photo of the model."). Lo
   lee el catálogo nuevo del Administrador de ventas (feed programado
   diario). Detalle en MEMORIA.md §25.
+- **Visitas en vivo (2026-12-06):** `assets/vivo.js` (con `defer`, justo tras
+  `pixel.js`; en track.html tras i18n.js) en las 49 páginas: manda un pulso a
+  `POST /api/vivo` al abrir cada página (ruta SIN parámetros + título), cada
+  30 s a la vista, al cambiar el carrito, al pagar (`cart.js` →
+  `estVivo('pago')`), al comprar (`success.html` → `estVivo('compra', monto)`)
+  y al salir. Sin cookies ni datos personales (ids al azar en localStorage
+  `est_vivo_v`/`est_vivo_s`); el navegador donde se abre el panel no se cuenta
+  (`est_vivo_yo`, lo pone `App.jsx`). Alimenta la página "En vivo" del panel;
+  la política de privacidad lo explica. Página nueva = poner
+  `<script src="assets/vivo.js" defer></script>` tras pixel.js (`rehacer.py`
+  y `armar.py` ya lo ponen). Detalle en MEMORIA.md §27.
 - **Tras editar cualquier página/asset del sitio:** `node server/scripts/copy-frontend.js`
   (copia a `server/public/`, que va commiteada para Railway). Si agregas o
   renombras una página, actualiza también `htmlRoutes` en `server/index.js` y
@@ -432,6 +443,16 @@ cambies estructura, flujos o convenciones.
   email (o nombre si no hay email), con contacto de su factura más reciente,
   # de facturas, total comprado y última compra; buscador por
   nombre/correo/teléfono; vía `GET /x/s/customers`),
+  `EnVivo.jsx` (**En vivo**, como el Live View de Shopify — estilo A
+  "inmersivo oscuro" del dueño: página negra, globo de puntitos a todo el
+  fondo (`pages/vivo/Globo.jsx`, canvas a mano; tierra en `vivo/tierra.js`,
+  generada con `admin-app/scripts/generar-tierra.py`) y tarjetas de vidrio
+  oscuro a la izquierda; visitantes ahora en dorado, compras de hoy con arco
+  dorado desde la tienda; avisos en vivo; tocar a alguien = el globo vuela a
+  su ciudad; venta nueva = cámara que encuadra tienda y ciudad + cometa que
+  suelta chispas y estalla en polvo dorado + tarjetas que brillan con dígitos
+  que ruedan;
+  `GET /x/s/vivo` cada 5 s — ver MEMORIA.md §27),
   `Login.jsx`, `WorkerHome.jsx`/`WorkerApp.jsx` (app móvil del trabajador).
 - Componentes: `admin-app/src/components/` (`Layout.jsx`, `FormPage.jsx`,
   `BarChart.jsx` compartido, `RepairDetail.jsx`, `InventoryDetail.jsx`,
@@ -443,7 +464,7 @@ cambies estructura, flujos o convenciones.
   `sessionStorage['est_office_token']`.
 - Estilos: `admin-app/src/styles.css` (páginas blancas con pelotitas sutiles,
   tarjetas blancas con sombras 3D; shell y modales/login oscuros).
-- Rutas internas del panel: `admin-app/src/App.jsx` (`/`, `/trabajadores`,
+- Rutas internas del panel: `admin-app/src/App.jsx` (`/`, `/en-vivo`, `/trabajadores`,
   `/tareas`, `/equipo`, `/reparaciones`, `/ventas`, `/facturas`,
   `/clientes`, `/ordenes`,
   `/inventario`, `/citas`, `/ajustes`).
@@ -546,7 +567,12 @@ cambies estructura, flujos o convenciones.
   pinta ese punto de VERDE (#34c759, con pulso verde), p. ej. "Pequeño
   retraso, en camino"; bilingüe (cae al ES si falta el EN) y deja de
   mostrarse al entregarse),
-  `auth.js` (login viejo, sin frontend).
+  `auth.js` (login viejo, sin frontend), `vivo.js` (`POST /api/vivo`: pulso
+  de `assets/vivo.js` como text/plain, responde 204 siempre; ciudad de los
+  encabezados `x-vercel-ip-*`, sin IP; filtra robots y limita por IP; el mismo
+  archivo exporta el router del panel `GET /x/s/vivo`, solo admin; modelo
+  `server/models/vivo.js`, tablas `site_sessions` + `site_views`, se borran a
+  los 90 días).
 - **Correos transaccionales:** `server/lib/email.js`. Único proveedor:
   **Gmail SMTP con nodemailer** (env `GMAIL_USER` + `GMAIL_APP_PASSWORD` —
   contraseña de aplicación de Google) enviando desde
@@ -691,7 +717,7 @@ ventas usan la MISMA definición que `Sales.jsx` (3 fuentes). De arriba abajo:
   dueño). El único color fuera de negro/blanco/dorado es la flecha verde/roja.
 
 ### Menú del panel (`components/Layout.jsx`, 2026-11-26)
-- Agrupado: Dashboard · **Taller** (Reparaciones, Citas) · **Tienda** (Ventas,
+- Agrupado: Dashboard · **En vivo** (numerito dorado con punto que late = personas en la página ahora) · **Taller** (Reparaciones, Citas) · **Tienda** (Ventas,
   Órdenes, Inventario, Facturas, Clientes) · **Equipo** (Tareas,
   **Asistencia** = ruta `/equipo`, Trabajadores) · Ajustes. "Plano 3D" se
   quitó del menú (la Fase 6 sigue diferida).
@@ -745,7 +771,8 @@ menú ⋯; a lo ancho (`.content` máx. 1480px) con fechas fáciles.
   `FRECUENTE_MIN = 3`), `tar2-` Tareas (tablero 3 columnas, casilla redonda,
   "Empezar →"), `asi2-` Asistencia (tarjeta por trabajador + tabla de horas
   de la semana; `/time` solo trae 7 días → sin flechas de semana), `tra2-`
-  Trabajadores (tarjetas, interruptor Activo con confirm al desactivar).
+  Trabajadores (tarjetas, interruptor Activo con confirm al desactivar),
+  `viv-` En vivo (única página oscura del panel, a propósito).
 
 ## Verificación visual del panel (úsala SIEMPRE en cambios de UI)
 

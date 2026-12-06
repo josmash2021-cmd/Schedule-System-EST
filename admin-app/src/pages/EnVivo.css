@@ -1,0 +1,298 @@
+/* ============================================================
+   "En vivo" (prefijo viv-) — como el Live View de Shopify, estilo
+   "inmersivo oscuro" (opción A del dueño, 2026-12-06): toda la página
+   negra, el globo de fondo a todo lo ancho y las tarjetas de vidrio
+   oscuro flotando a la izquierda. Teléfono: el globo de orilla a orilla
+   arriba y las tarjetas debajo. Etiquetas solo texto de color; íconos sin
+   cuadro; todo entra y sale suave.
+   ============================================================ */
+.content:has(> .viv) { padding: 0; max-width: none; background: #060607; min-height: calc(100vh - 65px); }
+.viv { color: #f5f5f7; }
+
+.viv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.viv-head .ph-title { display: flex; align-items: center; gap: 12px; color: #fff; }
+.viv-head .ph-sub { color: #9a9aa3; transition: opacity 0.3s var(--ease); }
+.viv-err { font-size: 13px; color: #f87171; }
+
+/* Punto dorado que late (en vivo). */
+.viv-latido {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: var(--oro); box-shadow: 0 0 0 0 rgba(200, 162, 75, 0.55);
+  animation: vivLatido 2s ease-out infinite; margin-right: 7px; vertical-align: middle;
+}
+.viv-latido.grande { width: 11px; height: 11px; margin-right: 0; }
+@keyframes vivLatido {
+  0% { box-shadow: 0 0 0 0 rgba(200, 162, 75, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 9px rgba(200, 162, 75, 0); }
+}
+
+/* ---------- Distribución ---------- */
+/* PC: el globo ocupa toda la rejilla (fijo al bajar) y la cabeza y las
+   tarjetas van encima, en la columna izquierda. */
+.viv-grid {
+  display: grid; align-items: start;
+  grid-template-columns: 448px minmax(0, 1fr); grid-template-rows: auto 1fr;
+}
+.viv-mapa {
+  grid-column: 1 / -1; grid-row: 1 / -1; position: sticky; top: 65px; z-index: 0;
+  height: calc(100vh - 65px); min-height: 560px; overflow: hidden;
+}
+.viv-head { grid-column: 1; grid-row: 1; z-index: 1; padding: 22px 0 16px 28px; }
+.viv-col { grid-column: 1; grid-row: 2; z-index: 1; padding: 0 0 28px 28px; display: grid; gap: 14px; min-width: 0; }
+
+/* ---------- Globo ---------- */
+.viv-globo {
+  position: relative; width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(ellipse at 60% 48%, #18181d 0%, #0a0a0c 52%, #060607 100%);
+  user-select: none; -webkit-user-select: none;
+}
+.viv-lienzo { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.viv-lienzo:active { cursor: grabbing; }
+
+.viv-g-btns { position: absolute; top: 16px; right: 16px; display: flex; gap: 8px; }
+.viv-g-zoom { position: absolute; bottom: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; }
+.viv-g-btn {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); color: #f5f5f7;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.viv-g-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--oro); }
+.viv-g-btn:active { transform: scale(0.94); }
+.viv-g-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.viv-g-btn svg .dot { fill: currentColor; stroke: none; }
+
+.viv-g-ley {
+  position: absolute; left: 476px; bottom: 18px; display: flex; gap: 16px; flex-wrap: wrap;
+  font-size: 12.5px; color: #c9c9cf; pointer-events: none;
+}
+.viv-g-ley span { display: inline-flex; align-items: center; gap: 7px; }
+.viv-g-ley i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.viv-ley-vis { background: var(--oro); box-shadow: 0 0 0 3px rgba(200, 162, 75, 0.25); }
+.viv-ley-com { background: #fff; box-shadow: 0 0 0 2px var(--oro); }
+.viv-g-ley i.viv-ley-tie { width: 9px; height: 9px; border-radius: 1px; transform: rotate(45deg); background: var(--oro); }
+
+.viv-tip {
+  position: absolute; z-index: 2; pointer-events: none;
+  transform: translate(-50%, calc(-100% - 18px));
+  background: #fff; color: #111; border-radius: 12px; padding: 9px 13px; min-width: 160px; max-width: 280px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35); font-size: 13px; line-height: 1.4;
+  animation: vivTip 0.2s var(--ease);
+}
+.viv-tip::after {
+  content: ''; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; margin-left: -6px;
+  background: #fff; transform: rotate(45deg); border-radius: 2px;
+}
+.viv-tip-t { font-weight: 500; }
+.viv-tip-d { color: #6b6b73; white-space: pre-line; margin-top: 2px; font-size: 12.5px; }
+@keyframes vivTip { from { opacity: 0; transform: translate(-50%, calc(-100% - 10px)); } }
+
+/* ---------- Vidrio oscuro (tarjetas que flotan sobre el globo) ---------- */
+.viv-kpi, .viv-card {
+  background: rgba(20, 20, 25, 0.56); color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+.viv .card:hover { border-color: rgba(255, 255, 255, 0.16); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
+
+/* ---------- Tarjetas de número ---------- */
+.viv-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.viv-kpi {
+  border-radius: 16px; padding: 15px 17px 14px; min-width: 0; display: flex; flex-direction: column;
+  animation: fadeUp 0.55s var(--ease) backwards;
+  transition: border-color 0.8s var(--ease), box-shadow 0.8s var(--ease);
+}
+.viv-kpi:nth-child(2) { animation-delay: 0.06s; }
+.viv-kpi:nth-child(3) { animation-delay: 0.12s; }
+.viv-kpi:nth-child(4) { animation-delay: 0.18s; }
+/* Venta nueva: la tarjeta se enciende en dorado y se apaga despacio. */
+.viv-kpi.brilla {
+  border-color: rgba(200, 162, 75, 0.7);
+  box-shadow: 0 0 0 1px rgba(200, 162, 75, 0.35), 0 0 34px rgba(200, 162, 75, 0.28), 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.viv-kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.viv-kpi-k { font-size: 12.5px; color: #8e8e98; display: inline-flex; align-items: center; min-width: 0; }
+.viv-kpi-ico { width: 21px; height: 21px; color: #fff; flex: none; }
+.viv-kpi-v { font-size: 30px; letter-spacing: -0.03em; margin-top: 6px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.viv-kpi-sub { font-size: 12px; color: #8e8e98; margin-top: auto; padding-top: 6px; min-height: 26px; display: flex; align-items: flex-end; }
+
+/* Odómetro: los dígitos ruedan como contador mecánico, con orillas que se desvanecen. */
+.viv-odo { display: inline-flex; align-items: flex-start; position: relative; }
+.viv-odo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.viv-odo-d {
+  display: inline-block; height: 1.15em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+.viv-odo-col { display: flex; flex-direction: column; transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform; }
+.viv-odo-col span { display: block; height: 1.15em; line-height: 1.15em; text-align: center; }
+.viv-odo-s { display: inline-block; line-height: 1.15em; }
+
+/* Curva de las sesiones por hora */
+.viv-curva { position: relative; width: 100%; height: 26px; color: #fff; }
+.viv-curva svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.viv-curva-dot {
+  position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+  background: var(--oro); box-shadow: 0 0 0 3px rgba(200, 162, 75, 0.25);
+}
+
+/* Brillo de carga (en vez de la ruedita) */
+.viv-sk {
+  display: block; border-radius: 8px; max-width: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.11) 40%, rgba(255, 255, 255, 0.05) 60%);
+  background-size: 300% 100%; animation: vivSk 1.4s ease-in-out infinite;
+}
+.viv-sk-filas { display: grid; gap: 10px; }
+@keyframes vivSk { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* ---------- Tarjetas ---------- */
+.viv-card { padding: 18px 20px; }
+.viv-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 10px; color: #fff; }
+.viv-vacio { margin: 4px 0 2px; font-size: 13.5px; color: #8e8e98; }
+.viv-nota { margin: 2px 4px 8px; font-size: 12px; color: #8e8e98; line-height: 1.5; }
+
+/* Filas que entran abriéndose y salen cerrándose (sin brincos). */
+.viv-fila {
+  display: grid; grid-template-rows: 1fr; opacity: 1; transform: none;
+  transition: grid-template-rows 0.42s var(--ease), opacity 0.35s var(--ease), transform 0.42s var(--ease);
+}
+.viv-fila.entra { grid-template-rows: 0fr; opacity: 0; transform: translateY(-6px); }
+.viv-fila.sale { grid-template-rows: 0fr; opacity: 0; transform: translateX(10px); }
+.viv-fila-in { min-height: 0; overflow: hidden; }
+
+/* Ahora en tu página: tocar a alguien lleva el globo a su ciudad. */
+.viv-lista { display: grid; gap: 2px; }
+.viv-quien {
+  display: flex; gap: 12px; width: 100%; text-align: left; background: none; border: 0; margin: 0;
+  padding: 10px 10px; border-radius: 14px; font: inherit; color: inherit; cursor: pointer;
+  transition: background 0.3s var(--ease);
+}
+.viv-quien:hover, .viv-quien.luz { background: rgba(255, 255, 255, 0.06); }
+.viv-quien.luz .viv-q-lugar { color: var(--oro); }
+.viv-quien:focus-visible { outline: 2px solid var(--oro); outline-offset: 1px; }
+.viv-ap { width: 22px; height: 22px; color: #fff; flex: none; margin-top: 1px; }
+.viv-q-txt { display: block; min-width: 0; flex: 1; }
+.viv-q-1 { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.viv-q-lugar { font-size: 14.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s var(--ease); }
+.viv-q-dur { font-size: 12px; color: #8e8e98; white-space: nowrap; flex: none; }
+.viv-q-2 { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-top: 1px; }
+.viv-q-pag { font-size: 13.5px; color: #c9c9cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.viv-q-3 { display: block; font-size: 12px; color: #8e8e98; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viv-est { font-size: 13px; white-space: nowrap; flex: none; transition: color 0.3s var(--ease); }
+.viv-est.ok { color: #4ade80; }
+.viv-est.oro { color: var(--oro); }
+.viv-est.neg { color: #fff; }
+.viv-est.gris { color: #8e8e98; }
+
+/* Cómo compran hoy (embudo en columnas) */
+.viv-embudo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.viv-paso { display: flex; flex-direction: column; min-width: 0; }
+.viv-paso-k { font-size: 12px; color: #8e8e98; line-height: 1.3; min-height: 31px; }
+.viv-paso-v { font-size: 24px; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.viv-paso-p { font-size: 12px; color: #8e8e98; }
+.viv-paso-bar {
+  margin-top: 10px; height: 110px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); overflow: hidden;
+  display: flex; align-items: flex-end;
+}
+.viv-paso-bar i {
+  display: block; width: 100%; border-radius: 10px; background: linear-gradient(180deg, #ffffff, #b9b9c2);
+  transition: height 0.7s var(--ease); transform-origin: bottom; animation: barGrow 0.7s var(--ease) backwards;
+}
+.viv-paso:last-child .viv-paso-bar i { background: linear-gradient(180deg, #e6c878, var(--oro)); }
+
+/* Filas con barra */
+.viv-barras { display: grid; }
+.viv-barras .viv-fila-in { padding: 6px 0; }
+.viv-bar-txt { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; color: #c9c9cf; }
+.viv-bar-txt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.viv-bar-txt b { font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
+.viv-bar { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); margin-top: 6px; overflow: hidden; }
+.viv-bar i {
+  display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6f6f78, #ffffff);
+  transition: width 0.6s var(--ease); animation: miniGrow 0.6s var(--ease) backwards; transform-origin: left;
+}
+
+/* Dos partes de un total */
+.viv-dos { display: grid; gap: 16px; }
+.viv-partes-bar { height: 8px; border-radius: 99px; background: var(--oro); overflow: hidden; }
+.viv-partes-bar i { display: block; height: 100%; background: #fff; border-radius: 99px 0 0 99px; transition: width 0.6s var(--ease); }
+.viv-partes-txt { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: #c9c9cf; }
+.viv-partes-txt span { display: inline-flex; align-items: center; gap: 6px; }
+.viv-partes-txt b { font-weight: 500; color: #fff; }
+.viv-partes-txt em { font-style: normal; color: #8e8e98; font-size: 12px; }
+.viv-partes-txt i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.viv-p-a { background: #fff; }
+.viv-p-b { background: var(--oro); }
+
+/* ---------- Avisos en vivo (sobre el globo) ---------- */
+.viv-avisos {
+  position: absolute; top: 18px; left: 476px; z-index: 3; width: min(340px, calc(100% - 110px));
+  display: grid; pointer-events: none;
+}
+.viv-aviso-f {
+  display: grid; grid-template-rows: 1fr; opacity: 1; transform: none;
+  transition: grid-template-rows 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s var(--ease), transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.viv-aviso-f.entra { grid-template-rows: 0fr; opacity: 0; transform: translateY(-14px) scale(0.94); }
+/* Si llegan varios juntos, entran uno tras otro. */
+.viv-aviso-f:nth-child(2) { transition-delay: 0.1s; }
+.viv-aviso-f:nth-child(3) { transition-delay: 0.2s; }
+.viv-aviso-f.sale { grid-template-rows: 0fr; opacity: 0; transform: translateX(-18px); }
+.viv-aviso-in { min-height: 0; overflow: hidden; }
+.viv-aviso {
+  display: flex; gap: 11px; align-items: flex-start; margin-bottom: 8px; padding: 11px 15px;
+  border-radius: 16px; background: rgba(24, 24, 29, 0.72); color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+/* La venta resalta: filo dorado y un brillo que la recorre una vez. */
+.viv-aviso.compra {
+  position: relative; overflow: hidden; border-color: rgba(200, 162, 75, 0.65);
+  box-shadow: 0 0 0 1px rgba(200, 162, 75, 0.25), 0 0 30px rgba(200, 162, 75, 0.22), 0 14px 30px rgba(0, 0, 0, 0.3);
+}
+.viv-aviso.compra::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 190, 0.22), transparent);
+  transform: translateX(-120%); animation: vivBrilloVenta 1.6s var(--ease) 0.35s 1 both;
+}
+@keyframes vivBrilloVenta { to { transform: translateX(260%); } }
+.viv-av-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: var(--oro); }
+.viv-av-dot.carrito { background: #fff; }
+.viv-av-dot.pago { background: var(--oro); box-shadow: 0 0 0 3px rgba(200, 162, 75, 0.3); }
+.viv-av-dot.compra { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25); }
+.viv-av-txt { min-width: 0; }
+.viv-av-txt b { display: block; font-weight: 500; font-size: 13.5px; line-height: 1.35; }
+.viv-av-txt span { display: block; font-size: 12px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Pantallas medianas y teléfono ---------- */
+@media (max-width: 1180px) {
+  .viv-grid { grid-template-columns: 400px minmax(0, 1fr); }
+  .viv-g-ley, .viv-avisos { left: 428px; }
+}
+@media (max-width: 900px) {
+  /* Una columna: cabeza, globo de orilla a orilla y las tarjetas debajo. */
+  .viv-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .viv-head { grid-column: 1; grid-row: 1; padding: 16px 16px 4px; }
+  .viv-mapa { grid-column: 1; grid-row: 2; position: relative; top: 0; height: clamp(340px, 58vh, 520px); min-height: 0; }
+  .viv-col { grid-column: 1; grid-row: 3; padding: 0 14px calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .viv-g-ley { left: 14px; }
+  .viv-avisos { top: 12px; left: 12px; width: min(300px, calc(100% - 70px)); }
+}
+@media (max-width: 560px) {
+  .viv-mapa { height: clamp(320px, 54vh, 440px); }
+  .viv-kpis { gap: 10px; }
+  .viv-kpi { padding: 13px 14px 12px; border-radius: 14px; }
+  .viv-kpi-v { font-size: 25px; }
+  .viv-card { padding: 16px; }
+  .viv-paso-bar { height: 90px; }
+  .viv-paso-v { font-size: 21px; }
+  .viv-g-ley { left: 14px; bottom: 14px; gap: 12px; font-size: 12px; }
+  .viv-g-btns { top: 12px; right: 12px; }
+  .viv-g-zoom { bottom: 12px; right: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viv-latido, .viv-sk, .viv-aviso.compra::after { animation: none; }
+  .viv-odo-col { transition: none; }
+  .viv-fila, .viv-aviso-f, .viv-kpi, .viv-bar i, .viv-partes-bar i, .viv-paso-bar i { transition: none; animation: none; }
+}

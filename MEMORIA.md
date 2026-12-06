@@ -1862,3 +1862,72 @@ comandos); aquí solo se anota lo que afecta a este proyecto.
 - **Dos catálogos, dos inventarios:** nada se sincroniza solo. Un equipo
   vendido en Shopify no se descuenta aquí ni al revés.
 
+## 27. Página "En vivo" del panel (como el Live View de Shopify) — 2026-12-06
+
+El dueño pidió ver en el panel quién visita la página "justo ahora", como el
+Live View de Shopify. Se armó propio (sin Shopify ni Google Analytics) y,
+entre 3 estilos de muestra, eligió el **A "inmersivo oscuro"**.
+
+- **Página pública → servidor:** `assets/vivo.js` manda pulsos chiquitos con
+  `sendBeacon` (text/plain, sin preflight) a `POST /api/vivo`
+  (`server/routes/vivo.js`): `ver` (ruta sin parámetros + `h1`/título; en la
+  1a página de la sesión también el sitio de donde llegó y `utm_source`),
+  `sigo` (cada 30 s solo con la pestaña a la vista y al cambiar
+  `est_cart`), `pago`, `compra` (con monto) y `salir` (pagehide). Sesión = 30
+  min sin actividad (`est_vivo_s`); visitante = `est_vivo_v` (si se crea, la
+  sesión es "primera vez"). No corre en `/x/*`, con `navigator.webdriver` ni
+  en el navegador del dueño (`est_vivo_yo`, lo pone el panel al entrar: mismo
+  dominio por el rewrite de Vercel).
+- **Servidor:** responde 204 siempre y nunca hace esperar a la página.
+  Descarta robots por user-agent (OJO: Chrome headless manda el `salir` con
+  "HeadlessChrome" y se descarta — en pruebas locales no aparece, es normal),
+  limita 90 pulsos/min y 40 sesiones nuevas/h por IP. Ciudad, región, país y
+  lat/lon salen de los encabezados que pone Vercel (`x-vercel-ip-city`
+  codificada, `-country-region`, `-country`, `-latitude`, `-longitude`); la
+  IP NO se guarda. Sin Vercel delante (local o `www` directo a Railway) queda
+  "Ubicación desconocida" y sin punto en el globo. **Verificar tras el primer
+  deploy que llegue la ciudad.** Fuente: `utm_source`/sitio anterior/
+  navegador de Instagram o Facebook (FBAN/FBAV/Instagram en el UA).
+- **Base:** `site_sessions` (una fila por sesión: ciudad, aparato, sistema,
+  fuente, landing, página actual, páginas, carrito, pagando, compró, monto) y
+  `site_views` (una por página vista, para "Lo más visto"). Día = fecha de
+  inicio en hora de Chicago. Se borran a los 90 días (al arrancar + cada
+  12 h). "Ahora" = pulso en los últimos 2 min y sin `salir` (o con `salir`
+  hace menos de 8 s: así cambiar de página no hace parpadear a nadie).
+- **Panel (`EnVivo.jsx`, prefijo `viv-`):** `GET /x/s/vivo` cada 5 s (pausa
+  con la pestaña oculta) + ventas de hoy con la MISMA definición que Ventas y
+  el Dashboard (se recargan cada minuto y AL INSTANTE si llega una venta).
+  Página negra (única oscura del panel, decisión del dueño): el globo ocupa
+  todo el fondo (sticky) y las tarjetas de vidrio oscuro flotan a la
+  izquierda (`margenIzq` 300 corre el globo a la derecha). 4 números
+  (visitantes ahora, ventas de hoy, sesiones con curva por hora, compras web),
+  "Ahora en tu página" (tocar = el globo vuela a su ciudad y la ilumina),
+  "Cómo compran hoy" (visitaron → carrito → pagar → compraron), por ciudad,
+  de dónde llegan, nuevos/recurrentes, teléfono/computadora, lo más visto.
+  Avisos en vivo sobre el globo (máx. 3, se van a los 7 s) comparando cada
+  lectura con la anterior. **Venta nueva ("lluvia de chispas", opción 5 del
+  dueño entre 6 animaciones probadas):** aviso con filo dorado y un brillo;
+  "Ventas de hoy" y "Compras web" se encienden en dorado y sus dígitos ruedan
+  como odómetro (`Odometro`); la cámara encuadra la tienda (3659 Lorna Rd,
+  `TIENDA` en EnVivo.jsx) y la ciudad, un cometa viaja por el arco soltando
+  chispas doradas y al llegar estalla en polvo dorado (partículas en
+  pixeles de pantalla, máx. 420, luz aditiva "lighter"); la marca aparece con
+  rebote y la cámara vuelve. Las compras que ya estaban al abrir la página
+  NO hacen el estreno (solo entran). Todo entra y sale suave
+  (`useListaSuave`, `Num`, `Odometro`); `prefers-reduced-motion` lo deja
+  quieto.
+- **Globo (`pages/vivo/Globo.jsx`):** canvas a mano (sin librerías),
+  proyección ortográfica, ~6,000 puntitos de una malla hexagonal de 1.5°
+  (`tierra.js`: bits en base64, generado por `admin-app/scripts/
+  generar-tierra.py` desde Natural Earth 1:50m, dominio público). Arrastrar
+  con inercia, rueda/+/− para acercar, Centrar, pantalla completa; si nadie
+  lo toca 7 s se mece ±9°. Los puntitos crecen máx. 3 px al acercar.
+- **Pruebas:** `admin-app/.visual-test/vivo.cjs` (local) captura PC,
+  teléfono, avisos, foco, venta nueva en 3 momentos y carga.
+  `vivo-video.cjs` graba videos a 60 cuadros/s: corre la página en CÁMARA
+  LENTA (reloj de JS parcheado + `Animation.setPlaybackRate` a 1/4) mientras
+  el screencast de Chrome guarda cuadros, y luego se arma el MP4 tomando 60
+  cuadros por segundo de tiempo de la página (ffmpeg de `imageio-ffmpeg`,
+  instalado aparte, no es dependencia del proyecto). `run.cjs` ya espera 10 páginas en "Más" (En vivo primero).
+- **Privacidad:** `privacy.html` (vía `contenido.py`, fecha propia 6 dic.)
+  explica las "Estadísticas de visitas (nuestras)" y el número al azar.

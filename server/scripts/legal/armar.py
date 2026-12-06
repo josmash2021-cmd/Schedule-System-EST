@@ -91,6 +91,7 @@ def pagina(doc):
     o.append('    <link rel="stylesheet" href="assets/legal.css">\n')
     o.append('    <script src="assets/i18n.js"></script>\n')
     o.append('    <script src="assets/pixel.js"></script>\n')
+    o.append('    <script src="assets/vivo.js" defer></script>\n')
     o.append('    <script src="assets/navidad.js"></script>\n')
     o.append('    <link rel="stylesheet" href="assets/pie.css">\n')
     o.append('</head>\n<body class="fondo-negro">\n')

@@ -14,6 +14,7 @@ import Inventory from './pages/Inventory.jsx';
 import Invoices from './pages/Invoices.jsx';
 import Customers from './pages/Customers.jsx';
 import Orders from './pages/Orders.jsx';
+import EnVivo from './pages/EnVivo.jsx';
 import WorkerApp from './pages/WorkerApp.jsx';
 
 export default function App() {
@@ -31,10 +32,15 @@ export default function App() {
   // Los trabajadores tienen su propia app móvil (reloj + tareas).
   if (user.role !== 'admin') return <WorkerApp />;
 
+  // El dueño no se cuenta en "En vivo" cuando abre su propia página desde
+  // este navegador (assets/vivo.js lee esta marca; mismo dominio vía Vercel).
+  try { localStorage.setItem('est_vivo_yo', '1'); } catch (_) { /* sin storage */ }
+
   return (
     <Layout>
       <Routes>
         <Route path="/" element={<Dashboard />} />
+        <Route path="/en-vivo" element={<EnVivo />} />
         <Route path="/trabajadores" element={<Workers />} />
         <Route path="/tareas" element={<Tasks />} />
         <Route path="/equipo" element={<Team />} />

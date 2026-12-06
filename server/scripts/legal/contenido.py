@@ -290,7 +290,7 @@ SERVICIO = {
 PRIVACIDAD = {
     'archivo': 'privacy.html', 'ruta': '/privacy',
     'titulo': ('Política de privacidad', 'Privacy Policy'),
-    'fecha': ('Última actualización: 5 de diciembre de 2026', 'Last updated: December 5, 2026'),
+    'fecha': ('Última actualización: 6 de diciembre de 2026', 'Last updated: December 6, 2026'),  # + estadísticas de visitas propias
     'meta': ('Política de privacidad de ElectronicST: qué datos recogemos, para qué, con quién los compartimos y cómo pedir verlos o borrarlos.',
              'ElectronicST privacy policy: what data we collect, why, who we share it with and how to ask to see or delete it.'),
     'intro': ('Aquí te explicamos qué datos recogemos, para qué los usamos, con quién los compartimos y cómo puedes pedirnos verlos o borrarlos.',
@@ -329,10 +329,13 @@ PRIVACIDAD = {
             ('ul', [
                 ('tu carrito y el código de descuento que pusiste;', 'your cart and the discount code you entered;'),
                 ('la conversación del chat, por 24 horas, para que siga si cambias de página;', 'the chat conversation, for 24 hours, so it continues if you change pages;'),
-                ('si ya viste el saludo del chat en esta visita.', 'whether you’ve already seen the chat greeting during this visit.'),
+                ('si ya viste el saludo del chat en esta visita;', 'whether you’ve already seen the chat greeting during this visit;'),
+                ('un número al azar que no dice quién eres, para contar tus visitas en nuestras estadísticas.', 'a random number that doesn’t say who you are, to count your visits in our statistics.'),
             ]),
             ('p', 'Puedes borrarlo cuando quieras desde los ajustes de tu navegador. Cuando pagas, Stripe y PayPal pueden usar sus propias cookies para procesar el pago y evitar fraudes.',
                   'You can clear it anytime in your browser settings. When you pay, Stripe and PayPal may use their own cookies to process the payment and prevent fraud.'),
+            ('p', '<b>Estadísticas de visitas (nuestras).</b> Para saber cuánta gente visita la página y qué le interesa, la página le avisa a nuestro propio servidor qué página ves, si tienes algo en el carrito, si empiezas a pagar o compras, qué tipo de aparato usas, de qué sitio llegaste y la ciudad aproximada de tu conexión. No guardamos tu dirección IP, tu nombre ni tus datos de contacto, no se comparte con nadie y se borra a los 90 días.',
+                  '<b>Visit statistics (our own).</b> To know how many people visit the website and what they’re interested in, the website tells our own server which page you’re viewing, whether you have something in your cart, start checkout or buy, what kind of device you use, which site you came from and the approximate city of your connection. We don’t store your IP address, your name or your contact details, it isn’t shared with anyone, and it’s deleted after 90 days.'),
             ('p', '<b>Píxel de Meta.</b> Para saber si nuestros anuncios en Facebook e Instagram funcionan y mostrárselos a quien le pueden interesar, la página usa el píxel de Meta. Pone cookies de Meta y le avisa a Meta cuando visitas una página, ves un equipo, lo agregas al carrito, empiezas a pagar, compras (con el monto y los productos), haces una cita o tocas WhatsApp, mensaje o llamar, junto con datos técnicos como tu dirección IP y tu navegador. Cuando compras, nuestro servidor también le avisa a Meta de esa compra con esos mismos datos (monto, productos, IP, navegador y las cookies del píxel), para que se cuente aunque tu navegador bloquee el píxel; si lo apagaste, tampoco lo hace. No le mandamos tu nombre, tu correo, tu teléfono ni tu dirección, y no se usa en la página de seguimiento de tu pedido. Meta usa esa información según su propia política de privacidad y puede usarla para mejorar sus anuncios.',
                   '<b>Meta pixel.</b> To learn whether our ads on Facebook and Instagram work and to show them to people who may be interested, the website uses the Meta pixel. It sets Meta cookies and tells Meta when you visit a page, view a device, add it to your cart, start checkout, buy (with the amount and the products), book an appointment or tap WhatsApp, text or call, along with technical data such as your IP address and browser. When you buy, our server also tells Meta about that purchase with the same data (amount, products, IP, browser and the pixel cookies), so it’s counted even if your browser blocks the pixel; if you turned the pixel off, it doesn’t. We don’t send it your name, email, phone number or address, and it isn’t used on your order tracking page. Meta uses that information under its own privacy policy and may use it to improve its ads.'),
             ('p', 'Para no participar: <a href="#" class="lg-px" data-px-opt>No compartir mis visitas con Meta</a> (se guarda en este navegador). También respetamos la señal <i>Global Privacy Control</i> de tu navegador, y puedes bloquear las cookies de terceros o cambiar tus preferencias de anuncios en Facebook o Instagram.',
@@ -345,6 +348,7 @@ PRIVACIDAD = {
                 ('Para contestarte en el chat, por WhatsApp, Instagram, mensaje o correo.', 'To reply to you in the chat, on WhatsApp, Instagram, by text or email.'),
                 ('Para atender garantías, devoluciones y reclamos.', 'To handle warranties, returns and claims.'),
                 ('Para evitar fraudes y abusos y proteger la página.', 'To prevent fraud and abuse and protect the website.'),
+                ('Para saber cuánta gente visita la página y mejorarla (estadísticas propias, sin datos personales).', 'To know how many people visit the website and improve it (our own statistics, without personal data).'),
                 ('Para medir y mostrar nuestros anuncios en Facebook e Instagram (píxel de Meta; puedes apagarlo).', 'To measure and show our ads on Facebook and Instagram (Meta pixel; you can turn it off).'),
                 ('Para cumplir con impuestos, contabilidad y otras leyes.', 'To comply with tax, accounting and other legal requirements.'),
             ]),

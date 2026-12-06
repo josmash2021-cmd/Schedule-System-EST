@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="assets/navidad.css">
     <script src="assets/i18n.js"></script>
     <script src="assets/pixel.js"></script>
+    <script src="assets/vivo.js" defer></script>
     <script src="assets/navidad.js"></script>
     <link rel="stylesheet" href="assets/pie.css">
 </head>
@@ -144,6 +145,8 @@
                 var clave = 'est_px_compra_' + pagoId;
                 var ya = false;
                 try { ya = !!sessionStorage.getItem(clave); } catch (e) {}
+                // Página "En vivo" del panel (assets/vivo.js): compró, con el monto.
+                if (window.estVivo && !ya) window.estVivo('compra', (Number(d.amount_total) || 0) / 100);
                 if (window.estPixel && !ya) {
                     window.estPixel('Purchase', {
                         value: (Number(d.amount_total) || 0) / 100,

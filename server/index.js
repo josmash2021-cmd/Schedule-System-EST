@@ -30,6 +30,7 @@ const adminInvoicesRouter = require('./routes/adminInvoices');
 const adminCustomersRouter = require('./routes/adminCustomers');
 const adminDemoDataRouter = require('./routes/adminDemoData'); // limpieza de datos demo
 const adminSettingsRouter = require('./routes/adminSettings'); // ajustes del negocio (oficinas de paquetería)
+const vivoRouters = require('./routes/vivo'); // página "En vivo": visitas de la página ahora mismo
 
 const app = express();
 
@@ -205,6 +206,8 @@ app.use('/api/paypal', paypalRouter);
 app.use('/api/track', trackRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/checkout', checkoutRouter);
+// Pulso de las visitas (assets/vivo.js) para la página "En vivo" del panel.
+app.use('/api/vivo', vivoRouters.publico);
 
 // ===== Panel de back-office (rutas ofuscadas bajo /x/*) =====
 // Assets compilados del panel (JS/CSS). Sin índice de directorio.
@@ -236,6 +239,7 @@ app.use('/x/s/invoices', adminInvoicesRouter);
 app.use('/x/s/customers', adminCustomersRouter);
 app.use('/x/s/demo-data', adminDemoDataRouter); // solo consulta/borra los datos demo
 app.use('/x/s/settings', adminSettingsRouter);
+app.use('/x/s/vivo', vivoRouters.panel);
 
 // Entrada del panel tras el slug secreto. Slug incorrecto → next() → 404 por
 // defecto, idéntico a cualquier ruta desconocida (sin pistas). El bundle es

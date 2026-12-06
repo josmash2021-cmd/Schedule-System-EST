@@ -48,8 +48,10 @@
             value: Number(item.price) || 0, currency: 'USD'
         });
     }
-    // Píxel de Meta: empezó a pagar (tarjeta o PayPal).
+    // Píxel de Meta: empezó a pagar (tarjeta o PayPal). También avisa a la
+    // página "En vivo" del panel (assets/vivo.js).
     function pixelPagar(via) {
+        if (window.estVivo) window.estVivo('pago');
         if (!window.estPixel) return;
         var items = getCart();
         window.estPixel('InitiateCheckout', {

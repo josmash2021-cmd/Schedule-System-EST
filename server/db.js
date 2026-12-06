@@ -394,6 +394,53 @@ async function initDb() {
       );
     `);
 
+    // ----- Visitas de la página en vivo (página "En vivo" del panel) -----
+    // Una fila por sesión (30 min sin actividad = sesión nueva) y una por
+    // página vista. Sin IP ni datos de contacto: solo ciudad aproximada (la
+    // que manda Vercel), aparato, de dónde llegó y qué hizo (carrito, pagar,
+    // compró). Se borran solas a los 90 días (models/vivo.js).
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS site_sessions (
+        sid           TEXT PRIMARY KEY,
+        vid           TEXT NOT NULL,
+        dia           DATE NOT NULL,
+        nuevo         BOOLEAN NOT NULL DEFAULT false,
+        started_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_seen     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        salio_at      TIMESTAMPTZ,
+        pais          TEXT,
+        region        TEXT,
+        ciudad        TEXT,
+        lat           NUMERIC(8,4),
+        lon           NUMERIC(8,4),
+        aparato       TEXT,
+        sistema       TEXT,
+        fuente        TEXT,
+        landing       TEXT,
+        path          TEXT,
+        titulo        TEXT,
+        paginas       INTEGER NOT NULL DEFAULT 0,
+        carrito_n     INTEGER NOT NULL DEFAULT 0,
+        carrito_total NUMERIC(10,2) NOT NULL DEFAULT 0,
+        pagando       BOOLEAN NOT NULL DEFAULT false,
+        compro        BOOLEAN NOT NULL DEFAULT false,
+        compra_total  NUMERIC(10,2) NOT NULL DEFAULT 0
+      );
+    `);
+    await client.query(`CREATE INDEX IF NOT EXISTS site_sessions_dia_idx ON site_sessions (dia);`);
+    await client.query(`CREATE INDEX IF NOT EXISTS site_sessions_seen_idx ON site_sessions (last_seen);`);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS site_views (
+        id     BIGSERIAL PRIMARY KEY,
+        sid    TEXT NOT NULL,
+        dia    DATE NOT NULL,
+        path   TEXT NOT NULL,
+        titulo TEXT,
+        at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+    await client.query(`CREATE INDEX IF NOT EXISTS site_views_dia_idx ON site_views (dia);`);
+
     // ----- Facturas (Bill of Sale) -----
     // Una factura puede nacer de una venta de mostrador (sale_id), de una
     // reparación entregada (repair_id) o de ambos. Los textos se guardan como
