@@ -159,6 +159,10 @@ MODELOS = [
         'description_en': '14-inch 2026 MacBook Pro with the PROLED XDR display: a tandem OLED panel with Touch, up to 2000 nits of brightness, and 120 Hz ProMotion. It runs the Apple M5 Pro chip with a 15-core CPU and 16-core GPU, 24 GB of unified memory, and a 1 TB SSD. It adds three Thunderbolt 5 ports, HDMI, an SDXC slot, MagSafe, Wi-Fi 7, Bluetooth 6, a 12 MP Center Stage camera, six speakers, and Touch ID.',
         'source': 'https://www.apple.com/newsroom/2026/10/apple-unveils-groundbreaking-macbook-pro-with-proled-xdr-display/',
         'image_source': 'assets/img/product-viewer/hero.avif', 'fondo': (0, 0, 0),
+        'fotos_extra': [
+            {'source': 'assets/img/product-viewer/touch-poster.avif', 'alt': 'Una mano toca la pantalla táctil de la MacBook Pro', 'alt_en': 'A hand touching the MacBook Pro Touch display'},
+            {'source': 'assets/img/product-viewer/connectivity.avif', 'alt': 'Puertos de la MacBook Pro: MagSafe, Thunderbolt 5, HDMI y SDXC', 'alt_en': 'MacBook Pro ports: MagSafe, Thunderbolt 5, HDMI, and SDXC'},
+        ],
     },
     {
         'slug': 'macbook-pro-16-touch-2026', 'year': 2026, 'name': 'MacBook Pro 16" M5 Pro Touch 2026',
@@ -171,6 +175,10 @@ MODELOS = [
         'description_en': '16-inch 2026 MacBook Pro with a 16.3-inch PROLED XDR display: a tandem OLED panel with Touch, up to 2000 nits of brightness, and 120 Hz ProMotion. It runs the Apple M5 Pro chip with an 18-core CPU and 20-core GPU, 24 GB of unified memory, and a 1 TB SSD. It adds three Thunderbolt 5 ports, HDMI, an SDXC slot, MagSafe, Wi-Fi 7, Bluetooth 6, a 12 MP Center Stage camera, six speakers, and Touch ID.',
         'source': 'https://www.apple.com/newsroom/2026/10/apple-unveils-groundbreaking-macbook-pro-with-proled-xdr-display/',
         'image_source': 'assets/img/product-viewer/hero.avif', 'fondo': (0, 0, 0),
+        'fotos_extra': [
+            {'source': 'assets/img/product-viewer/touch-poster.avif', 'alt': 'Una mano toca la pantalla táctil de la MacBook Pro', 'alt_en': 'A hand touching the MacBook Pro Touch display'},
+            {'source': 'assets/img/product-viewer/connectivity.avif', 'alt': 'Puertos de la MacBook Pro: MagSafe, Thunderbolt 5, HDMI y SDXC', 'alt_en': 'MacBook Pro ports: MagSafe, Thunderbolt 5, HDMI, and SDXC'},
+        ],
     },
     {
         'slug': 'macbook-pro-2026', 'year': 2026, 'name': 'MacBook Pro 14" M6 2026',
@@ -202,6 +210,29 @@ def money(value):
 
 def img_path(model):
     return 'assets/img/macbooks/' + model['slug'] + '.jpg'
+
+
+def img_extra(model, n):
+    return 'assets/img/macbooks/' + model['slug'] + '-' + str(n) + '.jpg'
+
+
+def foto_extra(origen, salida, fondo):
+    """Foto ancha del visor → 1200x1200: se ajusta al ancho y se funde arriba y abajo con el fondo."""
+    from PIL import Image
+    src = Image.open(origen).convert('RGB')
+    alto = round(src.height * 1200 / src.width)
+    src = src.resize((1200, alto), Image.Resampling.LANCZOS)
+    canvas = Image.new('RGB', (1200, 1200), tuple(fondo))
+    mascara = Image.new('L', (1200, alto), 255)
+    px = mascara.load()
+    borde = 70
+    for y in range(borde):
+        v = round(255 * y / borde)
+        for x in range(1200):
+            px[x, y] = v
+            px[x, alto - 1 - y] = v
+    canvas.paste(src, (0, (1200 - alto) // 2), mascara)
+    canvas.save(salida, 'JPEG', quality=89, optimize=True, progressive=True)
 
 
 def specs(model):
@@ -259,6 +290,9 @@ def descargar_imagenes(solo=None):
         salida = os.path.join(destino, model['slug'] + '.jpg')
         canvas.convert('RGB').save(salida, 'JPEG', quality=89, optimize=True, progressive=True)
         print('foto', model['slug'], '1200x1200')
+        for n, extra in enumerate(model.get('fotos_extra', []), start=2):
+            foto_extra(os.path.join(ROOT, extra['source']), os.path.join(ROOT, img_extra(model, n)), fondo_lienzo)
+            print('foto', model['slug'] + '-' + str(n), '1200x1200')
 
 
 def pagina(model, plantilla, confianza):
@@ -286,6 +320,11 @@ def pagina(model, plantilla, confianza):
     for prop, value in replacements.items():
         attr = 'property' if prop.startswith('og:') else 'name'
         head = re.sub(r'<meta ' + attr + '="' + re.escape(prop) + r'"[^>]*>', f'<meta {attr}="{prop}" content="{e(value)}">', head, count=1)
+
+    extras = ''.join(
+        f'''
+                            <figure class="pp-slide"><img draggable="false" src="{img_extra(model, n)}" alt="{e(x['alt'])}" data-en-alt="{e(x['alt_en'])}" loading="lazy" width="1200" height="1200"></figure>'''
+        for n, x in enumerate(model.get('fotos_extra', []), start=2))
 
     opciones = []
     for i, (cond, cond_en, _) in enumerate(CONDICIONES):
@@ -316,7 +355,7 @@ def pagina(model, plantilla, confianza):
                     <div class="pp-foto">
                         <span class="card-badge" data-en="Available">Disponible</span>
                         <div class="pp-pista" id="ppPista" tabindex="0" aria-label="Fotos del equipo" data-en-aria="Device photos">
-                            <figure class="pp-slide"><img style="view-transition-name: prod-{slug}; view-transition-class: producto" draggable="false" src="{img}" alt="Imagen ilustrativa de {e(name)}" data-en-alt="Illustrative image of {e(name)}" fetchpriority="high" width="1200" height="1200"></figure>
+                            <figure class="pp-slide"><img style="view-transition-name: prod-{slug}; view-transition-class: producto" draggable="false" src="{img}" alt="Imagen ilustrativa de {e(name)}" data-en-alt="Illustrative image of {e(name)}" fetchpriority="high" width="1200" height="1200"></figure>{extras}
                         </div>
                         <div class="pp-puntos" id="ppPuntos" aria-hidden="true"></div>
                     </div>
@@ -506,6 +545,9 @@ def main():
     for model in MODELOS:
         if not os.path.exists(os.path.join(ROOT, img_path(model))):
             raise FileNotFoundError('Falta ' + img_path(model) + '; ejecuta con --imagenes')
+        for n, _ in enumerate(model.get('fotos_extra', []), start=2):
+            if not os.path.exists(os.path.join(ROOT, img_extra(model, n))):
+                raise FileNotFoundError('Falta ' + img_extra(model, n) + '; ejecuta con --imagenes=' + model['slug'])
 
     with open(os.path.join(ROOT, 'macbook-pro-2020.html'), encoding='utf-8') as f:
         plantilla = f.read()
