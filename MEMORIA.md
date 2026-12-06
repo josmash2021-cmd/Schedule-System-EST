@@ -1796,4 +1796,20 @@ política de privacidad prometía "no usamos cookies de publicidad" y aprobó
   leer el píxel (GET → "Missing Permission"), pero sí mandar eventos (un
   POST sin `event_name` responde "event_name is required" = autorizado, y
   no registra nada).
+- **Feed del catálogo (mismo día):** el anuncio de catálogo mostraba
+  productos viejos de un catálogo de Shopify. Se creó
+  `GET /api/meta/catalogo.csv` (`server/routes/metaFeed.js`, montado en
+  `/api/meta`; por Vercel pasa con el rewrite `/api/*`). Columnas: id, title
+  ("Nombre (Condición)"), description (descEn + condición + garantía de 30
+  días + envío; "Illustrative photo of the model." en las fotos de
+  `assets/img/macbooks|ipads/`), availability, condition (`used`, `new` si la
+  condición es Nuevo), price ("950.00 USD"), link (página), image_link,
+  brand (por el nombre), item_group_id (página), product_type (por
+  `data-cat`). Solo ids con tarjeta en `/products` (lee
+  `server/public/products.html`, 5 min en memoria) y foto existente.
+  `?fotos=reales` = sin fotos de Apple (11 renglones hoy vs 83).
+  OJO (hallazgo): `hp-15-pentium` está en `/products` y aparece disponible
+  (sin sku en inventario) pero NO está en `server/catalog.js`: el pago en
+  línea lo rechaza. `hp-15-i5-13`, `ipad-10-2022` e `ipad-air-1` tampoco
+  están en el catálogo, pero tienen stock 0 (salen como vendidos).
 

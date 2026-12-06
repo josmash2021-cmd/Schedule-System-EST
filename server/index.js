@@ -7,6 +7,7 @@ const { initDb } = require('./db');
 const slotsRouter = require('./routes/slots');
 const appointmentsRouter = require('./routes/appointments');
 const stockRouter = require('./routes/publicStock');
+const metaFeedRouter = require('./routes/metaFeed');
 const paypalRouter = require('./routes/paypal');
 const trackRouter = require('./routes/track');
 const authRouter = require('./routes/auth');
@@ -194,6 +195,8 @@ app.get('/bot-qr.png', async (req, res) => {
 app.use('/api/slots', slotsRouter);
 app.use('/api/appointments', appointmentsRouter);
 app.use('/api/stock', stockRouter);
+// Feed de productos para el catálogo de Meta (Facebook/Instagram).
+app.use('/api/meta', metaFeedRouter);
 // Pagos con PayPal / PayPal Credit (alternativa al checkout de Stripe).
 app.use('/api/paypal', paypalRouter);
 // Seguimiento público de pedidos (link secreto que recibe el cliente).

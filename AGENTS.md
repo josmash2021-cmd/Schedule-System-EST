@@ -373,8 +373,15 @@ cambies estructura, flujos o convenciones.
   del panel y captura de PayPal) con el MISMO `eventID` que el píxel; solo
   monto, productos, IP, navegador y cookies `_fbp/_fbc` (guardadas al
   empezar a pagar en la metadata de Stripe `px_*` o en la cotización de
-  PayPal); `nopx`/`Sec-GPC` → `px_no` y no se manda. Detalle en
-  MEMORIA.md §25.
+  PayPal); `nopx`/`Sec-GPC` → `px_no` y no se manda. **Feed del catálogo
+  de Meta:** `GET /api/meta/catalogo.csv` (`server/routes/metaFeed.js`): un
+  renglón por equipo y condición de `server/catalog.js` que tenga tarjeta en
+  `/products` (id = el del píxel, `item_group_id` = la página), en inglés;
+  agotado con la misma regla de la página (`data-vendido="1"` o stock 0 por
+  sku = `data-inv`); `?fotos=reales` deja fuera las fotos oficiales de Apple
+  (MacBook/iPad nuevas, que llevan "Illustrative photo of the model."). Lo
+  lee el catálogo nuevo del Administrador de ventas (feed programado
+  diario). Detalle en MEMORIA.md §25.
 - **Tras editar cualquier página/asset del sitio:** `node server/scripts/copy-frontend.js`
   (copia a `server/public/`, que va commiteada para Railway). Si agregas o
   renombras una página, actualiza también `htmlRoutes` en `server/index.js` y
