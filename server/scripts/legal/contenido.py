@@ -290,15 +290,16 @@ SERVICIO = {
 PRIVACIDAD = {
     'archivo': 'privacy.html', 'ruta': '/privacy',
     'titulo': ('Política de privacidad', 'Privacy Policy'),
+    'fecha': ('Última actualización: 5 de diciembre de 2026', 'Last updated: December 5, 2026'),
     'meta': ('Política de privacidad de ElectronicST: qué datos recogemos, para qué, con quién los compartimos y cómo pedir verlos o borrarlos.',
              'ElectronicST privacy policy: what data we collect, why, who we share it with and how to ask to see or delete it.'),
     'intro': ('Aquí te explicamos qué datos recogemos, para qué los usamos, con quién los compartimos y cómo puedes pedirnos verlos o borrarlos.',
               'Here we explain what data we collect, how we use it, who we share it with and how you can ask us to see or delete it.'),
     'corto': [
         ('Solo pedimos los datos que necesitamos para venderte, repararte y atenderte.', 'We only ask for the data we need to sell to you, repair your device and help you.'),
-        ('<b>No vendemos tus datos</b> ni los usamos para publicidad de otros.', '<b>We don’t sell your data</b> or use it for anyone else’s advertising.'),
+        ('<b>No vendemos tus datos.</b> Usamos el píxel de Meta solo para medir y mostrar nuestros propios anuncios.', '<b>We don’t sell your data.</b> We use the Meta pixel only to measure and show our own ads.'),
         ('No vemos tu tarjeta: los pagos los procesan Stripe y PayPal.', 'We never see your card: payments are processed by Stripe and PayPal.'),
-        ('No usamos cookies de publicidad ni herramientas para seguirte por internet.', 'We don’t use advertising cookies or tools that track you across the internet.'),
+        ('Usamos una sola herramienta de publicidad, el píxel de Meta, y puedes apagarla cuando quieras.', 'We use a single advertising tool, the Meta pixel, and you can turn it off anytime.'),
         ('Puedes pedirnos ver, corregir o borrar tus datos en ' + MAIL + '.', 'You can ask us to see, correct or delete your data at ' + MAIL + '.'),
     ],
     'secciones': [
@@ -322,9 +323,9 @@ PRIVACIDAD = {
                  '<b>Technical data:</b> your IP address and browser type, which our servers log to run the website and prevent abuse (for example, the chat message limit).'),
             ]),
         ]},
-        {'id': 'navegador', 'h': ('Lo que se guarda en tu navegador', 'What’s stored in your browser'), 'b': [
-            ('p', 'No usamos cookies de publicidad ni herramientas de analítica. Tu navegador guarda, solo en tu equipo:',
-                  'We don’t use advertising cookies or analytics tools. Your browser stores, only on your device:'),
+        {'id': 'navegador', 'h': ('Cookies y lo que se guarda en tu navegador', 'Cookies and what’s stored in your browser'), 'b': [
+            ('p', 'Tu navegador guarda, solo en tu equipo:',
+                  'Your browser stores, only on your device:'),
             ('ul', [
                 ('tu carrito y el código de descuento que pusiste;', 'your cart and the discount code you entered;'),
                 ('la conversación del chat, por 24 horas, para que siga si cambias de página;', 'the chat conversation, for 24 hours, so it continues if you change pages;'),
@@ -332,6 +333,10 @@ PRIVACIDAD = {
             ]),
             ('p', 'Puedes borrarlo cuando quieras desde los ajustes de tu navegador. Cuando pagas, Stripe y PayPal pueden usar sus propias cookies para procesar el pago y evitar fraudes.',
                   'You can clear it anytime in your browser settings. When you pay, Stripe and PayPal may use their own cookies to process the payment and prevent fraud.'),
+            ('p', '<b>Píxel de Meta.</b> Para saber si nuestros anuncios en Facebook e Instagram funcionan y mostrárselos a quien le pueden interesar, la página usa el píxel de Meta. Pone cookies de Meta y le avisa a Meta cuando visitas una página, ves un equipo, lo agregas al carrito, empiezas a pagar, compras (con el monto y los productos), haces una cita o tocas WhatsApp, mensaje o llamar, junto con datos técnicos como tu dirección IP y tu navegador. No le mandamos tu nombre, tu correo, tu teléfono ni tu dirección, y no se usa en la página de seguimiento de tu pedido. Meta usa esa información según su propia política de privacidad y puede usarla para mejorar sus anuncios.',
+                  '<b>Meta pixel.</b> To learn whether our ads on Facebook and Instagram work and to show them to people who may be interested, the website uses the Meta pixel. It sets Meta cookies and tells Meta when you visit a page, view a device, add it to your cart, start checkout, buy (with the amount and the products), book an appointment or tap WhatsApp, text or call, along with technical data such as your IP address and browser. We don’t send it your name, email, phone number or address, and it isn’t used on your order tracking page. Meta uses that information under its own privacy policy and may use it to improve its ads.'),
+            ('p', 'Para no participar: <a href="#" class="lg-px" data-px-opt>No compartir mis visitas con Meta</a> (se guarda en este navegador). También respetamos la señal <i>Global Privacy Control</i> de tu navegador, y puedes bloquear las cookies de terceros o cambiar tus preferencias de anuncios en Facebook o Instagram.',
+                  'To opt out: <a href="#" class="lg-px" data-px-opt>Stop sharing my visits with Meta</a> (saved in this browser). We also honor your browser’s <i>Global Privacy Control</i> signal, and you can block third-party cookies or change your ad preferences on Facebook or Instagram.'),
         ]},
         {'id': 'uso', 'h': ('Para qué usamos tus datos', 'How we use your data'), 'b': [
             ('ul', [
@@ -340,6 +345,7 @@ PRIVACIDAD = {
                 ('Para contestarte en el chat, por WhatsApp, Instagram, mensaje o correo.', 'To reply to you in the chat, on WhatsApp, Instagram, by text or email.'),
                 ('Para atender garantías, devoluciones y reclamos.', 'To handle warranties, returns and claims.'),
                 ('Para evitar fraudes y abusos y proteger la página.', 'To prevent fraud and abuse and protect the website.'),
+                ('Para medir y mostrar nuestros anuncios en Facebook e Instagram (píxel de Meta; puedes apagarlo).', 'To measure and show our ads on Facebook and Instagram (Meta pixel; you can turn it off).'),
                 ('Para cumplir con impuestos, contabilidad y otras leyes.', 'To comply with tax, accounting and other legal requirements.'),
             ]),
             ('p', 'Los correos que te mandamos son sobre tu compra, tu cita o tu reparación. Si algún día mandamos promociones, será solo con tu permiso y podrás darte de baja cuando quieras.',
@@ -357,15 +363,16 @@ PRIVACIDAD = {
                  '<b>Mapbox</b>, which displays the maps. On the tracking page, your browser sends Mapbox the shipping address to draw the route.'),
                 ('<b>Inteligencia artificial</b>: los mensajes del chat de la página, de WhatsApp y de Instagram los procesa un proveedor externo de IA (hoy Moonshot AI, con su modelo Kimi) para contestarte, y puede procesarlos en servidores fuera de Estados Unidos. Las notas de voz se pasan a texto con un servicio de transcripción (Groq).',
                  '<b>Artificial intelligence</b>: messages from the website chat, WhatsApp and Instagram are processed by an outside AI provider (currently Moonshot AI, with its Kimi model) to reply to you, and it may process them on servers outside the United States. Voice notes are converted to text with a transcription service (Groq).'),
-                ('<b>Meta</b> (WhatsApp e Instagram): si nos escribes por ahí, también aplican sus políticas.', '<b>Meta</b> (WhatsApp and Instagram): if you message us there, their policies also apply.'),
+                ('<b>Meta</b> (Facebook, Instagram y WhatsApp): si nos escribes por ahí, también aplican sus políticas. Además, el píxel de Meta de la página le manda lo que explicamos en «Cookies y lo que se guarda en tu navegador».',
+                 '<b>Meta</b> (Facebook, Instagram and WhatsApp): if you message us there, their policies also apply. The Meta pixel on the website also sends it what we explain in “Cookies and what’s stored in your browser.”'),
                 ('<b>Avisos para nosotros</b>: cuando haces una cita o una compra, nos llega un aviso por WhatsApp (por medio de CallMeBot) y por correo con tus datos de contacto, para atenderte.',
                  '<b>Notifications to us</b>: when you book or buy, we receive a notice on WhatsApp (via CallMeBot) and by email with your contact details, so we can help you.'),
                 ('<b>Alojamiento</b>: la página está en Vercel, y el servidor y la base de datos en Railway.', '<b>Hosting</b>: the website runs on Vercel, and the server and database on Railway.'),
                 ('<b>Autoridades</b>, si la ley nos obliga, o para proteger nuestros derechos o evitar un fraude.', '<b>Authorities</b>, if the law requires it, or to protect our rights or prevent fraud.'),
                 ('<b>Si el negocio cambia de dueño</b>, tus datos pasarían al nuevo dueño con esta misma política.', '<b>If the business changes owners</b>, your data would pass to the new owner under this same policy.'),
             ]),
-            ('p', 'No vendemos tus datos ni los compartimos para publicidad dirigida. No compartimos tu número de teléfono ni tu permiso de mensajes de texto con nadie para su publicidad.',
-                  'We don’t sell your data or share it for targeted advertising. We don’t share your phone number or your text messaging consent with anyone for their marketing.'),
+            ('p', 'No vendemos tus datos. Para publicidad solo compartimos lo del píxel de Meta, para nuestros propios anuncios, y puedes apagarlo. No compartimos tu número de teléfono ni tu permiso de mensajes de texto con nadie para su publicidad.',
+                  'We don’t sell your data. For advertising we only share what the Meta pixel sends, for our own ads, and you can turn it off. We don’t share your phone number or your text messaging consent with anyone for their marketing.'),
         ]},
         {'id': 'tiempo', 'h': ('Cuánto tiempo los guardamos', 'How long we keep it'), 'b': [
             ('ul', [
@@ -385,6 +392,7 @@ PRIVACIDAD = {
                 ('Corregir datos que estén mal.', 'Correct data that’s wrong.'),
                 ('Pedirnos que los borremos (salvo los que la ley nos obliga a guardar, como las facturas).', 'Ask us to delete it (except what the law requires us to keep, such as invoices).'),
                 ('Dejar de recibir mensajes: responde STOP o escríbenos.', 'Stop receiving messages: reply STOP or contact us.'),
+                ('Dejar de compartir tus visitas con Meta: con el botón de «Cookies y lo que se guarda en tu navegador».', 'Stop sharing your visits with Meta: with the button in “Cookies and what’s stored in your browser.”'),
             ]),
             ('p', 'Escríbenos a ' + MAIL + ' o al ' + SMS + '. Te contestamos dentro de 30 días y, para protegerte, podemos pedirte que confirmes que eres tú. Si vives en un estado con leyes de privacidad propias (como California), respetamos los derechos que te dan.',
                   'Email us at ' + MAIL + ' or text ' + SMS + '. We reply within 30 days and, to protect you, we may ask you to confirm it’s you. If you live in a state with its own privacy laws (such as California), we honor the rights they give you.'),

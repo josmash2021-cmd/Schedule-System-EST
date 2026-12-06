@@ -42,6 +42,21 @@
         if (found) found.qty = Math.min(found.qty + 1, MAX_QTY);
         else items.push({ id: item.id, name: item.name, desc: item.desc, cond: item.cond || '', price: item.price, img: item.img, qty: 1, freeShip: !!item.freeShip });
         saveCart(items);
+        // Píxel de Meta (assets/pixel.js): alguien agregó un equipo.
+        if (window.estPixel) window.estPixel('AddToCart', {
+            content_ids: [item.id], content_name: item.name, content_type: 'product',
+            value: Number(item.price) || 0, currency: 'USD'
+        });
+    }
+    // Píxel de Meta: empezó a pagar (tarjeta o PayPal).
+    function pixelPagar(via) {
+        if (!window.estPixel) return;
+        var items = getCart();
+        window.estPixel('InitiateCheckout', {
+            content_ids: items.map(function (i) { return i.id; }), content_type: 'product',
+            num_items: cartCount(), value: Math.round(cartTotal() * 100) / 100, currency: 'USD',
+            payment_method: via
+        });
     }
     function setQty(id, qty) {
         var items = [];
@@ -487,6 +502,7 @@
         checkingOut = true;
         if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
         setBtnLoading(btn, true, T('Redirigiendo…', 'Redirecting…'));
+        pixelPagar('card');
 
         fetch('/api/checkout', {
             method: 'POST',
@@ -555,6 +571,7 @@
                     pp.Buttons({
                         style: { layout: 'vertical', color: 'gold', shape: 'pill', label: 'paypal', height: 44 },
                         createOrder: function () {
+                            pixelPagar('paypal');
                             var items = getCart().map(function (i) { return { id: i.id, qty: i.qty }; });
                             return fetch('/api/paypal/create-order', {
                                 method: 'POST',

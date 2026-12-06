@@ -180,6 +180,9 @@ def rehacer(slug):
     # defer y navidad.css tras site-v3.css (2026-12-01).
     if 'assets/navidad.js' not in s and s.count(a) == 1:
         s = s.replace(a, a + '    <script src="assets/navidad.js"></script>\n')
+    # Píxel de Meta (2026-12-05): justo después de i18n.js, sin defer.
+    if 'assets/pixel.js' not in s and s.count(a) == 1:
+        s = s.replace(a, a + '    <script src="assets/pixel.js"></script>\n')
     b = '    <link rel="stylesheet" href="assets/site-v3.css">\n'
     if 'assets/navidad.css' not in s and s.count(b) == 1:
         s = s.replace(b, b + '    <link rel="stylesheet" href="assets/navidad.css">\n')

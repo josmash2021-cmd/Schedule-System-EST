@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="assets/site-v3.css">
     <link rel="stylesheet" href="assets/navidad.css">
     <script src="assets/i18n.js"></script>
+    <script src="assets/pixel.js"></script>
     <script src="assets/navidad.js"></script>
     <link rel="stylesheet" href="assets/pie.css">
 </head>
@@ -97,10 +98,26 @@
     <script>
     /* Pago completado: vaciar el carrito y mostrar el resumen del pago. */
     (function () {
+        var carrito = [];
+        try { carrito = JSON.parse(localStorage.getItem('est_cart')) || []; } catch (e) {}
         try { localStorage.removeItem('est_cart'); } catch (e) {}
         var params = new URLSearchParams(location.search);
         var sid = params.get('session_id');
         var pp = params.get('pp'); // pago con PayPal
+        // El id del pago no debe llegarle a Meta (píxel, assets/pixel.js): se
+        // guarda en esta pestaña (así recargar sigue mostrando el resumen), se
+        // quita del link y DESPUÉS se manda la visita.
+        try {
+            if (sid || pp) sessionStorage.setItem('est_pago', JSON.stringify({ sid: sid, pp: pp, items: carrito }));
+            else {
+                var g = JSON.parse(sessionStorage.getItem('est_pago') || 'null');
+                if (g) { sid = g.sid; pp = g.pp; carrito = g.items || []; }
+            }
+        } catch (e) {}
+        if (location.search && history.replaceState) {
+            try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {}
+        }
+        if (window.estPixelVisita) window.estPixelVisita();
         var endpoint = sid ? '/api/checkout/session?id=' + encodeURIComponent(sid)
             : pp ? '/api/paypal/order?id=' + encodeURIComponent(pp) : null;
         if (!endpoint) return;
@@ -120,6 +137,23 @@
                 if (tot && d.amount_total != null) tot.textContent = money(d.amount_total, d.currency);
                 if (ref) ref.textContent = refText;
                 if (box) box.classList.remove('hidden');
+                // Píxel de Meta: la compra, una sola vez por pago (eventID = id
+                // del pago, para no contarla doble si algún día se manda también
+                // desde el servidor).
+                var pagoId = sid || pp;
+                var clave = 'est_px_compra_' + pagoId;
+                var ya = false;
+                try { ya = !!sessionStorage.getItem(clave); } catch (e) {}
+                if (window.estPixel && !ya) {
+                    window.estPixel('Purchase', {
+                        value: (Number(d.amount_total) || 0) / 100,
+                        currency: String(d.currency || 'usd').toUpperCase(),
+                        content_ids: carrito.map(function (i) { return i.id; }),
+                        content_type: 'product',
+                        num_items: carrito.reduce(function (n, i) { return n + (Number(i.qty) || 1); }, 0)
+                    }, { eventID: 'compra-' + pagoId });
+                    try { sessionStorage.setItem(clave, '1'); } catch (e) {}
+                }
             })
             .catch(function () {});
     })();

@@ -367,6 +367,7 @@
         @keyframes vtDentro { from { opacity: 0; transform: translateY(8px); } }
     </style>
     <script src="assets/i18n.js"></script>
+    <script src="assets/pixel.js"></script>
     <link rel="stylesheet" href="assets/pie.css">
 </head>
 <body>
@@ -803,6 +804,8 @@
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || T('Error al guardar la cita.', 'Failed to save the appointment.'));
                 if (pickupMode) { localStorage.removeItem('est_cart'); }
+                // Píxel de Meta (assets/pixel.js): cita confirmada (solo el tipo, nunca datos del cliente).
+                if (window.estPixel) window.estPixel('Schedule', { content_name: repairPickup ? 'recoger reparación' : pickupMode ? 'recoger compra' : 'servicio técnico' });
                 showSuccess(d);
             } catch (err) {
                 setStatus('❌ ' + err.message, 'error');

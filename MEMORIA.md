@@ -1739,3 +1739,44 @@ muestra y aprobó las 5 piezas con 3D Secure desde $300 ("si").
   código postal incorrectos), etiqueta con firma desde $750, identificación
   al entregar en tienda. Nunca cambiar la dirección de envío por mensaje.
 
+## 25. Píxel de Meta en la página — 2026-12-05
+
+El dueño estaba creando un anuncio en Meta (el píxel `601034095793091` salía
+gris: sin actividad) y preguntó cómo conectarlo. Se le explicó que la
+política de privacidad prometía "no usamos cookies de publicidad" y aprobó
+("si") instalarlo y cambiar la política.
+
+- `assets/pixel.js`: código base oficial de Meta + `autoConfig` apagado
+  (Meta no adivina botones ni lee la página) + `window.estPixel(ev, datos,
+  opciones)` y `window.estPixelVisita()`. No carga en `/track*` ni `/x/*`
+  (además `track.html` no lo incluye), ni con `navigator.globalPrivacyControl`
+  ni con `localStorage['est_px_no'] === '1'`.
+- Eventos: PageView; ViewContent (id = `data-id` + `-<condición>`, igual que
+  el carrito); AddToCart en `addItem` (cubre página de equipo, tarjetas y
+  sugerencias del carrito); InitiateCheckout (`pixelPagar('card'|'paypal')`);
+  Purchase en `success.html` (monto de `/api/checkout/session` o
+  `/api/paypal/order`, productos del carrito leídos ANTES de vaciarlo,
+  `eventID 'compra-<id>'` para deduplicar si algún día se agrega la API de
+  conversiones, una sola vez por pago con `sessionStorage`); Schedule al
+  confirmar una cita (solo el tipo: servicio técnico / recoger compra /
+  recoger reparación — nunca nombre, teléfono ni el REP); Contact al tocar
+  WhatsApp/sms/tel (incluye los del chat).
+- `success.html`: guarda `{sid, pp, items}` en `sessionStorage['est_pago']`,
+  quita la query con `history.replaceState` y DESPUÉS manda la visita; al
+  recargar sigue mostrando el resumen y no repite la compra.
+- Política de privacidad (fecha propia 5 dic. 2026 con `doc['fecha']` en
+  `armar.py`; términos sin cambios): resumen, sección 03 "Cookies y lo que se
+  guarda en tu navegador" (qué manda el píxel y qué NO: nombre, correo,
+  teléfono, dirección; no en el seguimiento) + botón "No compartir mis
+  visitas con Meta", uso de datos, Meta en "Con quién compartimos", "No
+  vendemos tus datos" y el derecho a apagarlo. `armar.py` ya pone
+  navidad.css/js y pixel.js en el head (antes le faltaba navidad: regenerar
+  habría quitado la Navidad de las legales).
+- Prueba (scratchpad `pw/pixel-prueba.cjs`): librería REAL de Meta con sus
+  envíos a facebook.com/tr interceptados (no le llegó nada a Meta). OJO:
+  Meta ignora navegadores automáticos — la prueba usa un user agent normal y
+  oculta `navigator.webdriver`, si no, no sale ningún evento.
+- Siguiente paso opcional: API de conversiones (Purchase desde el webhook de
+  Stripe/captura de PayPal con el mismo `eventID`); necesita un token de
+  acceso del Administrador de eventos como variable en Railway.
+

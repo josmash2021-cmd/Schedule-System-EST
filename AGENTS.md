@@ -354,6 +354,21 @@ cambies estructura, flujos o convenciones.
   reparación?" a los 4 s, una vez por visita (`sessionStorage
   ['est_chat_saludo']`), se va a los 12 s, × para cerrarlo, tocarlo abre el
   chat; no sale si ya hay conversación.
+- **Píxel de Meta (2026-12-05, aprobado por el dueño):** `assets/pixel.js`
+  (ID `601034095793091`) en el `<head>` SIN defer, justo tras `i18n.js`, en
+  TODAS las páginas menos `track.html` (su link lleva el token privado) y el
+  panel. `autoConfig` apagado: solo eventos nuestros — PageView, ViewContent
+  (página de equipo, `#addToCart`), AddToCart (`cart.js` → `addItem`),
+  InitiateCheckout (tarjeta/PayPal), Purchase (`success.html`, monto real y
+  `eventID: 'compra-<id del pago>'`, una vez por pago), Schedule (cita, solo
+  el tipo) y Contact (WhatsApp/sms/tel). `success.html` quita
+  `session_id`/`pp` del link ANTES de mandar la visita. No carga con Global
+  Privacy Control ni si el cliente lo apagó en la política
+  (`localStorage['est_px_no']`, botón `[data-px-opt]` en `legal.js`). La
+  política de privacidad lo explica (`server/scripts/legal/contenido.py`;
+  `armar.py` ya pone navidad + píxel en el head). Página nueva = poner
+  `<script src="assets/pixel.js"></script>` tras i18n.js. Detalle en
+  MEMORIA.md §25.
 - **Tras editar cualquier página/asset del sitio:** `node server/scripts/copy-frontend.js`
   (copia a `server/public/`, que va commiteada para Railway). Si agregas o
   renombras una página, actualiza también `htmlRoutes` en `server/index.js` y
