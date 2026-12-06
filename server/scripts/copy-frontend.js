@@ -16,6 +16,8 @@ const itemsToCopy = [
   'macbook-air-2024.html',
   'macbook-air-2025.html',
   'macbook-air-2026.html',
+  'macbook-pro-14-touch-2026.html',
+  'macbook-pro-16-touch-2026.html',
   'macbook-pro-2022.html',
   'macbook-pro-2023.html',
   'macbook-pro-2024.html',

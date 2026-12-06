@@ -159,7 +159,7 @@ cambies estructura, flujos o convenciones.
   reacomoda el mapa y nunca durante la bajada (antes `jumpTo` la paraba en
   seco). Detalle en MEMORIA.md §3.
 - **Navidad (elegido por el dueño 2026-12-01: "A + C" + arbolito):**
-  `assets/navidad.css|js` (prefijo `nv-`), en el `<head>` de las 46 páginas
+  `assets/navidad.css|js` (prefijo `nv-`), en el `<head>` de las 48 páginas
   con menú (navidad.js SIN defer, tras i18n.js; navidad.css tras
   site-v3).
   **Se prende sola del 1 dic. al 6 ene. (hora de Hoover) y se apaga sola**;
@@ -220,7 +220,7 @@ cambies estructura, flujos o convenciones.
   nombre "ElectronicST" gigante que se desvanece en dorado, y © año · Términos
   · Privacidad · pago seguro · envío a todo EE. UU. Si agregas una página,
   copia el mismo bloque y enlaza `pie.css`/`pie.js`. Detalle en MEMORIA.md §3.
-- **Páginas de cada producto (37, opción A del dueño "Compra clara", 2026-11-30):**
+- **Páginas de cada producto (39, opción A del dueño "Compra clara", 2026-11-30):**
   `assets/producto.css|js` (prefijo `pp-`). Las 13 originales las armó
   `server/scripts/producto/rehacer.py` desde la página vieja (textos es +
   data-en, fotos, precio, badge, selector de condición, botón `#addToCart`);
@@ -241,6 +241,14 @@ cambies estructura, flujos o convenciones.
   `server/catalog.js`. **Sin `invId` ni stock creado en el panel:** el cobro
   funciona, pero no descuenta inventario y el costo queda 0 hasta vincularlas.
   Precios y detalle en `MEMORIA.md` §3.
+  **2 MacBook Pro táctiles (2026-12-06, mismo script):** la MacBook Pro con
+  pantalla PROLED XDR (OLED Touch, M5 Pro) de 14" y de 16"
+  (`macbook-pro-14-touch-2026`, `macbook-pro-16-touch-2026`): van ANTES de la
+  M6 en `MODELOS`, así salen primero en `/products` y en el carrusel (que ahora
+  destaca las cuatro 2026). Su foto sale del visor de la portada
+  (`assets/img/product-viewer/hero.avif`, con `'fondo': (0, 0, 0)`: fondo negro
+  y sin recortar) y se arma con `--imagenes=slug1,slug2` sin tocar las demás.
+  6 ids más en `server/catalog.js` (42 de MacBook). Precios en `MEMORIA.md` §3.
   **12 iPad nuevas (2026-12-05, mismo sistema):** iPad 2019/2020/2021,
   Air 2020/M1/M2/M3/M4 y Pro M1/M2/M4/M5 (todas 11"/10.x" Wi-Fi),
   conservando las iPad existentes. Datos y precios en
@@ -276,7 +284,7 @@ cambies estructura, flujos o convenciones.
   arma la cuadrícula al instante al volver con "atrás".
   **2026-12-01 (dueño: "abre cuadrada y después se le ponen las esquinas" y
   "al hacer atrás la página se reinicia"):** `assets/vt.js` (en el `<head>`
-  SIN defer de index, products y los 37 productos — `pagereveal` sale antes
+  SIN defer de index, products y los 39 productos — `pagereveal` sale antes
   del primer cuadro) deja que SOLO viaje la foto del producto que abres o
   del que regresas, y le pone el nombre a su CAJA (`.pr-media`/`.pc-media`/
   `.pp-foto`) para que viaje con su etiqueta y su degradado; las esquinas
@@ -766,6 +774,21 @@ commit. Si una vista necesita datos nuevos, ajusta los mocks de `run.cjs`.
 - Zona horaria del negocio: `America/Chicago` (citas, semanas, slots).
 - Tema del sitio público: oscuro **monocromo** (blanco/negro/dorado del logo);
   no reintroducir acentos de color sin pedirlo (`MEMORIA.md` §3).
+
+## Tienda en Shopify (vive FUERA de este repo)
+
+Desde 2026-12-06 hay además una tienda de Shopify con el MISMO diseño y el
+mismo catálogo (`cg0hek-pn.myshopify.com`, subdominio
+`shop.electronicservicetechnology.com`: CNAME `shop` → `shops.myshopify.com`
+en el DNS de Vercel). Su tema y sus scripts están en
+`C:/Users/josma/Desktop/ElectronicST-Shopify` (ver su `LEEME.md`): el tema copia
+`assets/site-v3.css`, `productos.css`, `producto.css`, `carrito.css`,
+`pie.css`, etc. tal cual, y los equipos se cargan leyendo `products.html` y la
+página de cada equipo de ESTE repo. **Los dos catálogos no se sincronizan
+solos:** si agregas o cambias un equipo, un precio o el diseño aquí, hay que
+volver a correr allá `extraer-catalogo.cjs`, `cargar-productos.mjs` y
+`configurar-tienda.mjs`, y subir el tema. El inventario tampoco se comparte.
+Detalle en `MEMORIA.md` §26.
 
 ## Skills y agentes del proyecto
 

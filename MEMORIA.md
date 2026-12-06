@@ -944,6 +944,21 @@ A ("Compra clara") entre A/B (estilo Apple)/C (pestañas). Ver AGENTS.md.
   Air 2026 ($950); Pro 2026 cambia $1,600/$1,750/$1,900 y conserva Excelente a
   $1,900 con envío gratis tras recargar `/cart`; Air 2019 Muy bueno a $300 en
   teléfono; sin desbordes horizontales ni errores JS/HTTP locales.
+- **2026-12-06 — MacBook Pro táctil (pantalla PROLED XDR), 14" y 16":** el
+  dueño pidió agregar como producto la MacBook del visor de la portada (la
+  primera Mac con Touch, anunciada el 28 oct. 2026). Dos modelos más en
+  `MODELOS`, puestos ANTES de la Pro M6 para que salgan primero:
+  `macbook-pro-14-touch-2026` (M5 Pro, CPU 15 / GPU 16, 24 GB, 1 TB, 14.2")
+  = 2300/2525/2750 y `macbook-pro-16-touch-2026` (M5 Pro, CPU 18 / GPU 20,
+  24 GB, 1 TB, 16.3") = 2725/2975/3225. Precio: la misma proporción que la
+  Pro M6 contra su precio de nueva (≈80 % / 87.5 % / 95 % de $2,899 y
+  $3,399), elegida por el dueño. Datos de la nota de prensa de Apple y de
+  MacRumors (la configuración base no está en la nota de Apple). La foto es
+  `assets/img/product-viewer/hero.avif` (fondo negro): el modelo lleva
+  `'fondo': (0, 0, 0)` y la foto se escala entera sin recortar (recortada, el
+  reflejo del piso quedaba cortado en seco). `--imagenes=slug1,slug2` arma
+  solo esas fotos. El carrusel del inicio destaca ahora las cuatro 2026. Hay
+  39 páginas de producto y 42 ids de MacBook; siguen sin `invId`.
 
 ### iPad 2019–2026 (alta de 12 modelos, 2026-12-05)
 
@@ -1812,4 +1827,38 @@ política de privacidad prometía "no usamos cookies de publicidad" y aprobó
   (sin sku en inventario) pero NO está en `server/catalog.js`: el pago en
   línea lo rechaza. `hp-15-i5-13`, `ipad-10-2022` e `ipad-air-1` tampoco
   están en el catálogo, pero tienen stock 0 (salen como vendidos).
+
+## 26. Tienda en Shopify — 2026-12-06
+
+El dueño abrió una tienda de Shopify (plan Basic, `cg0hek-pn.myshopify.com`) y
+pidió que quedara IGUAL a esta página, con el nombre ElectronicST y en el
+subdominio `shop.electronicservicetechnology.com` ("shop", no "tienda"; nombres
+y rutas en inglés). Todo lo de Shopify vive fuera del repo, en
+`C:/Users/josma/Desktop/ElectronicST-Shopify` (su `LEEME.md` explica carpetas y
+comandos); aquí solo se anota lo que afecta a este proyecto.
+
+- **Tema "ElectronicST":** copia tal cual `site-v3.css`, `productos.css`,
+  `producto.css`, `carrito.css`, `pie.css`, `valores.css`, `cierre.css`,
+  `carrusel.css`, `cobertura.css` y los scripts `site.js`, `i18n.js`, `pie.js`,
+  `carrusel.js`, `productos.js`, `producto.js`, `cobertura.js`, `vt.js` (con
+  prefijo `est-`). Lo propio de Shopify es `est-tienda.js`: hace lo de
+  `cart.js` (ícono con contador, "✓ Agregado", mini-carrito, página del
+  carrito) pero con el carrito y el cobro de Shopify. **Si cambia el diseño
+  aquí, hay que copiarlo allá.**
+- **Equipos:** `scripts/extraer-catalogo.cjs` lee `products.html` y la página
+  de cada equipo de este repo (Chrome sin JavaScript: español del HTML, inglés
+  de `data-en`) y `scripts/cargar-productos.mjs` los crea en Shopify con el
+  mismo enlace (`/products/<slug>`), título y descripción base en inglés, y el
+  español + ficha en el campo `custom.est`. Condiciones = variantes; SKU = id
+  de `server/catalog.js`. Inventario: mismo cruce `data-inv` ↔ `/api/stock`.
+- **Envío:** perfil general $16 y perfil "Free shipping" para los equipos con
+  `data-ship="0"` (lo mismo que hace `cart.js`).
+- **No se pasaron:** reseñas (no verificadas), Navidad, chat con IA, caja de
+  código de descuento (`welcome26` no existe en Shopify) ni el píxel propio.
+- **DNS (Vercel):** CNAME `shop` → `shops.myshopify.com` y TXT
+  `shopify_verification_shop` (verificación de Shopify). La llave de Mapbox de
+  "Visítanos" acepta el dominio y sus subdominios, pero no `*.myshopify.com`:
+  ahí el mapa sale como foto de respaldo.
+- **Dos catálogos, dos inventarios:** nada se sincroniza solo. Un equipo
+  vendido en Shopify no se descuenta aquí ni al revés.
 

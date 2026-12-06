@@ -1,6 +1,8 @@
 # Agrega las MacBook Air/Pro nuevas al catálogo (2026-12-05).
-# Uso: python server/scripts/producto/agregar_macbooks.py [--imagenes]
-# --imagenes vuelve a descargar las fotos ilustrativas oficiales de Apple.
+# Uso: python server/scripts/producto/agregar_macbooks.py [--imagenes | --imagenes=slug1,slug2]
+# --imagenes vuelve a descargar las fotos ilustrativas oficiales de Apple (todas, o solo las
+# de los slugs que se indiquen). 2026-12-06: se agregaron las dos MacBook Pro táctiles
+# (PROLED XDR, 14" y 16"), cuya foto sale del visor de la portada.
 import html
 import io
 import os
@@ -143,6 +145,33 @@ MODELOS = [
         'source': 'https://support.apple.com/en-us/126320',
         'image_source': 'https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/macbook-air-13-inch-m5.png',
     },
+    # MacBook Pro con pantalla PROLED XDR (OLED táctil, oct. 2026). Van ANTES de la M6 para que
+    # salgan primero en la lista y en el carrusel. Su foto sale del visor de la portada
+    # (assets/img/product-viewer/hero.avif, fondo negro), no de una URL.
+    {
+        'slug': 'macbook-pro-14-touch-2026', 'year': 2026, 'name': 'MacBook Pro 14" M5 Pro Touch 2026',
+        'chip': 'Apple M5 Pro · CPU de 15 núcleos', 'chip_card': 'Chip M5 Pro', 'ram': 24, 'storage': '1 TB',
+        'display': '14.2" PROLED XDR · OLED Touch · 120 Hz', 'graphics': 'GPU de 16 núcleos',
+        'prices': [2300, 2525, 2750],
+        'tagline': 'La primera Mac táctil: pantalla OLED PROLED XDR.',
+        'tagline_en': 'The first Mac with Touch: a PROLED XDR OLED display.',
+        'description': 'MacBook Pro 2026 de 14 pulgadas con pantalla PROLED XDR: un panel OLED en tándem con Touch, hasta 2000 nits de brillo y ProMotion de 120 Hz. Lleva chip Apple M5 Pro con CPU de 15 núcleos y GPU de 16 núcleos, 24 GB de memoria unificada y 1 TB SSD. Suma tres puertos Thunderbolt 5, HDMI, ranura SDXC, MagSafe, Wi-Fi 7, Bluetooth 6, cámara Center Stage de 12 MP, seis bocinas y Touch ID.',
+        'description_en': '14-inch 2026 MacBook Pro with the PROLED XDR display: a tandem OLED panel with Touch, up to 2000 nits of brightness, and 120 Hz ProMotion. It runs the Apple M5 Pro chip with a 15-core CPU and 16-core GPU, 24 GB of unified memory, and a 1 TB SSD. It adds three Thunderbolt 5 ports, HDMI, an SDXC slot, MagSafe, Wi-Fi 7, Bluetooth 6, a 12 MP Center Stage camera, six speakers, and Touch ID.',
+        'source': 'https://www.apple.com/newsroom/2026/10/apple-unveils-groundbreaking-macbook-pro-with-proled-xdr-display/',
+        'image_source': 'assets/img/product-viewer/hero.avif', 'fondo': (0, 0, 0),
+    },
+    {
+        'slug': 'macbook-pro-16-touch-2026', 'year': 2026, 'name': 'MacBook Pro 16" M5 Pro Touch 2026',
+        'chip': 'Apple M5 Pro · CPU de 18 núcleos', 'chip_card': 'Chip M5 Pro', 'ram': 24, 'storage': '1 TB',
+        'display': '16.3" PROLED XDR · OLED Touch · 120 Hz', 'graphics': 'GPU de 20 núcleos',
+        'prices': [2725, 2975, 3225],
+        'tagline': 'Pantalla OLED táctil de 16.3 pulgadas y chip M5 Pro.',
+        'tagline_en': 'A 16.3-inch OLED Touch display and the M5 Pro chip.',
+        'description': 'MacBook Pro 2026 de 16 pulgadas con pantalla PROLED XDR de 16.3 pulgadas: un panel OLED en tándem con Touch, hasta 2000 nits de brillo y ProMotion de 120 Hz. Lleva chip Apple M5 Pro con CPU de 18 núcleos y GPU de 20 núcleos, 24 GB de memoria unificada y 1 TB SSD. Suma tres puertos Thunderbolt 5, HDMI, ranura SDXC, MagSafe, Wi-Fi 7, Bluetooth 6, cámara Center Stage de 12 MP, seis bocinas y Touch ID.',
+        'description_en': '16-inch 2026 MacBook Pro with a 16.3-inch PROLED XDR display: a tandem OLED panel with Touch, up to 2000 nits of brightness, and 120 Hz ProMotion. It runs the Apple M5 Pro chip with an 18-core CPU and 20-core GPU, 24 GB of unified memory, and a 1 TB SSD. It adds three Thunderbolt 5 ports, HDMI, an SDXC slot, MagSafe, Wi-Fi 7, Bluetooth 6, a 12 MP Center Stage camera, six speakers, and Touch ID.',
+        'source': 'https://www.apple.com/newsroom/2026/10/apple-unveils-groundbreaking-macbook-pro-with-proled-xdr-display/',
+        'image_source': 'assets/img/product-viewer/hero.avif', 'fondo': (0, 0, 0),
+    },
     {
         'slug': 'macbook-pro-2026', 'year': 2026, 'name': 'MacBook Pro 14" M6 2026',
         'chip': 'Apple M6 · CPU de 12 núcleos', 'chip_card': 'Chip M6', 'ram': 16, 'storage': '1 TB',
@@ -186,14 +215,22 @@ def guardar(ruta, contenido):
     print('ok', ruta)
 
 
-def descargar_imagenes():
+def descargar_imagenes(solo=None):
+    """Arma las fotos 1200x1200. `solo` = lista de slugs (--imagenes=a,b); sin ella, todas."""
     from PIL import Image, ImageChops
     destino = os.path.join(ROOT, 'assets', 'img', 'macbooks')
     os.makedirs(destino, exist_ok=True)
     for model in MODELOS:
-        req = urllib.request.Request(model['image_source'], headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=45) as response:
-            source = Image.open(io.BytesIO(response.read())).convert('RGBA')
+        if solo and model['slug'] not in solo:
+            continue
+        fondo_lienzo = model.get('fondo', (245, 245, 247))
+        if model['image_source'].startswith('http'):
+            req = urllib.request.Request(model['image_source'], headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=45) as response:
+                source = Image.open(io.BytesIO(response.read())).convert('RGBA')
+        else:
+            # Foto que ya está en el proyecto (p. ej. la del visor de la portada).
+            source = Image.open(os.path.join(ROOT, model['image_source'])).convert('RGBA')
         alpha = source.getchannel('A')
         if alpha.getextrema()[0] < 255:
             recorte = alpha.getbbox()
@@ -201,14 +238,24 @@ def descargar_imagenes():
             rgb = source.convert('RGB')
             fondo = Image.new('RGB', rgb.size, rgb.getpixel((0, 0)))
             recorte = ImageChops.difference(rgb, fondo).convert('L').point(lambda v: 255 if v > 12 else 0).getbbox()
-        if recorte:
-            source = source.crop(recorte)
-        escala = min(1080 / source.width, 760 / source.height)
-        source = source.resize((round(source.width * escala), round(source.height * escala)), Image.Resampling.LANCZOS)
-        canvas = Image.new('RGBA', (1200, 1200), (245, 245, 247, 255))
-        x = (1200 - source.width) // 2
-        y = (1200 - source.height) // 2
-        canvas.alpha_composite(source, (x, y))
+        canvas = Image.new('RGBA', (1200, 1200), tuple(fondo_lienzo) + (255,))
+        if recorte and 'fondo' in model:
+            # Foto con su propio fondo (oscuro): NO se recorta, porque el reflejo del piso se
+            # cortaría en seco. Se escala la foto entera y se centra el equipo en el lienzo.
+            ancho, alto = recorte[2] - recorte[0], recorte[3] - recorte[1]
+            escala = min(1080 / ancho, 760 / alto)
+            source = source.resize((round(source.width * escala), round(source.height * escala)), Image.Resampling.LANCZOS)
+            cx = (recorte[0] + recorte[2]) / 2 * escala
+            cy = (recorte[1] + recorte[3]) / 2 * escala
+            canvas.paste(source, (round(600 - cx), round(600 - cy)), source)
+        else:
+            if recorte:
+                source = source.crop(recorte)
+            escala = min(1080 / source.width, 760 / source.height)
+            source = source.resize((round(source.width * escala), round(source.height * escala)), Image.Resampling.LANCZOS)
+            x = (1200 - source.width) // 2
+            y = (1200 - source.height) // 2
+            canvas.alpha_composite(source, (x, y))
         salida = os.path.join(destino, model['slug'] + '.jpg')
         canvas.convert('RGB').save(salida, 'JPEG', quality=89, optimize=True, progressive=True)
         print('foto', model['slug'], '1200x1200')
@@ -451,8 +498,11 @@ def actualizar_catalogo():
 
 
 def main():
-    if '--imagenes' in sys.argv:
-        descargar_imagenes()
+    for arg in sys.argv[1:]:
+        if arg == '--imagenes':
+            descargar_imagenes()
+        elif arg.startswith('--imagenes='):
+            descargar_imagenes([s for s in arg.split('=', 1)[1].split(',') if s])
     for model in MODELOS:
         if not os.path.exists(os.path.join(ROOT, img_path(model))):
             raise FileNotFoundError('Falta ' + img_path(model) + '; ejecuta con --imagenes')

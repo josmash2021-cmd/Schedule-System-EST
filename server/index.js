@@ -76,6 +76,8 @@ const htmlRoutes = {
   '/macbook-air-2024': 'macbook-air-2024.html',
   '/macbook-air-2025': 'macbook-air-2025.html',
   '/macbook-air-2026': 'macbook-air-2026.html',
+  '/macbook-pro-14-touch-2026': 'macbook-pro-14-touch-2026.html',
+  '/macbook-pro-16-touch-2026': 'macbook-pro-16-touch-2026.html',
   '/macbook-pro-2022': 'macbook-pro-2022.html',
   '/macbook-pro-2023': 'macbook-pro-2023.html',
   '/macbook-pro-2024': 'macbook-pro-2024.html',
