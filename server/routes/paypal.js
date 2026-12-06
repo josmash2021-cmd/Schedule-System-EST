@@ -14,6 +14,7 @@ const orders = require('../models/orders');
 const { sendNewOrderEmails } = require('../lib/email');
 const { sendOwnerOrderNotification } = require('../notifications');
 const { API_BASE, configured, getAccessToken } = require('../lib/paypalApi');
+const metaCapi = require('../lib/metaCapi');
 
 const router = express.Router();
 
@@ -168,7 +169,7 @@ router.post('/create-order', rateLimit, async (req, res) => {
     }
     // El carrito cotizado se guarda en memoria por order-id para el capture
     // (evita recalcular y documenta qué se cobró). Se limpia solo.
-    pendingCarts.set(data.id, { ...cart, rawItems, promo, estado: null, createdAt: Date.now() });
+    pendingCarts.set(data.id, { ...cart, rawItems, promo, estado: null, createdAt: Date.now(), nav: metaCapi.datosNavegador(req) });
     if (pendingCarts.size > 500) {
       const oldest = pendingCarts.keys().next().value;
       pendingCarts.delete(oldest);
@@ -312,6 +313,17 @@ router.post('/capture-order', rateLimit, async (req, res) => {
         }, 'paypal').catch((e) => console.error('No se guardó la protección de PayPal:', e.message));
       }
       sendNewOrderEmails(savedOrder).catch((e) => console.error('Order emails failed:', e.message));
+      // Meta: la compra desde el servidor (mismo eventID que el píxel de
+      // success.html). El capture lo pide el navegador del cliente: si se
+      // perdió la cotización (reinicio), sus datos salen de esta petición.
+      metaCapi.compra({
+        eventId: 'compra-' + orderId,
+        valor: total,
+        moneda: currency,
+        ids: metaItems.map((m) => m && m.id),
+        numItems: metaItems.reduce((n, m) => n + (Number(m && m.qty) || 1), 0),
+        nav: (cart && cart.nav) || metaCapi.datosNavegador(req),
+      });
       (async () => {
         try {
           const costo = await orders.applySaleToInventory(metaItems);

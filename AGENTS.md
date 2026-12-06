@@ -367,7 +367,13 @@ cambies estructura, flujos o convenciones.
   (`localStorage['est_px_no']`, botón `[data-px-opt]` en `legal.js`). La
   política de privacidad lo explica (`server/scripts/legal/contenido.py`;
   `armar.py` ya pone navidad + píxel en el head). Página nueva = poner
-  `<script src="assets/pixel.js"></script>` tras i18n.js. Detalle en
+  `<script src="assets/pixel.js"></script>` tras i18n.js. **API de
+  conversiones** (`server/lib/metaCapi.js`, token `META_CAPI_TOKEN` en
+  Railway): el servidor manda también cada Purchase (webhook de Stripe, sync
+  del panel y captura de PayPal) con el MISMO `eventID` que el píxel; solo
+  monto, productos, IP, navegador y cookies `_fbp/_fbc` (guardadas al
+  empezar a pagar en la metadata de Stripe `px_*` o en la cotización de
+  PayPal); `nopx`/`Sec-GPC` → `px_no` y no se manda. Detalle en
   MEMORIA.md §25.
 - **Tras editar cualquier página/asset del sitio:** `node server/scripts/copy-frontend.js`
   (copia a `server/public/`, que va commiteada para Railway). Si agregas o

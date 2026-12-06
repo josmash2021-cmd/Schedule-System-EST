@@ -12,6 +12,7 @@ const { sendOwnerOrderNotification } = require('../notifications');
 const orders = require('../models/orders');
 const { sendNewOrderEmails } = require('../lib/email');
 const proteccion = require('../lib/proteccion');
+const metaCapi = require('../lib/metaCapi');
 
 const router = express.Router();
 
@@ -324,6 +325,9 @@ router.post('/', rateLimit, async (req, res) => {
       metadata: {
         // Resumen compacto (< 500 chars) para reconstruir el pedido en el webhook.
         items: JSON.stringify(orderItems.map((i) => ({ id: i.id, qty: i.qty }))).slice(0, 500),
+        // API de conversiones de Meta (lib/metaCapi.js): cookies del píxel, IP
+        // y navegador del cliente, o px_no si apagó el píxel.
+        ...metaCapi.aMetadata(metaCapi.datosNavegador(req)),
       },
       // Protección contra reclamos: casilla obligatoria de los términos (con
       // link) y, bajo el botón de pagar, la garantía de 30 días.
@@ -477,6 +481,15 @@ async function webhookHandler(req, res) {
         proteccion.guardarStripe(savedOrder.id, session.id)
           .catch((e) => console.error('No se guardó la protección del pago:', e.message));
         sendNewOrderEmails(savedOrder).catch((e) => console.error('Order emails failed:', e.message));
+        // Meta: la compra desde el servidor (mismo eventID que el píxel).
+        metaCapi.compra({
+          eventId: 'compra-' + session.id,
+          valor: (session.amount_total || 0) / 100,
+          moneda: session.currency,
+          ids: metaItems.map((m) => m && m.id),
+          numItems: metaItems.reduce((n, m) => n + (Number(m && m.qty) || 1), 0),
+          nav: metaCapi.deMetadata(session.metadata),
+        });
 
         // Inventario: descontar el stock de los productos ligados (invId en
         // catalog.js) y guardar el COSTO real de la orden, para que la

@@ -14,6 +14,7 @@ const invoices = require('../models/invoices');
 const { buildInvoicePdf } = require('../lib/invoicePdf');
 const { buildEvidenciaPdf } = require('../lib/evidenciaPdf');
 const proteccion = require('../lib/proteccion');
+const metaCapi = require('../lib/metaCapi');
 const tracking = require('../lib/tracking');
 const email = require('../lib/email');
 const { verifyToken, loadUser, requireRole } = require('../middleware/auth');
@@ -97,6 +98,19 @@ async function syncFromStripe() {
       // Protección contra reclamos: términos, 3D Secure y revisión de la tarjeta.
       try { await proteccion.guardarStripe(saved.id, s.id); } catch (e) { console.error('protección del pago:', e.message); }
       email.sendNewOrderEmails(saved).catch((e) => console.error('Order emails failed:', e.message));
+      // Meta: si el webhook no llegó, la compra se avisa aquí (mismo eventID;
+      // Meta no la cuenta doble). Solo pagos de la última semana.
+      if (s.created && Date.now() - s.created * 1000 < 6 * 24 * 3600 * 1000) {
+        metaCapi.compra({
+          eventId: 'compra-' + s.id,
+          valor: (s.amount_total || 0) / 100,
+          moneda: s.currency,
+          ids: metaItems.map((m) => m && m.id),
+          numItems: metaItems.reduce((n, m) => n + (Number(m && m.qty) || 1), 0),
+          cuando: s.created * 1000,
+          nav: metaCapi.deMetadata(s.metadata),
+        });
+      }
       // Inventario: descontar stock y guardar el costo real (igual que el
       // webhook; solo si la orden se insertó ahora). metaItems ya viene
       // parseado del filtro de arriba.

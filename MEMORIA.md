@@ -1776,7 +1776,24 @@ política de privacidad prometía "no usamos cookies de publicidad" y aprobó
   envíos a facebook.com/tr interceptados (no le llegó nada a Meta). OJO:
   Meta ignora navegadores automáticos — la prueba usa un user agent normal y
   oculta `navigator.webdriver`, si no, no sale ningún evento.
-- Siguiente paso opcional: API de conversiones (Purchase desde el webhook de
-  Stripe/captura de PayPal con el mismo `eventID`); necesita un token de
-  acceso del Administrador de eventos como variable en Railway.
+- **API de conversiones (mismo día):** el dueño generó el token y pidió
+  "hazlo tú". `server/lib/metaCapi.js` → `POST graph.facebook.com/v24.0/
+  601034095793091/events` con `event_name Purchase`, `event_id
+  'compra-<id>'` (igual que el píxel: Meta deduplica), `action_source
+  website`, `user_data` SOLO `client_ip_address` (1a de x-forwarded-for: la
+  pone Vercel), `client_user_agent`, `fbp`, `fbc` — sin correo/teléfono
+  (la política dice que no se mandan; si algún día se quiere mejor
+  "calidad de coincidencia" con correo/teléfono cifrados, hay que cambiar la
+  política primero). Los datos del navegador se toman al EMPEZAR a pagar:
+  Stripe → metadata `px_fbp/px_fbc/px_ip/px_ua` (o `px_no`), PayPal →
+  `pendingCarts[...].nav` (o la petición del capture). `cart.js` manda
+  `nopx: !window.fbq`; también cuenta el header `Sec-GPC: 1`. Se llama desde
+  el webhook (solo si la orden se insertó), el sync del panel (pagos de ≤6
+  días) y el capture de PayPal. Nunca lanza.
+  Token en Railway como `META_CAPI_TOKEN` (puesto con `railway variable set
+  --stdin`, NUNCA en el repo). `META_TEST_EVENT_CODE` opcional para ver las
+  compras del servidor en "Probar eventos". Al validar: el token NO puede
+  leer el píxel (GET → "Missing Permission"), pero sí mandar eventos (un
+  POST sin `event_name` responde "event_name is required" = autorizado, y
+  no registra nada).
 

@@ -507,7 +507,9 @@
         fetch('/api/checkout', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ items: items, lang: LANG, promo: promoValid() ? getPromo().trim() : '' })
+            // nopx: el cliente apagó el píxel de Meta (o su navegador pide no
+            // compartir): el servidor tampoco avisa la compra a Meta.
+            body: JSON.stringify({ items: items, lang: LANG, promo: promoValid() ? getPromo().trim() : '', nopx: !window.fbq })
         }).then(function (r) {
             return r.json().catch(function () { return {}; }).then(function (data) {
                 return { ok: r.ok, data: data };
@@ -576,7 +578,7 @@
                             return fetch('/api/paypal/create-order', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ items: items, lang: LANG, promo: promoValid() ? getPromo().trim() : '' })
+                                body: JSON.stringify({ items: items, lang: LANG, promo: promoValid() ? getPromo().trim() : '', nopx: !window.fbq })
                             }).then(function (r) {
                                 return r.json().catch(function () { return {}; }).then(function (d) {
                                     if (r.ok && d.id) return d.id;
@@ -606,7 +608,7 @@
                             return fetch('/api/paypal/capture-order', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ orderId: data.orderID })
+                                body: JSON.stringify({ orderId: data.orderID, nopx: !window.fbq })
                             }).then(function (r) {
                                 return r.json().catch(function () { return {}; }).then(function (d) {
                                     if (r.ok && d.ok) {
