@@ -1,12 +1,15 @@
 /* ============================================================
    Dashboard en la COMPUTADORA, como el inicio del admin de Shopify
-   (dueño 2026-12-07; medido en su propia tienda): hoja blanca, franja de
-   números arriba (el que tocas abre su tarjeta con la gráfica), globo de
-   puntitos en la esquina con "En vivo", saludo grande al centro y tarjetas
-   planas de borde fino. Teléfono: DashboardMovil.css.
+   (dueño 2026-12-07; medido en su propia tienda) y OSCURO como "En vivo"
+   (dueño, mismo día: "que sea dark theme como la página de En vivo y que
+   ahí esté para escribirle al robot, como Shopify"): página casi negra,
+   franja de números arriba (el que tocas abre su tarjeta con la gráfica),
+   globo de puntitos en la esquina con "En vivo", saludo grande al centro con
+   la caja para pedirle algo al asistente (como la de Sidekick) y tarjetas de
+   vidrio oscuro. Dorado solo de acento. Teléfono: DashboardMovil.css.
    ============================================================ */
-.content:has(> .dash-shop) { padding: 0; max-width: none; background: #fff; min-height: calc(100vh - 8px); }
-.dash-shop { position: relative; color: #101010; font-size: 13px; letter-spacing: -0.01em; }
+.content:has(> .dash-shop) { padding: 0; max-width: none; background: #060607; min-height: calc(100vh - 8px); }
+.dash-shop { position: relative; color: #f5f5f7; font-size: 13px; letter-spacing: -0.01em; }
 @keyframes dsAparece { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .ds-cambia { display: inline-block; animation: dsAparece 0.35s var(--ease) both; }
 
@@ -18,87 +21,88 @@
 }
 .ds-rango { position: relative; z-index: 2; justify-self: start; }
 .ds-rango-btn {
-  border: 0; background: none; font: inherit; font-size: 13px; color: #4a4a4a; cursor: pointer;
+  border: 0; background: none; font: inherit; font-size: 13px; color: #a1a1aa; cursor: pointer;
   padding: 5px 10px; margin: -5px 0 0 -10px; border-radius: 10px;
   transition: background 0.2s var(--ease), color 0.2s var(--ease);
 }
-.ds-rango-btn:hover, .ds-rango-btn.on { background: #f1f1f1; color: #101010; }
+.ds-rango-btn:hover, .ds-rango-btn.on { background: rgba(255, 255, 255, 0.07); color: #fff; }
 .ds-menu {
   position: absolute; top: calc(100% + 6px); left: -10px; min-width: 200px; padding: 6px;
-  background: #fff; border-radius: 14px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.14);
+  background: #141418; border-radius: 14px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.55);
   opacity: 0; visibility: hidden; transform: translateY(-6px) scale(0.98); transform-origin: 0 0;
   transition: opacity 0.2s var(--ease), transform 0.3s var(--ease), visibility 0s linear 0.3s;
 }
 .ds-menu.abierto { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 .ds-menu-op {
   display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; font-size: 13px;
-  color: #303030; padding: 7px 10px; border-radius: 8px; cursor: pointer; transition: background 0.15s;
+  color: #d4d4d8; padding: 7px 10px; border-radius: 8px; cursor: pointer; transition: background 0.15s;
 }
-.ds-menu-op:hover { background: #f1f1f1; }
-.ds-menu-op.on { background: #ebebeb; color: #101010; }
+.ds-menu-op:hover { background: rgba(255, 255, 255, 0.07); }
+.ds-menu-op.on { background: rgba(255, 255, 255, 0.11); color: #fff; }
 
 .ds-mets { position: relative; z-index: 2; display: flex; gap: 4px; justify-self: center; }
 .ds-met {
   display: flex; flex-direction: column; align-items: center; min-width: 118px; padding: 4px 12px 6px; margin-top: -4px;
-  border: 0; background: none; font: inherit; color: #4a4a4a; cursor: pointer; border-radius: 12px;
+  border: 0; background: none; font: inherit; color: #a1a1aa; cursor: pointer; border-radius: 12px;
   transition: background 0.2s var(--ease), color 0.25s var(--ease);
 }
-.ds-met:hover { background: #f3f3f3; }
+.ds-met:hover { background: rgba(255, 255, 255, 0.06); }
+.ds-met.on { background: rgba(255, 255, 255, 0.09); }
 .ds-met-k { font-size: 13px; line-height: 20px; }
 .ds-met-v {
-  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: #101010;
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: #fff;
   font-variant-numeric: tabular-nums; transition: color 0.25s var(--ease);
 }
 .ds-raya { width: 22px; height: 10px; overflow: visible; flex: none; }
 .ds-raya polyline, .ds-raya line {
-  fill: none; stroke: #8a8a8a; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke: #8e8e98; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round;
   vector-effect: non-scaling-stroke; transition: stroke 0.25s var(--ease);
 }
 /* Con una tarjeta abierta, los otros números se apagan (como en Shopify). */
-.ds-mets.con-pop .ds-met:not(.on), .ds-mets.con-pop .ds-met:not(.on) .ds-met-v { color: #b5b5b5; }
-.ds-mets.con-pop .ds-met:not(.on) .ds-raya * { stroke: #d4d4d4; }
+.ds-mets.con-pop .ds-met:not(.on), .ds-mets.con-pop .ds-met:not(.on) .ds-met-v { color: #55555c; }
+.ds-mets.con-pop .ds-met:not(.on) .ds-raya * { stroke: #3f3f46; }
 
-/* Tarjeta con la gráfica del número elegido. */
+/* Tarjeta con la gráfica del número elegido: vidrio oscuro. */
 .ds-pop {
   position: absolute; top: calc(100% + 12px); left: 50%; width: 560px; padding: 22px 22px 16px;
-  background: #fff; border-radius: 16px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 18px 48px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.05);
+  background: linear-gradient(180deg, #1c1c21, #101013); border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   opacity: 0; visibility: hidden; transform: translate(-50%, -8px) scale(0.985); transform-origin: 50% 0;
   transition: opacity 0.22s var(--ease), transform 0.35s var(--ease), visibility 0s linear 0.35s;
 }
 .ds-pop.abierto { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
-.ds-pop-num { display: flex; align-items: baseline; gap: 10px; font-size: 28px; line-height: 1.15; letter-spacing: -0.7px; }
+.ds-pop-num { display: flex; align-items: baseline; gap: 10px; font-size: 28px; line-height: 1.15; letter-spacing: -0.7px; color: #fff; }
 .ds-tend { font-size: 13px; letter-spacing: 0; }
-.ds-up { color: #1f7a3d; }
-.ds-down { color: #a33a3a; }
-.ds-pop-tit { margin-top: 10px; font-size: 13px; color: #303030; }
-.ds-pop-desc { margin-bottom: 16px; font-size: 13px; color: #616161; }
+.ds-up { color: #4ade80; }
+.ds-down { color: #f87171; }
+.ds-pop-tit { margin-top: 10px; font-size: 13px; color: #e4e4e7; }
+.ds-pop-desc { margin-bottom: 16px; font-size: 13px; color: #8e8e98; }
 .ds-pop .mv-graf { height: 214px; margin: 0; }
-.ds-pop .mv-y span, .ds-pop .mv-x span { font-size: 12px; color: #616161; }
-.ds-pop .mv-rej { stroke: #ebebeb; }
-.ds-pop .mv-prev { stroke: #c4c4c4; }
+.ds-pop .mv-y span, .ds-pop .mv-x span { font-size: 12px; color: #8e8e98; }
+.ds-pop .mv-rej { stroke: rgba(255, 255, 255, 0.08); }
+.ds-pop .mv-prev { stroke: #6f6f78; }
 .ds-pop .mv-linea { stroke-width: 2.2; }
-.ds-pop .mv-punto { box-shadow: 0 0 0 4px rgba(200, 162, 75, 0.22); }
-.ds-pop-ley { position: relative; display: flex; justify-content: center; gap: 20px; margin-top: 10px; font-size: 12px; color: #616161; }
+.ds-pop .mv-punto { box-shadow: 0 0 0 4px rgba(200, 162, 75, 0.25); }
+.ds-pop-ley { position: relative; display: flex; justify-content: center; gap: 20px; margin-top: 10px; font-size: 12px; color: #8e8e98; }
 .ds-pop-ley i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .ds-l-act { background: var(--oro); }
-.ds-l-ant { background: #cfcfcf; }
-.ds-pop-ir { position: absolute; right: 0; top: 0; color: #303030; text-decoration: none; }
+.ds-l-ant { background: #6f6f78; }
+.ds-pop-ir { position: absolute; right: 0; top: 0; color: #e4e4e7; text-decoration: none; }
 .ds-pop-ir:hover { text-decoration: underline; }
 
 /* "En vivo" a la derecha, sobre el globo. */
 .ds-vivo {
   position: relative; z-index: 2; justify-self: end; display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 8px; margin: -4px -8px 0 0; border-radius: 10px;
-  font-size: 13px; color: #4a4a4a; text-decoration: none; transition: background 0.2s var(--ease);
+  font-size: 13px; color: #a1a1aa; text-decoration: none; transition: background 0.2s var(--ease);
 }
-.ds-vivo:hover { background: rgba(241, 241, 241, 0.9); }
-.ds-vivo b { color: #101010; }
-.ds-vivo-o { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #b5b5b5; transition: border-color 0.3s var(--ease); }
+.ds-vivo:hover { background: rgba(255, 255, 255, 0.07); }
+.ds-vivo b { color: #fff; }
+.ds-vivo-o { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #55555c; transition: border-color 0.3s var(--ease); }
 .ds-vivo-o.on { border-color: var(--oro); }
 
-/* Globo de puntitos de la esquina: quieto (se dibuja una vez) y se
-   desvanece hacia el centro de la página, como el de Shopify. */
+/* Globo de puntitos de la esquina (puntitos claros, como el de "En vivo"):
+   quieto (se dibuja una vez) y se desvanece hacia el centro de la página. */
 .ds-globo {
   position: absolute; top: 0; right: 0; z-index: 0; width: 330px; height: 300px; overflow: hidden;
   pointer-events: none; border-top-right-radius: 16px;
@@ -118,67 +122,155 @@
   animation: dashLatido 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; will-change: transform, opacity;
 }
 
-/* ---------- Centro: saludo y secciones ---------- */
+/* ---------- Centro: saludo, la caja del asistente y secciones ---------- */
 .ds-col { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 26px 32px 64px; }
 .ds-hero { text-align: center; padding: 30px 0 6px; animation: fadeUp 0.6s var(--ease) 0.05s backwards; }
-.ds-fecha { margin-bottom: 12px; font-size: 13px; color: #8a8a8a; }
+.ds-fecha { margin-bottom: 12px; font-size: 13px; color: #8e8e98; }
 .ds-fecha::first-letter { text-transform: uppercase; }
-.ds-hero h1 { margin: 0; font-size: 28px; line-height: 34px; letter-spacing: -0.7px; color: #101010; }
-.ds-hero p { max-width: 580px; margin: 14px auto 0; font-size: 14px; line-height: 1.5; color: #616161; }
-.ds-hero p b { color: #101010; }
+.ds-hero h1 { margin: 0; font-size: 28px; line-height: 34px; letter-spacing: -0.7px; color: #fff; }
+.ds-hero p { max-width: 580px; margin: 14px auto 0; font-size: 14px; line-height: 1.5; color: #a1a1aa; }
+.ds-hero p b { color: #fff; }
+
+/* La caja para pedirle algo al asistente (como la de Sidekick en Shopify):
+   lo que escribes se lo manda a la burbuja, que abre su chat y lo hace. */
+.ds-pedir {
+  position: relative; max-width: 560px; margin: 22px auto 0; padding: 14px 14px 10px 16px; text-align: left;
+  border-radius: 18px; background: linear-gradient(180deg, #1c1c21, #121216);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: box-shadow 0.25s var(--ease);
+}
+.ds-pedir:focus-within { box-shadow: 0 0 0 1px rgba(200, 162, 75, 0.55), 0 0 0 4px rgba(200, 162, 75, 0.12), 0 18px 44px rgba(0, 0, 0, 0.45); }
+.ds-pedir textarea {
+  display: block; width: 100%; min-height: 44px; max-height: 140px; padding: 0; resize: none;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none;
+  color: #f5f5f7; font: inherit; font-size: 15px; line-height: 1.45;
+}
+.ds-pedir textarea:hover, .ds-pedir textarea:focus { border: 0; box-shadow: none; }
+.ds-pedir textarea::placeholder { color: #6f6f78; }
+.ds-pedir-pie { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.ds-pedir-orb { position: relative; width: 26px; height: 26px; flex: none; }
+.ds-pedir-orb canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.ds-pedir-der { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.ds-pedir-rec, .ds-pedir-ic {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; border: 0; background: none; color: #d4d4d8;
+  font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px; transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+.ds-pedir-rec { padding: 0 10px 0 8px; }
+.ds-pedir-ic { width: 32px; justify-content: center; padding: 0; }
+.ds-pedir-rec:hover, .ds-pedir-ic:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.ds-pedir-rec svg, .ds-pedir-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ds-pedir-rec i {
+  font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: inline-grid; place-items: center;
+  background: rgba(200, 162, 75, 0.2); color: var(--oro); font-size: 11px;
+}
+.ds-pedir-sep { width: 1px; height: 18px; margin: 0 4px; background: rgba(255, 255, 255, 0.14); }
+/* Escuchando: el micrófono late en dorado. */
+.ds-pedir-ic.on { color: var(--oro); background: rgba(200, 162, 75, 0.14); animation: dsOye 1.4s ease-in-out infinite; }
+@keyframes dsOye { 0%, 100% { box-shadow: 0 0 0 0 rgba(200, 162, 75, 0.35); } 50% { box-shadow: 0 0 0 6px rgba(200, 162, 75, 0); } }
+.ds-pedir-ir {
+  width: 34px; height: 34px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
+  background: var(--oro); color: #0b0b0e; cursor: pointer; transition: opacity 0.2s, transform 0.2s var(--ease);
+}
+.ds-pedir-ir:disabled { opacity: 0.35; cursor: default; }
+.ds-pedir-ir:not(:disabled):active { transform: scale(0.94); }
+.ds-pedir-ir svg { width: 17px; height: 17px; }
+
 .ds-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .ds-chip {
   display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 14px; border-radius: 999px;
-  background: #fff; color: #4a4a4a; text-decoration: none; font-size: 13px;
-  box-shadow: 0 0 0 1px #e3e3e3, 0 1px 0 rgba(0, 0, 0, 0.05);
+  background: rgba(255, 255, 255, 0.05); color: #c9c9cf; text-decoration: none; font-size: 13px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
   transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
-.ds-chip:hover { background: #f7f7f7; box-shadow: 0 0 0 1px #d4d4d4, 0 1px 0 rgba(0, 0, 0, 0.06); }
-.ds-chip b { font-size: 14px; color: #101010; }
+.ds-chip:hover { background: rgba(255, 255, 255, 0.09); box-shadow: 0 0 0 1px rgba(200, 162, 75, 0.5); }
+.ds-chip b { font-size: 14px; color: #fff; }
 
 .ds-sec { margin-top: 44px; animation: fadeUp 0.6s var(--ease) backwards; }
 .ds-sec:nth-of-type(2) { animation-delay: 0.12s; }
 .ds-sec:nth-of-type(3) { animation-delay: 0.2s; }
 .ds-sec:nth-of-type(4) { animation-delay: 0.28s; }
-.ds-sec h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; letter-spacing: -0.2px; color: #101010; }
-.ds-n { font-size: 13px; color: #9a7a2c; }
+.ds-sec h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; letter-spacing: -0.2px; color: #fff; }
+.ds-n { font-size: 13px; color: var(--oro); }
+
+/* Vidrio oscuro, como las tarjetas de "En vivo" (sin backdrop-filter). */
+.ds-tarea, .dash-shop .card, .ds-ok {
+  background: linear-gradient(180deg, rgba(28, 28, 34, 0.94), rgba(16, 16, 20, 0.94));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
 
 /* Pendientes: tarjetas como las de "Continue building your store". */
 .ds-tareas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .ds-tarea {
   display: flex; flex-direction: column; min-height: 172px; padding: 16px 16px 14px; border-radius: 16px;
-  background: #fff; color: #101010; text-decoration: none;
-  box-shadow: 0 0 0 1px #e3e3e3, 0 1px 0 rgba(0, 0, 0, 0.04);
+  color: #f5f5f7; text-decoration: none;
   transition: box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
 }
-.ds-tarea:hover { box-shadow: 0 0 0 1px #cfcfcf, 0 8px 20px rgba(0, 0, 0, 0.07); transform: translateY(-2px); }
+.ds-tarea:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 22px 46px rgba(0, 0, 0, 0.45); transform: translateY(-2px); }
 .ds-t-top { display: flex; align-items: center; justify-content: space-between; height: 26px; margin-bottom: 10px; }
-.ds-t-top .ico { width: 24px; height: 24px; color: #303030; }
-.ds-urg .ds-t-top .ico { color: #9a7a2c; }
-.ds-t-top em { font-style: normal; font-size: 12px; color: #9a7a2c; }
-.ds-t-tit { font-size: 15px; line-height: 21px; color: #101010; }
-.ds-t-desc { margin: 4px 0 16px; font-size: 13px; line-height: 18px; color: #616161; }
+.ds-t-top .ico { width: 24px; height: 24px; color: #fff; }
+.ds-urg .ds-t-top .ico { color: var(--oro); }
+.ds-t-top em { font-style: normal; font-size: 12px; color: var(--oro); }
+.ds-t-tit { font-size: 15px; line-height: 21px; color: #fff; }
+.ds-t-desc { margin: 4px 0 16px; font-size: 13px; line-height: 18px; color: #8e8e98; }
 .ds-t-btn {
-  align-self: flex-start; margin-top: auto; padding: 5px 11px; border-radius: 9px; font-size: 12px; color: #101010;
-  background: #fff; box-shadow: 0 0 0 1px #dcdcdc, 0 1px 0 rgba(0, 0, 0, 0.06); transition: background 0.2s var(--ease);
+  align-self: flex-start; margin-top: auto; padding: 5px 11px; border-radius: 9px; font-size: 12px; color: #fff;
+  background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); transition: background 0.2s var(--ease);
 }
-.ds-tarea:hover .ds-t-btn { background: #f3f3f3; }
-.ds-ok {
-  display: flex; align-items: center; gap: 10px; padding: 18px; border-radius: 16px; color: #4a4a4a;
-  box-shadow: 0 0 0 1px #e3e3e3;
-}
-.ds-ok .ico { width: 22px; height: 22px; flex: none; color: #1f7a3d; }
-.ds-mas { margin-top: 10px; font-size: 13px; color: #616161; }
+.ds-tarea:hover .ds-t-btn { background: rgba(255, 255, 255, 0.12); }
+.ds-ok { display: flex; align-items: center; gap: 10px; padding: 18px; border-radius: 16px; color: #c9c9cf; }
+.ds-ok .ico { width: 22px; height: 22px; flex: none; color: #4ade80; }
+.ds-mas { margin-top: 10px; font-size: 13px; color: #8e8e98; }
 
-/* Tarjetas planas (blancas, borde fino, sin sombra grande). */
+/* Tarjetas de abajo (Camino de las reparaciones, Órdenes, Citas, dinero…). */
 .dash-shop .dash-grid { gap: 14px; margin-bottom: 14px; }
-.dash-shop .card {
-  border: 0; border-radius: 16px; padding: 16px 18px;
-  box-shadow: 0 0 0 1px #e3e3e3, 0 1px 0 rgba(0, 0, 0, 0.04);
-}
-.dash-shop .card:hover { box-shadow: 0 0 0 1px #d4d4d4, 0 6px 16px rgba(0, 0, 0, 0.05); }
-.dashboard.dash-shop .card h3 { font-size: 14px; letter-spacing: -0.1px; color: #101010; margin-bottom: 12px; }
-.dash-shop .chart-total { font-size: 14px; }
+.dash-shop .card { border: 0; border-radius: 16px; padding: 16px 18px; color: #f5f5f7; }
+.dash-shop .card:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 22px 46px rgba(0, 0, 0, 0.45); }
+.dashboard.dash-shop .card h3 { font-size: 14px; letter-spacing: -0.1px; color: #fff; margin-bottom: 12px; }
+.dash-shop .chart-total, .dash-shop .chart-link { font-size: 14px; color: #fff; }
+.dash-shop .week-best, .dash-shop .dash-empty { color: #8e8e98; }
+.dash-shop .pipe-hint { color: #6f6f78; }
+.dash-shop .bar-chart .bar { fill: rgba(255, 255, 255, 0.82); }
+.dash-shop .bar-chart .bar-today { fill: var(--oro); }
+.dash-shop .bar-chart .bar-col:hover .bar { fill: #fff; }
+.dash-shop .bar-chart .bar-val { fill: #c9c9cf; }
+.dash-shop .bar-chart .bar-lbl { fill: #6f6f78; }
+.dash-shop .bar-chart .bar-lbl-today { fill: #fff; }
+.dash-shop .bar-chart .bar-axis { stroke: rgba(255, 255, 255, 0.1); }
+.dash-shop .pipe { color: #fff; }
+.dash-shop .pipe::before { background: rgba(255, 255, 255, 0.1); }
+.dash-shop .pipe-num { background: #141418; border-color: rgba(255, 255, 255, 0.14); color: #6f6f78; }
+.dash-shop .pipe-on .pipe-num { background: #fff; border-color: #fff; color: #0b0b0e; }
+.dash-shop .pipe-ready .pipe-num { border-color: var(--oro); box-shadow: 0 0 0 4px rgba(200, 162, 75, 0.25); }
+.dash-shop .pipe-lbl { color: #c9c9cf; }
+.dash-shop .ord-cell { background: rgba(255, 255, 255, 0.05); color: #f5f5f7; }
+.dash-shop .ord-cell:hover { background: rgba(255, 255, 255, 0.09); }
+.dash-shop .ord-ico { color: #fff; }
+.dash-shop .ord-lbl { color: #8e8e98; }
+.dash-shop .ord-warn { background: #fff; color: #0b0b0e; }
+.dash-shop .ord-warn:hover { background: #ececef; }
+.dash-shop .ord-warn .ord-ico { color: #0b0b0e; }
+.dash-shop .ord-warn .ord-lbl { color: #55555c; }
+.dash-shop .cita-mini, .dash-shop .ult-row, .dash-shop .stack-row { color: #f5f5f7; }
+.dash-shop .cita-mini + .cita-mini, .dash-shop .ult-row + .ult-row { border-top-color: rgba(255, 255, 255, 0.06); }
+.dash-shop .cita-mini:hover, .dash-shop .ult-row:hover, .dash-shop .stack-row:hover { background: rgba(255, 255, 255, 0.05); }
+.dash-shop .cita-mini-txt small, .dash-shop .ult-txt small { color: #8e8e98; }
+.dash-shop .cal-leaf { background: #141418; border-color: rgba(255, 255, 255, 0.12); }
+.dash-shop .cal-m { background: rgba(255, 255, 255, 0.06); color: #a1a1aa; }
+.dash-shop .cal-d { color: #fff; }
+.dash-shop .cal-today { border-color: var(--oro); }
+.dash-shop .cal-today .cal-m { background: var(--oro); color: #0b0b0e; }
+.dash-shop .badge { color: #a1a1aa; }
+.dash-shop .badge-pendiente { color: var(--oro); }
+.dash-shop .badge-atendida, .dash-shop .badge-online { color: #fff; }
+.dash-shop .ult-avatar { background: rgba(255, 255, 255, 0.07); color: var(--oro); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.dash-shop .stack { background: rgba(255, 255, 255, 0.06); }
+.dash-shop .seg-1 { background: #fff; }
+.dash-shop .seg-2 { background: #8e8e98; }
+.dash-shop .seg-3 { background: var(--oro); }
+.dash-shop .seg-4 { background: #45454d; }
+.dash-shop .stack-name { color: #c9c9cf; }
+.dash-shop .stack-pct { color: #8e8e98; }
+.dash-shop .spinner { border-color: rgba(255, 255, 255, 0.15); border-top-color: #fff; }
 
 /* Pantallas angostas (o tableta sin menú lateral): los números bajan a su fila. */
 @media (max-width: 1140px) {

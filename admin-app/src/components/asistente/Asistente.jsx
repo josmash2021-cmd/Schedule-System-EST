@@ -21,6 +21,7 @@ import './asistente.css';
 /** "Hazlo por mí" dicho con sus palabras: se hace al momento, sin los botones. */
 const DO_IT = /\bh[aá]z(lo|melo|me)\b|\bpor m[ií]\b|\bdo it\b|\bfor me\b/i;
 const GUARDA = 'est_asistente_v1';
+const HOLA = '¡Hola! Soy tu asistente. Pídeme lo que sea del panel: cuánto vendiste, apuntar una cita, marcar una reparación lista, ponerle tracking a un pedido… Yo lo hago o te enseño dónde.';
 
 const PAGINAS = {
   '/': 'Dashboard', '/en-vivo': 'En vivo', '/reparaciones': 'Reparaciones', '/citas': 'Citas', '/ventas': 'Ventas',
@@ -127,8 +128,10 @@ export default function Asistente({ menuAbierto = false }) {
   const size = phone ? 56 : 66;
 
   // La conversación sigue al cambiar de página y al recargar (en esta pestaña).
+  // La caja del Dashboard ("Recientes N") se entera de cuántas preguntas hay.
   useEffect(() => {
     try { sessionStorage.setItem(GUARDA, JSON.stringify({ msgs: msgs.slice(-40) })); } catch (_) { /* lleno */ }
+    window.dispatchEvent(new CustomEvent('est:asistente-cambio', { detail: { preguntas: msgs.filter((m) => m.role === 'me').length } }));
   }, [msgs]);
 
   // Las manos de la burbuja (se hacen una vez; leen el tamaño y la navegación por refs).
@@ -181,7 +184,7 @@ export default function Asistente({ menuAbierto = false }) {
     if (g?.busy) { g.stop(true); return; }
     // El toque que la acaba de detener no abre el chat.
     if (g && performance.now() - g.stoppedAt < 600) return;
-    if (!open && msgs.length === 0) add({ role: 'bot', text: '¡Hola! Soy tu asistente. Pídeme lo que sea del panel: cuánto vendiste, apuntar una cita, marcar una reparación lista, ponerle tracking a un pedido… Yo lo hago o te enseño dónde.' });
+    if (!open && msgs.length === 0) add({ role: 'bot', text: HOLA });
     setOpen(!open);
   };
   useEffect(() => {
@@ -330,11 +333,28 @@ export default function Asistente({ menuAbierto = false }) {
     }
   };
   const submit = (e) => { e.preventDefault(); void send(text); };
+  // La caja del Dashboard (como Sidekick) le habla a la burbuja: un mensaje,
+  // abrir la conversación ("Recientes") o empezar una nueva ("+").
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  const nuevaRef = useRef(null);
+  useEffect(() => {
+    const f = (e) => {
+      const d = e.detail || {};
+      if (d.nueva) { void nuevaRef.current?.(); setOpen(true); return; }
+      setOpen(true);
+      if (d.texto) void sendRef.current(d.texto);
+      else setMsgs((l) => (l.length ? l : [{ id: nextId++, role: 'bot', text: HOLA }]));
+    };
+    window.addEventListener('est:asistente', f);
+    return () => window.removeEventListener('est:asistente', f);
+  }, []);
   const nueva = async () => {
     setMsgs([]);
     try { await api('/asistente/reiniciar', { method: 'POST' }); } catch (_) { /* nada */ }
     add({ role: 'bot', text: 'Empezamos de nuevo. ¿Qué necesitas?' });
   };
+  nuevaRef.current = nueva;
 
   const preguntó = msgs.some((m) => m.role === 'me');
   const base = (loc.pathname || '/');

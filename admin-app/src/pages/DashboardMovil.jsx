@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 /* Parte de arriba del Dashboard en el TELÉFONO, como la app de Shopify
@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 
 export const usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 export const entero = new Intl.NumberFormat('en-US');
+const usd2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const HORA = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' });
 const DIA = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -21,6 +22,9 @@ const shift = (key, n) => {
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 };
 const diaLbl = (k) => `${Number(k.slice(8, 10))} ${MESES[Number(k.slice(5, 7)) - 1]}`;
+// Para la tarjetita del mouse: "6 dic 2026", "Hoy 3 p. m.".
+const diaLargo = (k) => `${diaLbl(k)} ${k.slice(0, 4)}`;
+const horaLbl = (h) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'a. m.' : 'p. m.'}`;
 const horaDe = (when) => Number(HORA.format(new Date(when)));
 
 // Tope "redondo" del eje (0, la mitad y el tope).
@@ -52,7 +56,7 @@ function trazo(pts) {
   return d;
 }
 
-export function Grafica({ serie, prev, xLbls, dinero, llave }) {
+export function Grafica({ serie, prev, xLbls, dinero, llave, titulo, lblAct, lblAnt }) {
   const vals = serie.filter((v) => v != null);
   const max = tope(Math.max(0, ...vals, ...(prev || []).filter((v) => v != null)));
   const n = serie.length;
@@ -61,18 +65,53 @@ export function Grafica({ serie, prev, xLbls, dinero, llave }) {
   const pts = serie.map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean);
   const ptsPrev = (prev || []).map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean);
   const fin = pts[pts.length - 1];
+  // Al pasar el mouse (o el dedo) por la gráfica, como en Shopify: una línea
+  // guía, los dos puntos y la tarjetita con el valor de ese día contra el del
+  // período anterior. Entra y sale con fundido (se queda el último punto).
+  const plot = useRef(null);
+  const [hov, setHov] = useState(null);
+  const [ver, setVer] = useState(false);
+  const conTip = !!(lblAct && lblAct.length);
+  const mover = (e) => {
+    if (!conTip || !plot.current || n < 1) return;
+    const r = plot.current.getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1))));
+    setHov(i);
+    setVer(true);
+  };
+  const fmt = (v) => (v == null ? '—' : dinero ? usd2.format(v) : entero.format(v));
+  const h = hov == null ? null : Math.min(hov, n - 1);
+  const izq = h != null && x(h) > 55;
   return (
-    <div className="mv-graf" aria-hidden="true">
-      <div className="mv-y">{[max, max / 2, 0].map((v) => <span key={v}>{corto(v, dinero)}</span>)}</div>
-      <div className="mv-plot">
+    <div className="mv-graf">
+      <div className="mv-y" aria-hidden="true">{[max, max / 2, 0].map((v) => <span key={v}>{corto(v, dinero)}</span>)}</div>
+      <div className={'mv-plot' + (conTip ? ' mv-toca' : '')} ref={plot} onPointerMove={mover} onPointerDown={mover} onPointerLeave={() => setVer(false)} aria-hidden="true">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
           {[0, 50, 100].map((g) => <line key={g} x1="0" x2="100" y1={g} y2={g} className="mv-rej" vectorEffect="non-scaling-stroke" />)}
           {ptsPrev.length > 1 && <path d={trazo(ptsPrev)} className="mv-prev" vectorEffect="non-scaling-stroke" />}
           {pts.length > 1 && <path key={llave} d={trazo(pts)} className="mv-linea" vectorEffect="non-scaling-stroke" />}
         </svg>
         {fin && <span key={'p' + llave} className="mv-punto" style={{ left: `${fin[0]}%`, top: `${fin[1]}%` }} />}
+        {h != null && (
+          <div className={'mv-hov' + (ver ? ' on' : '')}>
+            <span className="mv-guia" style={{ left: `${x(h)}%` }} />
+            {prev && prev[h] != null && <span className="mv-hp mv-hp-ant" style={{ left: `${x(h)}%`, top: `${y(prev[h])}%` }} />}
+            {serie[h] != null && <span className="mv-hp" style={{ left: `${x(h)}%`, top: `${y(serie[h])}%` }} />}
+            <div className={'mv-tip' + (izq ? ' izq' : '')} style={{ left: `${x(h)}%` }}>
+              {titulo && <b>{titulo}</b>}
+              <div className="mv-tip-f"><i className="mv-tip-act" />{lblAct[h]}</div>
+              <div className="mv-tip-v">{fmt(serie[h])}</div>
+              {prev && lblAnt && (
+                <>
+                  <div className="mv-tip-f"><i className="mv-tip-ant" />{lblAnt[h]}</div>
+                  <div className="mv-tip-v">{fmt(prev[h])}</div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </div>
-      <div className="mv-x">{xLbls.map((l) => <span key={l.t + l.p} style={{ left: `${l.p}%` }}>{l.t}</span>)}</div>
+      <div className="mv-x" aria-hidden="true">{xLbls.map((l) => <span key={l.t + l.p} style={{ left: `${l.p}%` }}>{l.t}</span>)}</div>
     </div>
   );
 }
@@ -120,9 +159,15 @@ export function useSeries({ ventas, tickets, expenses, rango, todayKey }) {
     const tramo = (a, b) => (a === b ? diaLbl(a) : `${diaLbl(a)} – ${diaLbl(b)}`);
     const rangoTxt = rango === 'hoy' ? 'Hoy' : tramo(cub[0].dia, cub[cub.length - 1].dia);
     const antTxt = rango === 'hoy' ? 'Ayer' : tramo(cubAnt[0].dia, cubAnt[cubAnt.length - 1].dia);
-    return { act: medir(cub), ant: medir(cubAnt), xLbls, rangoTxt, antTxt };
+    // Lo que dice la tarjetita del mouse en cada punto.
+    const lblDe = (c, quien) => (c.h == null ? diaLargo(c.dia) : `${quien} ${horaLbl(c.h)}`);
+    const lblAct = cub.map((c) => lblDe(c, 'Hoy'));
+    const lblAnt = cubAnt.map((c) => lblDe(c, 'Ayer'));
+    return { act: medir(cub), ant: medir(cubAnt), xLbls, rangoTxt, antTxt, lblAct, lblAnt };
   }, [ventas, tickets, expenses, rango, todayKey]);
 }
+
+const HORAS_HOY = Array.from({ length: 24 }, (_, h) => `Hoy ${horaLbl(h)}`);
 
 export default function MovilTop({ ventas, tickets, expenses, vivo, todayKey }) {
   const [sel, setSel] = useState('ventas');
@@ -181,7 +226,9 @@ export default function MovilTop({ ventas, tickets, expenses, vivo, todayKey }) 
       </div>
 
       {(sel === 'vivo' || datos) ? (
-        <Grafica serie={serie} prev={prev} xLbls={xLbls} dinero={!!tab.dinero} llave={`${sel}-${rango}`} />
+        <Grafica serie={serie} prev={prev} xLbls={xLbls} dinero={!!tab.dinero} llave={`${sel}-${rango}`}
+          titulo={sel === 'vivo' ? 'Visitas' : tab.lbl}
+          lblAct={sel === 'vivo' ? HORAS_HOY : datos && datos.lblAct} lblAnt={sel === 'vivo' ? null : datos && datos.lblAnt} />
       ) : <div className="mv-graf mv-cargando" />}
 
       <div className="mv-pills">

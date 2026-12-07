@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSeries, Grafica, usd0, entero } from './DashboardMovil.jsx';
 import { PASO, LAT_MAX, FILAS, BITS } from './vivo/tierra.js';
+import { drawStill } from '../components/asistente/orb.js';
 
 /* Franja de arriba del Dashboard en la COMPUTADORA, copiada del inicio del
    admin de Shopify (dueño 2026-12-07, visto en su propia tienda): a la
@@ -34,6 +35,90 @@ function Rayita({ serie }) {
   );
 }
 
+// La caja para pedirle algo al asistente, como la de Sidekick en Shopify (dueño
+// 2026-12-07: "debe estar para escribirle al robot ahí, como Shopify"). Lo que
+// escribes se lo pasa a la burbuja (evento est:asistente): abre su chat y lo
+// hace. Abajo: la burbujita, "Recientes" (abre la conversación), "+" (una
+// nueva), el micrófono para dictar (si el navegador lo tiene) y enviar.
+export function PedirAsistente() {
+  const [texto, setTexto] = useState('');
+  const [preguntas, setPreguntas] = useState(() => {
+    try { return (JSON.parse(sessionStorage.getItem('est_asistente_v1') || '{}').msgs || []).filter((m) => m.role === 'me').length; } catch (_) { return 0; }
+  });
+  const [oyendo, setOyendo] = useState(false);
+  const mini = useRef(null);
+  const area = useRef(null);
+  const voz = useRef(null);
+  const Rec = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+  useEffect(() => { if (mini.current) drawStill(mini.current, 26, true); }, []);
+  useEffect(() => {
+    const f = (e) => setPreguntas(e.detail?.preguntas ?? 0);
+    window.addEventListener('est:asistente-cambio', f);
+    return () => { window.removeEventListener('est:asistente-cambio', f); voz.current?.abort?.(); };
+  }, []);
+  // La caja crece con lo que escribes (hasta un tope), sin brincos.
+  useEffect(() => {
+    const t = area.current;
+    if (!t) return;
+    t.style.height = 'auto';
+    t.style.height = `${Math.min(140, Math.max(44, t.scrollHeight))}px`;
+  }, [texto]);
+  const mandar = (detalle) => window.dispatchEvent(new CustomEvent('est:asistente', { detail: detalle }));
+  const enviar = (e) => {
+    e?.preventDefault();
+    const q = texto.trim();
+    if (!q) return;
+    voz.current?.stop?.();
+    mandar({ texto: q });
+    setTexto('');
+  };
+  const dictar = () => {
+    if (!Rec) return;
+    if (oyendo) { voz.current?.stop(); return; }
+    const r = new Rec();
+    r.lang = 'es-US';
+    r.interimResults = true;
+    r.continuous = false;
+    const antes = texto ? texto.replace(/\s*$/, ' ') : '';
+    r.onresult = (ev) => setTexto(antes + Array.from(ev.results).map((x) => x[0].transcript).join(''));
+    r.onend = () => { setOyendo(false); voz.current = null; };
+    r.onerror = () => { setOyendo(false); voz.current = null; };
+    voz.current = r;
+    setOyendo(true);
+    r.start();
+  };
+  return (
+    <form className="ds-pedir" onSubmit={enviar}>
+      <label htmlFor="ds-pedir-t" className="ab-sr">Pídele algo a tu asistente</label>
+      <textarea id="ds-pedir-t" ref={area} rows={2} value={texto} maxLength={1500}
+        placeholder="Pídele algo a tu asistente…"
+        onChange={(e) => setTexto(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) enviar(e); }} />
+      <div className="ds-pedir-pie">
+        <span className="ds-pedir-orb" aria-hidden="true"><canvas ref={mini} /></span>
+        <span className="ds-pedir-der">
+          <button type="button" className="ds-pedir-rec" onClick={() => mandar({ abrir: true })} title="Abrir la conversación">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3.5 4.5V8h3.5" /><path d="M12 7.5V12l3 2" /></svg>
+            Recientes{preguntas > 0 && <i>{preguntas}</i>}
+          </button>
+          <span className="ds-pedir-sep" aria-hidden="true" />
+          <button type="button" className="ds-pedir-ic" onClick={() => mandar({ nueva: true })} title="Conversación nueva" aria-label="Conversación nueva">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+          {Rec && (
+            <button type="button" className={'ds-pedir-ic' + (oyendo ? ' on' : '')} onClick={dictar} title={oyendo ? 'Dejar de escuchar' : 'Dictar'} aria-label="Dictar" aria-pressed={oyendo}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" /></svg>
+            </button>
+          )}
+          <button type="submit" className="ds-pedir-ir" disabled={!texto.trim()} aria-label="Enviar al asistente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        </span>
+      </div>
+    </form>
+  );
+}
+
 // Globo de puntitos de la esquina (como el de "Live visitors" de Shopify):
 // se dibuja UNA vez, quieto, con la tienda marcada con un punto dorado que late.
 const RAD = Math.PI / 180;
@@ -58,8 +143,8 @@ function GloboMini() {
     };
     // Sombra suave de la esfera.
     const sombra = g.createRadialGradient(c - 40, c + 30, R * 0.2, c, c, R);
-    sombra.addColorStop(0, 'rgba(0,0,0,0)');
-    sombra.addColorStop(1, 'rgba(0,0,0,0.045)');
+    sombra.addColorStop(0, 'rgba(255,255,255,0)');
+    sombra.addColorStop(1, 'rgba(255,255,255,0.035)');
     g.fillStyle = sombra;
     g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.fill();
     // Puntitos de tierra (malla de tierra.js), más oscuros al frente.
@@ -72,7 +157,7 @@ function GloboMini() {
         if (!(bytes[k >> 3] & (1 << (k & 7)))) continue;
         const p = proy(la, -180 + (j + (i % 2 ? 0.5 : 0)) * dlon);
         if (p.prof <= 0.02) continue;
-        g.fillStyle = `rgba(20,20,24,${(0.08 + p.prof * 0.3).toFixed(3)})`;
+        g.fillStyle = `rgba(200,200,210,${(0.06 + p.prof * 0.34).toFixed(3)})`;
         g.fillRect(p.sx - 0.75, p.sy - 0.75, 1.5, 1.5);
       }
     });
@@ -165,7 +250,7 @@ export default function PcTop({ ventas, tickets, expenses, vivo, todayKey }) {
           </div>
           <div className="ds-pop-tit">{m.tit}</div>
           <div className="ds-pop-desc">{m.desc}</div>
-          {datos && <Grafica serie={serie} prev={prev} xLbls={datos.xLbls} dinero={!!m.dinero} llave={`${sel}-${rango}-${vez}`} />}
+          {datos && <Grafica serie={serie} prev={prev} xLbls={datos.xLbls} dinero={!!m.dinero} llave={`${sel}-${rango}-${vez}`} titulo={m.lbl} lblAct={datos.lblAct} lblAnt={datos.lblAnt} />}
           {datos && (
             <div className="ds-pop-ley">
               <span><i className="ds-l-act" />{datos.rangoTxt}</span>

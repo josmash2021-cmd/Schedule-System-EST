@@ -728,9 +728,15 @@ ventas usan la MISMA definición que `Sales.jsx` (3 fuentes). De arriba abajo:
   negrillas (`.dashboard * { font-weight: 400 !important }`, petición del
   dueño). El único color fuera de negro/blanco/dorado es la flecha verde/roja.
 - **Estilo (2026-12-07, elegido por el dueño):** en la **computadora es
-  COMO EL INICIO DEL ADMIN DE SHOPIFY** (`.dash-shop`, `pages/DashboardPC.jsx`
-  + `DashboardPC.css`, prefijo `ds-`; medido en la tienda Shopify del propio
-  dueño): franja de números arriba (`PcTop`: "Últimos 30 días · Todo el
+  COMO EL INICIO DEL ADMIN DE SHOPIFY y OSCURO como "En vivo"** (`.dash-shop`,
+  `pages/DashboardPC.jsx` + `DashboardPC.css`, prefijo `ds-`; medido en la
+  tienda Shopify del propio dueño; fondo #060607 y tarjetas de vidrio
+  oscuro): bajo el saludo, la **caja para escribirle al asistente** como la
+  de Sidekick (`PedirAsistente`: Recientes · + · micrófono · enviar; manda el
+  evento `est:asistente` {texto | abrir | nueva} a la burbuja); la gráfica
+  (`Grafica`, compartida con el teléfono) responde al **mouse o al dedo**:
+  línea guía, los dos puntos y la tarjetita de ese día contra el período
+  anterior (`lblAct`/`lblAnt` de `useSeries`). Franja de números arriba (`PcTop`: "Últimos 30 días · Todo el
   negocio" con menú Hoy/7/30, Ventas · Ganancia · Ventas hechas ·
   Reparaciones con su rayita; al tocar uno se abre su tarjeta con la gráfica
   — la misma `Grafica` del teléfono, en claro — y los demás se apagan), "En

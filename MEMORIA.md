@@ -2041,6 +2041,15 @@ para TODAS las páginas ≥821px; la barra de título se esconde). Lo oscuro de
 PC se quitó. Fotos: `.visual-test/dash-pc.cjs` (1620×945, como el Chrome
 del dueño).
 
+**Oscuro + caja del asistente (mismo día):** ya publicado lo de Shopify, el
+dueño pidió "que sea dark theme como la página de En vivo y debe estar para
+escribirle al robot ahí, como Shopify" y, con una captura del tooltip de la
+gráfica de Shopify, "debe hacer esto con el mouse también". Quedó: PC oscuro,
+caja tipo Sidekick (`PedirAsistente`) que le habla a la burbuja por el evento
+`est:asistente`, y la `Grafica` con mouse/dedo (tarjetita que se pasa al otro
+lado cerca del borde; en el teléfono `touch-action: pan-y` para no trabar el
+scroll).
+
 ## 30. Asistente del panel (la burbuja de accountingplatform) — 2026-12-07
 
 Pedido: "lo que tiene el proyecto de accountingplatform, ese bot lo quiero

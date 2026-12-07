@@ -6,7 +6,7 @@ import { saludo } from '../components/RepairDetail.jsx';
 import './DashboardMovil.css';
 import './DashboardPC.css';
 import MovilTop from './DashboardMovil.jsx';
-import PcTop from './DashboardPC.jsx';
+import PcTop, { PedirAsistente } from './DashboardPC.jsx';
 
 /* Dashboard: responde lo que el dueño mira cada mañana —
    ¿cuánto vendí? (saludo con resumen + tarjetas de dinero + gráfica),
@@ -460,6 +460,7 @@ export default function Dashboard() {
               <>Hoy llevas <b>{usd.format(kpi.hoy)}</b> en ventas{nPend > 0 ? <> y tienes <b>{nPend} pendiente{nPend === 1 ? '' : 's'}</b> por atender.</> : <>. No tienes pendientes: todo al día.</>}</>
             ) : 'Cargando el resumen del día…'}
           </p>
+          <PedirAsistente />
           <div className="ds-chips">
             <Link to="/reparaciones" className="ds-chip"><b>{enCurso ? enCurso.length : '–'}</b> reparaciones en curso</Link>
             <Link to="/ordenes" className="ds-chip"><b>{ordCount ? ordCount.enviar : '–'}</b> pedidos por enviar</Link>
