@@ -897,6 +897,14 @@ commit. Si una vista necesita datos nuevos, ajusta los mocks de `run.cjs`.
 
 ## Tienda en Shopify (vive FUERA de este repo)
 
+**BLOQUEADA (2026-12-07):** Shopify le bloqueó la cuenta al dueño;
+`shop.electronicservicetechnology.com` dice "This store is unavailable". Los
+anuncios de Meta van ahora a la página principal: campaña "Ventas - Página
+principal (dic 2026)" (catálogo `Catálogo_Productos` = el feed
+`/api/meta/catalogo.csv`, URL `/products`, píxel 601034095793091, evento
+Iniciar pago, $20/día); la de Shopify quedó apagada. Lo de abajo queda como
+referencia por si se reactiva.
+
 Desde 2026-12-06 hay además una tienda de Shopify con el MISMO diseño y el
 mismo catálogo (`cg0hek-pn.myshopify.com`, subdominio
 `shop.electronicservicetechnology.com`: CNAME `shop` → `shops.myshopify.com`
