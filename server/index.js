@@ -240,6 +240,7 @@ app.use('/x/s/customers', adminCustomersRouter);
 app.use('/x/s/demo-data', adminDemoDataRouter); // solo consulta/borra los datos demo
 app.use('/x/s/settings', adminSettingsRouter);
 app.use('/x/s/vivo', vivoRouters.panel);
+app.use('/x/s/asistente', require('./asistente')); // la burbuja del panel (admin-app/src/components/asistente)
 
 // Entrada del panel tras el slug secreto. Slug incorrecto → next() → 404 por
 // defecto, idéntico a cualquier ruta desconocida (sin pistas). El bundle es

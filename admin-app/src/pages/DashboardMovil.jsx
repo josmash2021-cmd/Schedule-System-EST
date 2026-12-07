@@ -9,12 +9,12 @@ import { Link } from 'react-router-dom';
    período (Hoy / 7 días / 30 días) y "Ver ventas". La línea se dibuja sola
    al cambiar de pestaña o de período. */
 
-const usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-const entero = new Intl.NumberFormat('en-US');
+export const usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+export const entero = new Intl.NumberFormat('en-US');
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const HORA = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' });
 const DIA = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' });
-const RANGOS = [{ k: 'hoy', lbl: 'Hoy' }, { k: '7', lbl: '7 días' }, { k: '30', lbl: '30 días' }];
+export const RANGOS = [{ k: 'hoy', lbl: 'Hoy' }, { k: '7', lbl: '7 días' }, { k: '30', lbl: '30 días' }];
 
 const shift = (key, n) => {
   const [y, m, d] = key.split('-').map(Number);
@@ -52,7 +52,7 @@ function trazo(pts) {
   return d;
 }
 
-function Grafica({ serie, prev, xLbls, dinero, llave }) {
+export function Grafica({ serie, prev, xLbls, dinero, llave }) {
   const vals = serie.filter((v) => v != null);
   const max = tope(Math.max(0, ...vals, ...(prev || []).filter((v) => v != null)));
   const n = serie.length;
@@ -77,11 +77,11 @@ function Grafica({ serie, prev, xLbls, dinero, llave }) {
   );
 }
 
-export default function MovilTop({ ventas, tickets, expenses, vivo, todayKey }) {
-  const [sel, setSel] = useState('ventas');
-  const [rango, setRango] = useState('30');
-
-  const datos = useMemo(() => {
+// Series del período elegido y del anterior (ventas, ganancia, ventas hechas
+// y reparaciones entregadas), por hora (Hoy) o por día (7 / 30 días). La usan
+// la franja del teléfono y la de la computadora.
+export function useSeries({ ventas, tickets, expenses, rango, todayKey }) {
+  return useMemo(() => {
     if (!ventas || !tickets || !expenses) return null;
     const ahoraH = horaDe(Date.now());
     // Cubetas del período y del anterior: horas de hoy o días.
@@ -116,8 +116,19 @@ export default function MovilTop({ ventas, tickets, expenses, vivo, todayKey }) 
         reparaciones: entregadas.filter((r) => enCub(c, r.key, r.when)).length,
       };
     });
-    return { act: medir(cub), ant: medir(cubAnt), xLbls };
+    // Textos de la leyenda (período y el anterior).
+    const tramo = (a, b) => (a === b ? diaLbl(a) : `${diaLbl(a)} – ${diaLbl(b)}`);
+    const rangoTxt = rango === 'hoy' ? 'Hoy' : tramo(cub[0].dia, cub[cub.length - 1].dia);
+    const antTxt = rango === 'hoy' ? 'Ayer' : tramo(cubAnt[0].dia, cubAnt[cubAnt.length - 1].dia);
+    return { act: medir(cub), ant: medir(cubAnt), xLbls, rangoTxt, antTxt };
   }, [ventas, tickets, expenses, rango, todayKey]);
+}
+
+export default function MovilTop({ ventas, tickets, expenses, vivo, todayKey }) {
+  const [sel, setSel] = useState('ventas');
+  const [rango, setRango] = useState('30');
+
+  const datos = useSeries({ ventas, tickets, expenses, rango, todayKey });
 
   const porHora = vivo?.porHora || [];
   const ahoraH = horaDe(Date.now());

@@ -830,7 +830,7 @@ export default function Invoices() {
                     const vias = viasDe(inv);
                     const ocupada = filaBusy === inv.id;
                     return (
-                      <div key={inv.id} className="lcard click fac2-row" role="button" tabIndex={0}
+                      <div key={inv.id} data-ab={'fac-' + inv.id} className="lcard click fac2-row" role="button" tabIndex={0}
                         title="Ver la factura" onClick={() => verFila(inv)}
                         onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); verFila(inv); } }}>
                         <span className="fac2-num">{inv.invoice_number || `#${inv.id}`}</span>

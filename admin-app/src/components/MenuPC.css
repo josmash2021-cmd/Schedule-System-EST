@@ -1,0 +1,84 @@
+/* ============================================================
+   Computadora como el admin de Shopify (dueño 2026-12-07, medido en su
+   propia tienda): menú lateral negro con renglones finos (13px, 30px de
+   alto, el de la página actual en gris claro) y todas las páginas dentro
+   de una hoja con esquinas redondas separada 4px del borde negro.
+   - .pc-marco: marco negro FIJO con las esquinas redondas por dentro; la
+     página sigue haciendo scroll normal (window) por detrás.
+   - Sin barra de título arriba: cada página ya trae su título.
+   Solo en computadora (≥821px); el teléfono usa MenuTel.css.
+   ============================================================ */
+.pc-marco, .pc-user { display: none; }
+
+@media (min-width: 821px) {
+  /* La barra de scroll de la página va sobre el marco negro (las de adentro no cambian). */
+  html { background: #0a0a0a; scrollbar-color: rgba(255, 255, 255, 0.26) #0a0a0a; }
+  body { scrollbar-color: auto; }
+  .shell { grid-template-columns: 228px minmax(0, 1fr); }
+  .topbar { display: none; }
+  .main { padding: 4px 4px 4px 0; }
+  .pc-marco {
+    display: block; position: fixed; z-index: 40; top: 4px; right: 4px; bottom: 4px; left: 228px;
+    border-radius: 16px; box-shadow: 0 0 0 48px #0a0a0a; pointer-events: none;
+  }
+
+  .sidebar {
+    position: sticky; z-index: 41; top: 0; height: 100vh;
+    background: #0a0a0a; border-right: 0; padding: 12px 10px 10px;
+  }
+  .sidebar .brand { padding: 2px 6px 12px; gap: 9px; align-items: center; }
+  .sidebar .brand-logo { height: 26px; }
+  .sidebar .brand strong { font-size: 13px; font-weight: 500; letter-spacing: -0.01em; }
+  .sidebar .brand span { display: none; }
+
+  /* "+ Nuevo" con la forma del buscador de Shopify. */
+  .nuevo { margin: 0 0 10px; }
+  .nuevo-btn {
+    height: 32px; padding: 0 10px; gap: 8px; border-radius: 10px;
+    background: #1f1f1f; border: 1px solid rgba(255, 255, 255, 0.08); color: #a6a6a6;
+    font-size: 13px; font-weight: 400;
+  }
+  .nuevo-btn .ico { width: 16px; height: 16px; }
+  .nuevo-btn:hover, .nuevo-open .nuevo-btn { background: #262626; border-color: rgba(255, 255, 255, 0.14); color: #e3e3e3; }
+  .nuevo-caret { font-size: 10px; }
+  .nuevo-opt { padding: 7px 9px; font-size: 12.5px; border-radius: 10px; }
+
+  .nav-scroll { margin: 0 -2px; padding: 0 2px; }
+  .nav-group { margin-bottom: 0; }
+  .nav-label, .nav-group .nav-label {
+    display: flex; align-items: center; gap: 5px; padding: 14px 8px 4px;
+    font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #a6a6a6;
+  }
+  .nav-label::after { content: '›'; font-size: 14px; line-height: 1; }
+  .nav-item {
+    height: 30px; padding: 0 8px; gap: 9px; margin-bottom: 1px; border-radius: 10px;
+    font-size: 13px; font-weight: 450; color: #dcdcdc;
+  }
+  .nav-item .ico { width: 17px; height: 17px; color: #b5b5b5; }
+  .nav-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; transform: none; }
+  .nav-item.active { background: rgba(255, 255, 255, 0.11); color: #fcfcfc; font-weight: 500; }
+  .nav-item.active .ico { color: #fff; }
+  .nav-count { min-width: 18px; height: 18px; padding: 0 5px; font-size: 10.5px; font-weight: 500; }
+  .nav-item.active .nav-count { background: var(--oro); color: #0b0b0e; }
+  .nav-item.active .nav-count.nav-vivo { background: none; color: var(--oro); }
+  .nav-item.active .nav-count.nav-vivo i { background: var(--oro); }
+  .nav-sep { display: none; }
+
+  /* Abajo: tu tienda y salir (como el renglón de la tienda en Shopify). */
+  .pc-user { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 4px 0 8px; margin-top: 4px; border-radius: 10px; color: #dcdcdc; font-size: 13px; }
+  .pc-av {
+    width: 22px; height: 22px; border-radius: 7px; flex: none; display: grid; place-items: center;
+    background: #fff; color: #0a0a0a; font-size: 8.5px; letter-spacing: 0.02em;
+  }
+  .pc-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-salir {
+    width: 28px; height: 28px; flex: none; display: grid; place-items: center; padding: 0;
+    border: 0; border-radius: 8px; background: none; color: #a6a6a6; cursor: pointer;
+    transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .pc-salir .ico { width: 16px; height: 16px; }
+  .pc-salir:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+  /* Páginas de pantalla completa: llenan la hoja (ya sin la barra de título). */
+  .content:has(> .viv) { min-height: calc(100vh - 8px); }
+}

@@ -394,7 +394,7 @@ export default function Inventory() {
                     const est = estadoStock(i);
                     const stock = Number(i.stock) || 0;
                     return (
-                      <div key={i.id} className={'inv2-card' + (stock <= 0 ? ' inv2-out' : '')}
+                      <div key={i.id} data-ab={'inv-' + i.id} className={'inv2-card' + (stock <= 0 ? ' inv2-out' : '')}
                         role="button" tabIndex={0} title="Abrir producto"
                         onClick={() => abrir(i.id)}
                         onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(i.id); } }}>

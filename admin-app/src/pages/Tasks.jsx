@@ -160,7 +160,7 @@ function TaskCard({ t, busy, onOpen, onToggle, onStart }) {
   }
 
   return (
-    <div className={'bcard click tar2-card' + (hecha ? ' tar2-done' : '') + (venc ? ' tar2-late' : '')}
+    <div data-ab={'tarea-' + t.id} className={'bcard click tar2-card' + (hecha ? ' tar2-done' : '') + (venc ? ' tar2-late' : '')}
       role="button" tabIndex={0} onClick={onOpen} onKeyDown={teclado} title="Abrir para editar">
       <div className="tar2-top">
         <button type="button" className={'tar2-check' + (hecha ? ' on' : '')} disabled={busy}

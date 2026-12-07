@@ -468,7 +468,7 @@ export default function Orders() {
     const toggle = () => setOpenId((id) => (id === o.id ? null : o.id));
     const llega = llegaDe(o);
     return (
-      <div className={'lcard click orn2-card' + (open ? ' sel' : '')} role="button" tabIndex={0} aria-expanded={open}
+      <div data-ab={'orden-' + o.id} className={'lcard click orn2-card' + (open ? ' sel' : '')} role="button" tabIndex={0} aria-expanded={open}
         onClick={toggle}
         onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } }}>
         <span className="av">{iniciales(o.customer_name)}</span>

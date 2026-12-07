@@ -687,6 +687,8 @@ cambies estructura, flujos o convenciones.
   `shipped_at` y `tracking_id` (idéntico vocabulario que `online_orders`).
 - Bots: `server/wa-bot/` (WhatsApp), `server/ig-bot/` (Instagram) —
   artefactos locales gitignored.
+- **Asistente del panel:** `server/asistente/` montado en `/x/s/asistente`
+  (ver "Asistente del panel" más abajo y MEMORIA.md §30).
 - **Chat de la página:** `server/web-chat/` (ESM, `package.json` propio) —
   `router.js` montado como `/api/chat` (`POST /mensaje` → turno; `GET
   /respuesta` long-poll 15 s; `POST /reiniciar`; límites por IP/sesión/día) y
@@ -725,11 +727,20 @@ ventas usan la MISMA definición que `Sales.jsx` (3 fuentes). De arriba abajo:
   por enviar, camión = en camino, palomita = entregados. Dorado de marca `--oro: #c8a24b` en `:root`. Todo el dashboard sin
   negrillas (`.dashboard * { font-weight: 400 !important }`, petición del
   dueño). El único color fuera de negro/blanco/dorado es la flecha verde/roja.
-- **Estilo (2026-12-07, elegido por el dueño):** en la computadora el
-  Dashboard es OSCURO como "En vivo" (`.dash-oscuro`,
-  `pages/DashboardOscuro.css`: página negra, tarjetas de vidrio oscuro,
-  barra de hoy dorada, entrada ordenada) con el atajo "N personas en tu
-  página ahora" → `/en-vivo` (lee `/x/s/vivo` cada 15 s). En el **teléfono
+- **Estilo (2026-12-07, elegido por el dueño):** en la **computadora es
+  COMO EL INICIO DEL ADMIN DE SHOPIFY** (`.dash-shop`, `pages/DashboardPC.jsx`
+  + `DashboardPC.css`, prefijo `ds-`; medido en la tienda Shopify del propio
+  dueño): franja de números arriba (`PcTop`: "Últimos 30 días · Todo el
+  negocio" con menú Hoy/7/30, Ventas · Ganancia · Ventas hechas ·
+  Reparaciones con su rayita; al tocar uno se abre su tarjeta con la gráfica
+  — la misma `Grafica` del teléfono, en claro — y los demás se apagan), "En
+  vivo N" a la derecha sobre un globo de puntitos quieto (`GloboMini`, malla
+  de `vivo/tierra.js`, la tienda en dorado), saludo centrado "¡Buenas
+  tardes! ¿Qué atiendes primero?" con atajos, "Necesita atención" en
+  tarjetas tipo "Continue building your store" (cada una con su botón),
+  "Cómo va el taller" y "Tu dinero en <mes>". La versión oscura de PC se
+  quitó (DashboardOscuro.css pasó a ser `DashboardMovil.css`, solo
+  teléfono). En el **teléfono
   (≤600px) es COMO LA APP DE SHOPIFY** (`.dash-movil`, copiado de capturas
   del dueño): franja negra `MovilTop` (`pages/DashboardMovil.jsx`) con
   pestañas que se deslizan (En vivo · Ventas · Ganancia · Ventas hechas ·
@@ -765,8 +776,51 @@ ventas usan la MISMA definición que `Sales.jsx` (3 fuentes). De arriba abajo:
   fases entra → abierto → sale, renglones que suben uno tras otro; nada de
   golpe); se cierra con ✕, Escape, al navegar o con "atrás". La vieja
   barra `.bottom-bar` + hoja "Más" se quitaron (su CSS quedó sin uso).
+- **Computadora (≥821px), como el admin de Shopify** (2026-12-07,
+  `components/MenuPC.css`): menú lateral negro (#0a0a0a, renglones de 13px y
+  30px de alto, la página actual en gris claro, "Taller ›" etc., abajo
+  Ajustes y el renglón de la tienda con salir `.pc-user`) y TODAS las páginas
+  dentro de una hoja con esquinas de 16px separada 4px del borde: `.pc-marco`
+  es un marco negro FIJO (box-shadow) con las esquinas por dentro; la página
+  sigue haciendo scroll en la ventana. La barra negra de título (`.topbar`)
+  se esconde en la computadora (cada página ya trae su título).
 - Las vistas previas de cambios visuales para el dueño van SIEMPRE en la
   misma página de muestra (artifact "Nuevo Dashboard ElectronicST").
+
+### Asistente del panel (la burbuja, 2026-12-07)
+El bot de `accountingplatform` portado al panel (dueño: "ese bot lo quiero
+igual pero para mi panel completamente y que pueda hacer todo lo que le
+pida"). Detalle y trampas del modelo en MEMORIA.md §30.
+- **Cliente** `admin-app/src/components/asistente/`: `orb.js`, `buddy.js`,
+  `guide.js` (compilados de los `.ts` de allá con sus comentarios; `guide.js`
+  adaptado: HashRouter `rutaActual()`, scroll de la ventana, barra
+  `.sb-bar .sb-pill`, ☰ = `data-guide="nav-more"`, pasos `goQuiet`, `quieto()`
+  no desplaza hacia algo fijo), `asistente.css` (el `bubble.css` de allá) y
+  `Asistente.jsx` (en `Layout`, solo admin): burbuja de jabón + compañerita +
+  nube palabra por palabra + gota que presiona; chat (hoja desde abajo en
+  ≤820px), "Hazlo por mí" / "Enséñame", recorrido del panel, conversación en
+  `sessionStorage['est_asistente_v1']`. Se esconde con el ☰ abierto. El menú
+  lleva `data-nav` (lateral, píldora y `.sm`); las tarjetas llevan
+  `data-ab` (`rep-`, `cita-`, `orden-`, `inv-`, `tarea-`, `fac-`, `venta-`)
+  para que vuele a lo que creó; `[data-ab-evitar]` = no taparlo (zoom de En
+  vivo). Tras hacer algo dispara `est:recargar` → `Layout` remonta
+  `.content` (la página relee sus datos).
+- **Servidor** `server/asistente/` (CommonJS, `/x/s/asistente`, solo admin):
+  `index.js` (POST `/mensaje` → turno; GET `/respuesta` long-poll 15 s;
+  POST `/hacer` ejecuta la propuesta; POST `/reiniciar`; GET `/estado`;
+  memoria por usuario 8 h en RAM), `cerebro.js` (la IA de Instagram:
+  `OPENAI_*`, o `ASISTENTE_MODEL`; prompt con el mapa del panel; red de
+  seguridad si promete sin llamar herramienta), `herramientas.js` (LEER:
+  números, reparaciones, órdenes, citas, inventario, ventas, facturas,
+  clientes, gastos, tareas, equipo, en vivo; HACER: solo PREPARAN; `ir_a`,
+  `tour`), `acciones.js` (resumen, "Enséñame" y ejecución) y `panel.js`
+  (llamadas http internas a la MISMA API del panel con el token del dueño:
+  mismas validaciones, correos, stock y bitácora). Borrar y `api_panel`
+  siempre esperan el toque. `ASISTENTE_LOG=1` registra cada vuelta.
+- Si agregas una página o una acción al panel: súmala a `PAGINAS` /
+  `TOUR` (`Asistente.jsx`), a `PAGINAS` (`cerebro.js`) y, si se hace algo
+  nuevo, una herramienta en `herramientas.js` + `preparar`/`ejecutar` en
+  `acciones.js`.
 
 ### Páginas del menú: diseño común (2026-11-26)
 Todas siguen 6 reglas: arriba título + frase de cómo va; un botón negro

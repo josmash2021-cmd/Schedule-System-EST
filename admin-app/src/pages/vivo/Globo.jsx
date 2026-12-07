@@ -817,7 +817,7 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
           </button>
         )}
       </div>
-      <div className="viv-g-zoom">
+      <div className="viv-g-zoom" data-ab-evitar="">
         <button type="button" className="viv-g-btn" onClick={() => zoomA(st.current.zoom * 1.5)} aria-label="Acercar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>

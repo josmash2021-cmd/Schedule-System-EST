@@ -305,7 +305,7 @@ function SaleCard({ s, open, onToggle, compact, busy, onAnular, navigate }) {
   const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
   return (
     <>
-      <div className={'lcard click ven2-card' + (compact ? ' compact' : '') + (open ? ' sel' : '')}
+      <div data-ab={'venta-' + s.key} className={'lcard click ven2-card' + (compact ? ' compact' : '') + (open ? ' sel' : '')}
         role="button" tabIndex={0} aria-expanded={open}
         onClick={onToggle}
         onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onToggle(); } }}>

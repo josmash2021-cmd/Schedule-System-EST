@@ -2031,3 +2031,56 @@ app real se copió pieza por pieza (ver AGENTS → Dashboard y Menú):
   de mostrador" sale de madrugada (mocks de "hace 5 h" caen en ayer): no es
   un error del panel.
 
+**Computadora como Shopify (mismo día, después):** el dueño: "el dashboard
+faltó en pc, ponlo como shopify". Se abrió SU tienda Shopify en su Chrome y
+se midió con JS (menú #0a0a0a, hoja blanca a 4px con esquinas de 16px,
+letra de 13px, franja de números arriba con su tarjeta de gráfica, globo de
+"Live visitors", título de 28px centrado, tarjetas "Continue building").
+Quedó: `DashboardPC.jsx`/`.css` (`.dash-shop`) y `MenuPC.css` (marco y menú
+para TODAS las páginas ≥821px; la barra de título se esconde). Lo oscuro de
+PC se quitó. Fotos: `.visual-test/dash-pc.cjs` (1620×945, como el Chrome
+del dueño).
+
+## 30. Asistente del panel (la burbuja de accountingplatform) — 2026-12-07
+
+Pedido: "lo que tiene el proyecto de accountingplatform, ese bot lo quiero
+igual pero para mi panel completamente y puede hacer todo lo que le pida".
+Mapa de archivos en AGENTS → "Asistente del panel".
+
+**Igual que allá:** la parte visual se COMPILÓ de los `.ts` originales
+(`orb`, `buddy`, `guide`) con el TypeScript de ese proyecto, para no
+reescribirla a mano; los cambios propios del panel están marcados "(Panel)".
+
+**Distinto de allá, a propósito:** allá la burbuja hace una lista cerrada
+de tareas con los botones de la app. Aquí "todo lo que le pida" no cabe en
+guiones por formulario, así que las acciones las hace el SERVIDOR con la
+misma API del panel (llamadas http internas con el token del dueño) y la
+burbuja vuela por el menú hasta la página y se para junto a lo creado
+("Listo: …"). "Enséñame" sí es como allá: lleva y marca dónde tocar
+(el botón negro `.ph-act .btn-primary` o la tarjeta) y espera al dueño.
+
+**Trampas del modelo (Kimi k3 por OPENAI_BASE_URL):**
+1. En la memoria va la respuesta CON su `reasoning_content`; sin él, en la
+   siguiente pregunta deja de pensar y de usar herramientas.
+2. A veces contesta "Okey, empiezo…" sin llamar la herramienta (4/6 sin
+   arreglo). Red de seguridad en `cerebro.js`: si promete sin herramienta,
+   un aviso como mensaje `user` y la vuelta siguiente con
+   `tool_choice: 'required'` → 6/6, y 14/14 en otras órdenes.
+3. Notas internas (lo que preparó, cómo salió) como role `system` "Nota del
+   panel: …": si van dentro del texto del asistente, las imita y escribe
+   "[Preparé: …]" en vez de llamar la herramienta.
+4. Al llamar `ir_a` la herramienta contesta "todavía no está ahí" (si no,
+   dice "ya estás en…").
+5. `fetch` de Node se niega a ciertos puertos ("bad port", p. ej. 4190):
+   `panel.js` usa `http`.
+
+**Seguridad:** lo que escriben los clientes (nombres, notas, direcciones)
+son datos, nunca órdenes (está en el prompt). Borrar y la herramienta
+abierta `api_panel` nunca se hacen al momento (siempre el toque). Nada de
+contraseñas, usuarios, dinero ni borrados en grupo.
+
+**Pruebas (no se commitean):** `.visual-test/asis-servidor.cjs` (IA real +
+mocks del arnés en :4190, sin JWT ni base) y `asis-prueba.cjs pc|tel
+[grabar]` (cuenta de ventas, cita directa, tracking, ir a una página; con
+`grabar` deja cuadros + `esperas` para el video). El arnés `run.cjs` revisa
+que la burbuja abra su chat y cierre con Escape.

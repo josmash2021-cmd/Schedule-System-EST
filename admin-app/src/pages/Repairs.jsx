@@ -502,7 +502,7 @@ export default function Repairs() {
     const cuando = listo ? `lista ${hace(t.updated_at || t.created_at)}` : hace(t.created_at);
     const marcado = sel.has(t.id);
     return (
-      <div key={t.id} className={'bcard click rep2-card' + (marcado ? ' rep2-sel' : '')} role="button" tabIndex={0}
+      <div key={t.id} data-ab={'rep-' + t.id} className={'bcard click rep2-card' + (marcado ? ' rep2-sel' : '')} role="button" tabIndex={0}
         onClick={() => abrir(t)} onKeyDown={onKey(t)}
         title={`${repNum(t)} · entró ${fechaCorta(t.created_at)} · ${dias === 1 ? '1 día' : dias + ' días'} en el taller`}>
         {selMode && <input type="checkbox" className="rep2-check" checked={marcado} readOnly tabIndex={-1} aria-label="Marcar" />}

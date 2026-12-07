@@ -3,6 +3,8 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { api, apiRoot } from '../api.js';
 import './MenuTel.css';
+import './MenuPC.css';
+import Asistente from './asistente/Asistente.jsx';
 
 /* Shell del panel: menú lateral agrupado por el día de trabajo (Taller,
    Tienda, Equipo) con numeritos de pendientes y botón "+ Nuevo" para crear
@@ -160,6 +162,13 @@ export default function Layout({ children }) {
   const title = TITLES[loc.pathname] || 'Panel';
   const counts = useCounts(loc.pathname);
   const menu = useMenuTel();
+  // El asistente hizo un cambio: la página que está abierta vuelve a leer sus datos.
+  const [vuelta, setVuelta] = useState(0);
+  useEffect(() => {
+    const f = () => setVuelta((v) => v + 1);
+    window.addEventListener('est:recargar', f);
+    return () => window.removeEventListener('est:recargar', f);
+  }, []);
   const [menuNuevo, setMenuNuevo] = useState(false);
   const menuAbierto = menu.fase === 'entra' || menu.fase === 'abierto';
   const abrirMenu = (conNuevo) => { setMenuNuevo(!!conNuevo); menu.abrir(); };
@@ -177,7 +186,7 @@ export default function Layout({ children }) {
   }, [menuAbierto]); // eslint-disable-line react-hooks/exhaustive-deps
   const ir = (to) => { setNuevo(false); navigate(to); };
   const item = (n) => (
-    <NavLink key={n.to} to={n.to} end={n.end}
+    <NavLink key={n.to} to={n.to} end={n.end} data-nav={n.to}
       className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
       <Ico>{n.icon}</Ico><span className="nav-txt">{n.label}</span>
       {n.count && <Badge n={counts[n.count]} k={n.count} />}
@@ -218,7 +227,15 @@ export default function Layout({ children }) {
 
         <div className="nav-sep" />
         {item({ to: '/ajustes', label: 'Ajustes', icon: I.ajustes })}
+        <div className="pc-user">
+          <span className="pc-av" aria-hidden="true">EST</span>
+          <span className="pc-nom">ElectronicST</span>
+          <button type="button" className="pc-salir" onClick={() => logout()} title="Cerrar sesión" aria-label="Salir">
+            <Ico>{I.salir}</Ico>
+          </button>
+        </div>
       </aside>
+      <div className="pc-marco" aria-hidden="true" />
 
       <div className="main">
         <div className="topbar">
@@ -234,21 +251,22 @@ export default function Layout({ children }) {
             </button>
           </div>
         </div>
-        <div className="content">{children}</div>
+        <div className="content" key={vuelta}>{children}</div>
       </div>
 
+      <Asistente menuAbierto={menuAbierto} />
       <>
           {/* Teléfono, como la app de Shopify: círculo "+", píldora de íconos y En vivo. */}
           <nav className="sb-bar" aria-label="Accesos rápidos">
             <button type="button" className="sb-circ" onClick={() => abrirMenu(true)} aria-label="Crear nuevo"><Ico>{I.plus}</Ico></button>
             <div className="sb-pill">
               {BOTTOM.map((n) => (
-                <NavLink key={n.to} to={n.to} end={n.end} aria-label={n.label} title={n.label}
+                <NavLink key={n.to} to={n.to} end={n.end} aria-label={n.label} title={n.label} data-nav={n.to}
                   className={({ isActive }) => 'sb-it' + (isActive && !menuAbierto ? ' on' : '')}>
                   <Ico>{n.icon}</Ico>{n.count && <Badge n={counts[n.count]} k={n.count} />}
                 </NavLink>
               ))}
-              <button type="button" className={'sb-it' + (menuAbierto ? ' on' : '')} onClick={() => (menuAbierto ? cerrarMenu() : abrirMenu(false))}
+              <button type="button" data-guide="nav-more" className={'sb-it' + (menuAbierto ? ' on' : '')} onClick={() => (menuAbierto ? cerrarMenu() : abrirMenu(false))}
                 aria-label="Menú" aria-expanded={menuAbierto}><Ico>{I.menu}</Ico></button>
             </div>
             <NavLink to="/en-vivo" aria-label="En vivo" title="En vivo"
@@ -266,7 +284,7 @@ export default function Layout({ children }) {
                     <div key={g.label || 'inicio'} className="sm-grupo">
                       {g.label && <div className="sm-lbl" style={{ '--i': i++ }}>{g.label}<span aria-hidden="true">›</span></div>}
                       {g.items.map((n) => (
-                        <NavLink key={n.to} to={n.to} end={n.end} onClick={cerrarMenu} style={{ '--i': i++ }}
+                        <NavLink key={n.to} to={n.to} end={n.end} onClick={cerrarMenu} style={{ '--i': i++ }} data-nav={n.to}
                           className={({ isActive }) => 'sm-it' + (isActive ? ' on' : '')}>
                           <Ico>{n.icon}</Ico><span>{n.label}</span>{n.count && <Badge n={counts[n.count]} k={n.count} />}
                         </NavLink>
@@ -287,7 +305,7 @@ export default function Layout({ children }) {
                 ))}
               </div>
               <div className="sm-pie">
-                <NavLink to="/ajustes" className="sm-circ" onClick={cerrarMenu} aria-label="Ajustes"><Ico>{I.ajustes}</Ico></NavLink>
+                <NavLink to="/ajustes" className="sm-circ" onClick={cerrarMenu} aria-label="Ajustes" data-nav="/ajustes"><Ico>{I.ajustes}</Ico></NavLink>
                 <button type="button" className={'sm-quick' + (menuNuevo ? ' on' : '')} onClick={() => setMenuNuevo((v) => !v)} aria-expanded={menuNuevo}>
                   <Ico>{I.plus}</Ico>Nuevo
                 </button>

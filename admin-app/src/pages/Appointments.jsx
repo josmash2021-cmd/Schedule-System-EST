@@ -417,7 +417,7 @@ export default function Appointments() {
   const citaDia = (c) => {
     const info = estadoInfo(c.estado);
     return (
-      <div key={c.id} className={'cit2-appt cit2-' + c.estado} role="button" tabIndex={0}
+      <div key={c.id} data-ab={'cita-' + c.id} className={'cit2-appt cit2-' + c.estado} role="button" tabIndex={0}
         onClick={() => abrir(c)} onKeyDown={onKey(c)}>
         <div className="cit2-appt-top">
           <span className="cit2-appt-t">{horaCorta(c.hora)} · {c.nombre}</span>

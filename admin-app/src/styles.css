@@ -374,62 +374,14 @@ select option { background: #fff; color: #111; }
 .content:has(> .invoice-page) { max-width: none; }
 .stat-link { display: block; text-decoration: none; cursor: pointer; }
 
-/* Elementos del dashboard más grandes (llena toda la página). */
-.dashboard .stat-card { padding: 24px 26px; }
-.dashboard .stat-card .v { font-size: 42px; }
-.dashboard .stat-card .k { font-size: 13.5px; }
 .dashboard .card h3 { font-size: 16px; }
 
 /* ---------- Dashboard ---------- */
-/* Saludo en franja negra (como el menú) con la línea dorada del logo, luego
-   4 tarjetas de dinero y filas de 2 y 3 columnas. Dorado = acento puntual. */
-.dash-hello {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap;
-  background: #0b0b0c; color: #fff; border-radius: var(--radius);
-  padding: 24px 28px; margin-bottom: 16px; border-bottom: 3px solid var(--oro);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
-  animation: fadeUp 0.55s var(--ease) backwards;
-}
-.hello-txt { min-width: 0; }
-.hello-date { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--oro); }
-.hello-title { font-size: 30px; letter-spacing: -0.02em; margin: 6px 0 6px; color: #fff; }
-.hello-sum { margin: 0; font-size: 15.5px; color: #c9c9cf; line-height: 1.5; }
-.hello-hi { color: #fff; border-bottom: 2px solid var(--oro); padding-bottom: 1px; }
-.hello-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.hello-chip {
-  display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 14px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #d6d6db; text-decoration: none; font-size: 13px;
-  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
-}
-.hello-chip b { color: #fff; font-size: 16px; }
-.hello-chip:hover { background: rgba(255, 255, 255, 0.13); border-color: var(--oro); }
-
-.dash-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
-.dash-kpis .stat-card { animation: fadeUp 0.55s var(--ease) backwards; display: flex; flex-direction: column; }
-.dash-kpis .stat-card:nth-child(2) { animation-delay: 0.07s; }
-.dash-kpis .stat-card:nth-child(3) { animation-delay: 0.14s; }
-.dash-kpis .stat-card:nth-child(4) { animation-delay: 0.21s; }
-.dashboard .dash-kpis .stat-card .v { font-size: 36px; }
+/* Tarjetas en filas de 2 y 3 columnas (computadora: DashboardPC.css;
+   teléfono: DashboardMovil.css). */
 /* Íconos de línea limpia: un solo color (currentColor), sin relleno ni cuadro. */
 .ico { display: block; width: 100%; height: 100%; overflow: visible; }
 .ico .dot { fill: currentColor; stroke: none; }
-.dash-ico { width: 28px; height: 28px; flex: none; color: #111; transition: transform 0.25s var(--ease); }
-.stat-card:hover .dash-ico { transform: translateY(-2px) rotate(-4deg); }
-.stat-sub { font-size: 12.5px; color: #8a8a92; margin-top: 6px; line-height: 1.4; }
-.stat-foot { font-size: 11.5px; color: #a1a1aa; margin-top: 4px; }
-.stat-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
-.stat-row .stat-sub { margin-top: 0; }
-.trend { font-size: 12.5px; white-space: nowrap; }
-.trend-up { color: #1f7a3d; }
-.trend-down { color: #a33a3a; }
-.spark-wrap { position: relative; margin-top: 10px; }
-.spark { display: block; width: 100%; height: 34px; overflow: visible; }
-.spark-area { fill: rgba(17, 17, 17, 0.06); }
-.spark-line { fill: none; stroke: #111; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.spark-dot { position: absolute; right: -4px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--oro); box-shadow: 0 0 0 2px #fff; }
-.meter { height: 8px; border-radius: 999px; background: #f0f0f2; overflow: hidden; margin-top: 12px; }
-.meter-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #111 0%, #111 70%, var(--oro) 100%); transform-origin: 0 50%; animation: miniGrow 0.8s var(--ease) backwards 0.2s; }
 @keyframes miniGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 .dash-grid { display: grid; gap: 16px; margin-bottom: 16px; align-items: stretch; }
@@ -531,16 +483,12 @@ select option { background: #fff; color: #111; }
 .ult-monto { flex: none; min-width: 80px; text-align: right; }
 
 @media (max-width: 1100px) {
-  .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dash-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .dash-g2, .dash-g3 { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .dash-kpis { grid-template-columns: 1fr; }
-  .dash-hello { padding: 20px; }
-  .hello-title { font-size: 26px; }
   .ult-row .badge { display: none; }
 }
 
