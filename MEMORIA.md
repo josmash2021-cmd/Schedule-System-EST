@@ -2013,3 +2013,21 @@ de Meta, chat con IA `server/ig-bot/src/ai.js`, facturas por defecto
   viejos a 90).
 - Las facturas ya hechas guardan su texto; solo las nuevas dicen 90.
 - La tienda Shopify (fuera del repo) también se pasó a 90.
+
+## 29. Dashboard oscuro + teléfono como la app de Shopify — 2026-12-07
+
+El dueño pidió "el dashboard cómo debería verse" → se le mostró el mismo
+Dashboard con el estilo de "En vivo" y le gustó (PC). Luego: "en teléfono
+que se vea como Shopify". **Error a no repetir:** la primera versión del
+teléfono la armé con la ayuda escrita de Shopify (una cuadrícula 2×2 chica)
+y no se parecía nada ("así no se ve en Shopify"). Con sus capturas de la
+app real se copió pieza por pieza (ver AGENTS → Dashboard y Menú):
+- Inicio: franja negra con pestañas deslizables + gráfica + píldoras, y la
+  hoja clara con la actividad (`DashboardMovil.jsx`, `.dash-movil`).
+- Barra flotante y menú ☰ de pantalla completa animado (`MenuTel.css`).
+- El arnés (`run.cjs` §3/§3a) ya revisa la barra y el menú nuevos.
+- Fotos de muestra con reloj fijo (3 pm Chicago): `.visual-test/dash-oscuro.cjs`
+  y `dash-tel.cjs`. El aviso de `run.cjs` "Ventas de hoy NO cuenta la venta
+  de mostrador" sale de madrugada (mocks de "hace 5 h" caen en ayer): no es
+  un error del panel.
+

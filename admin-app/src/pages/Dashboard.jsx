@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, apiRoot } from '../api.js';
 import BarChart from '../components/BarChart.jsx';
 import { saludo } from '../components/RepairDetail.jsx';
+import './DashboardOscuro.css';
+import MovilTop from './DashboardMovil.jsx';
 
 /* Dashboard: responde lo que el dueño mira cada mañana —
    ¿cuánto vendí? (saludo con resumen + tarjetas de dinero + gráfica),
@@ -167,6 +169,19 @@ function Stat({ k, v, icon, to, children }) {
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  // Estilo oscuro como "En vivo" (dueño 2026-12-07); en el teléfono, como la
+  // app de Shopify (DashboardMovil.jsx + hoja clara).
+  const oscuro = true;
+  const [vivo, setVivo] = useState(null);   // { n: personas ahora, porHora: sesiones de hoy }
+  // Teléfono: arriba como la app de Shopify (pestañas + gráfica) y abajo la hoja clara.
+  const [esTel, setEsTel] = useState(() => window.matchMedia('(max-width: 600px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 600px)');
+    const f = () => setEsTel(mq.matches);
+    mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  }, []);
+  const movil = oscuro && esTel;
   const [citas, setCitas] = useState(null);
   const [tickets, setTickets] = useState(null);
   const [directas, setDirectas] = useState(null); // ventas de mostrador (incluye las de facturas)
@@ -174,6 +189,16 @@ export default function Dashboard() {
   const [inventory, setInventory] = useState(null);
   const [expenses, setExpenses] = useState(null);
   const [err, setErr] = useState('');
+
+  // Cuántas personas hay en tu página ahora (atajo a "En vivo"), cada 15 s.
+  useEffect(() => {
+    if (!oscuro) return undefined;
+    let vivo = true;
+    const leer = () => api('/vivo').then((d) => { if (vivo) setVivo({ n: (d.ahora || []).length, porHora: d.hoy?.porHora || [] }); }).catch(() => {});
+    leer();
+    const id = setInterval(() => { if (!document.hidden) leer(); }, 15000);
+    return () => { vivo = false; clearInterval(id); };
+  }, [oscuro]);
 
   useEffect(() => {
     const fallo = (set) => (e) => { set([]); setErr(e.message); };
@@ -326,10 +351,8 @@ export default function Dashboard() {
   const spin = <span className="spinner" />;
   const saludoTxt = saludo();
 
-  return (
-    <div className="dashboard">
-      {err && <div className="alert alert-error">{err}</div>}
-
+  const bloqueHola = (
+    <>
       {/* Saludo con el resumen del día en una frase. */}
       <div className="dash-hello">
         <div className="hello-txt">
@@ -346,13 +369,22 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="hello-chips">
+          {oscuro && (
+            <Link to="/en-vivo" className="hello-chip hello-vivo">
+              <i className="dash-latido" aria-hidden="true" />
+              <b>{vivo == null ? '–' : vivo.n}</b> {vivo?.n === 1 ? 'persona' : 'personas'} en tu página ahora
+            </Link>
+          )}
           <Link to="/reparaciones" className="hello-chip"><b>{enCurso ? enCurso.length : '–'}</b> reparaciones en curso</Link>
           <Link to="/ordenes" className="hello-chip"><b>{ordCount ? ordCount.enviar : '–'}</b> pedidos por enviar</Link>
           <Link to="/citas" className="hello-chip"><b>{proximas ? proximas.filter((c) => String(c.fecha).slice(0, 10) === todayKey).length : '–'}</b> citas hoy</Link>
         </div>
       </div>
 
-      <div className="dash-kpis">
+    </>
+  );
+  const bloqueKpis = (
+    <div className="dash-kpis">
         <Stat k="Ventas de hoy" to="/ventas" v={kpi && usd.format(kpi.hoy)} icon={ICONS.dinero}>
           <div className="stat-row">
             <span className={'trend ' + (kpi && kpi.hoy >= kpi.ayer ? 'trend-up' : 'trend-down')}>
@@ -388,7 +420,9 @@ export default function Dashboard() {
           </div>
         </Stat>
       </div>
-
+  );
+  const bloqueResto = (
+    <>
       <div className="dash-grid dash-g2">
         <div className="card dash-att">
           <h3>Necesita atención{atencion && atencion.length > 0 && <span className="att-count">{atencion.length}</span>}</h3>
@@ -526,6 +560,43 @@ export default function Dashboard() {
               )}
         </div>
       </div>
+    </>
+  );
+  const alerta = err && <div className="alert alert-error">{err}</div>;
+  const nPend = atencion ? atencion.length : null;
+
+  // Teléfono (como la app de Shopify): franja negra con pestañas y gráfica,
+  // y debajo la hoja clara con la actividad (las mismas tarjetas).
+  if (movil) {
+    return (
+      <div className="dashboard dash-movil">
+        <MovilTop ventas={ventas} tickets={tickets} expenses={expenses} vivo={vivo} todayKey={todayKey} />
+        <div className="mv-hoja">
+          {alerta}
+          <h2 className="mv-hola"><span>¡{saludoTxt.charAt(0).toUpperCase() + saludoTxt.slice(1)}!</span> Esto es lo de hoy</h2>
+          <p className="mv-res">
+            {kpi && atencion ? (
+              <>Hoy llevas <b>{usd.format(kpi.hoy)}</b> en ventas{nPend > 0 ? <> y tienes <b>{nPend} pendiente{nPend === 1 ? '' : 's'}</b> por atender.</> : <>. Todo al día.</>}</>
+            ) : 'Cargando el resumen del día…'}
+          </p>
+          <div className="mv-chips">
+            <Link to="/reparaciones" className="mv-chip"><b>{enCurso ? enCurso.length : '–'}</b> reparaciones en curso</Link>
+            <Link to="/ordenes" className="mv-chip"><b>{ordCount ? ordCount.enviar : '–'}</b> por enviar</Link>
+            <Link to="/citas" className="mv-chip"><b>{proximas ? proximas.filter((c) => String(c.fecha).slice(0, 10) === todayKey).length : '–'}</b> citas hoy</Link>
+            <Link to="/reparaciones" className="mv-chip"><b>{kpi ? usd0.format(kpi.porCobrar) : '–'}</b> por cobrar</Link>
+          </div>
+          {bloqueResto}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={'dashboard' + (oscuro ? ' dash-oscuro' : '')}>
+      {alerta}
+      {bloqueHola}
+      {bloqueKpis}
+      {bloqueResto}
     </div>
   );
 }

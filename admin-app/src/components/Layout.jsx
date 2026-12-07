@@ -2,12 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { api, apiRoot } from '../api.js';
+import './MenuTel.css';
 
 /* Shell del panel: menú lateral agrupado por el día de trabajo (Taller,
    Tienda, Equipo) con numeritos de pendientes y botón "+ Nuevo" para crear
-   lo más común en un clic. En teléfono/tableta (≤820px) el menú lateral se
-   esconde y queda UN solo menú: la barra fija de abajo, cuyo botón "Más"
-   sube una hoja con "Crear nuevo" y el resto de páginas. */
+   lo más común en un clic. En teléfono/tableta (≤820px), como la app de
+   Shopify (dueño 2026-12-07): barra flotante abajo (círculo "+", píldora
+   de íconos con ☰ y círculo de En vivo) y el ☰ abre el menú negro de
+   pantalla completa, que entra y sale animado (MenuTel.css). */
 
 // Íconos de línea limpia, un solo color y sin cuadro de fondo:
 // los mismos del Dashboard. Dibujados a mano (sin librerías).
@@ -36,6 +38,8 @@ const I = {
   ajustes: <><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" /></>,
   mas: <><circle cx="6.5" cy="12" r="1.2" className="dot" /><circle cx="12" cy="12" r="1.2" className="dot" /><circle cx="17.5" cy="12" r="1.2" className="dot" /></>,
   plus: <><path d="M12 5v14M5 12h14" /></>,
+  menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
+  cerrar: <><path d="M6 6l12 12M18 6L6 18" /></>,
   salir: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></>,
 };
 
@@ -71,19 +75,12 @@ const NUEVO = [
   { to: '/citas?nueva=1', label: 'Cita', icon: I.citas },
 ];
 
-// Barra de abajo en teléfono: lo más usado + "Más" (sube la hoja con el resto).
+// Píldora de la barra de abajo en teléfono (lo más usado; el resto, en el ☰).
 const BOTTOM = [
   { to: '/', label: 'Inicio', end: true, icon: I.dashboard },
   { to: '/reparaciones', label: 'Reparar', icon: I.reparaciones, count: 'reparaciones' },
   { to: '/ventas', label: 'Ventas', icon: I.ventas },
   { to: '/ordenes', label: 'Órdenes', icon: I.ordenes, count: 'ordenes' },
-];
-
-// Hoja de "Más": todas las páginas que no están en la barra, + Ajustes.
-const EN_BARRA = new Set(BOTTOM.map((b) => b.to));
-const MAS_PAGINAS = [
-  ...GRUPOS.flatMap((g) => g.items).filter((n) => !EN_BARRA.has(n.to)),
-  { to: '/ajustes', label: 'Ajustes', icon: I.ajustes },
 ];
 
 const TITLES = { '/': 'Dashboard', '/en-vivo': 'En vivo', '/trabajadores': 'Trabajadores', '/tareas': 'Tareas', '/equipo': 'Asistencia', '/reparaciones': 'Reparaciones', '/ventas': 'Ventas', '/facturas': 'Facturas', '/clientes': 'Clientes', '/ordenes': 'Órdenes', '/inventario': 'Inventario', '/citas': 'Citas', '/ajustes': 'Ajustes' };
@@ -136,50 +133,49 @@ function Badge({ n, k }) {
   return <span className="nav-count" title={COUNT_TITLE[k] ? COUNT_TITLE[k](n) : undefined}>{n > 99 ? '99+' : n}</span>;
 }
 
+// Menú de pantalla completa del teléfono: entra (fundido + cada renglón sube
+// uno tras otro) y sale igual de suave antes de quitarse.
+function useMenuTel() {
+  const [fase, setFase] = useState(null); // null | 'entra' | 'abierto' | 'sale'
+  const t = useRef(0);
+  const abrir = () => {
+    clearTimeout(t.current);
+    setFase('entra');
+    requestAnimationFrame(() => requestAnimationFrame(() => setFase('abierto')));
+  };
+  const cerrar = () => {
+    setFase((f) => (f ? 'sale' : f));
+    clearTimeout(t.current);
+    t.current = setTimeout(() => setFase(null), 360);
+  };
+  useEffect(() => () => clearTimeout(t.current), []);
+  return { fase, abrir, cerrar };
+}
+
 export default function Layout({ children }) {
   const { logout } = useAuth();
-  const [mas, setMas] = useState(false); // hoja de "Más" (solo teléfono)
   const [nuevo, setNuevo] = useState(false);
   const loc = useLocation();
   const navigate = useNavigate();
   const title = TITLES[loc.pathname] || 'Panel';
   const counts = useCounts(loc.pathname);
-  const sheetRef = useRef(null);
-  const drag = useRef(null);
-  // "Más" queda marcado en la barra si la página actual vive dentro de la hoja.
-  const enMas = MAS_PAGINAS.some((n) => n.to === loc.pathname);
-
-  // La hoja se cierra al cambiar de página y con Escape; mientras está
-  // abierta, la página de atrás no se desplaza.
-  useEffect(() => { setMas(false); }, [loc.pathname, loc.search]);
+  const menu = useMenuTel();
+  const [menuNuevo, setMenuNuevo] = useState(false);
+  const menuAbierto = menu.fase === 'entra' || menu.fase === 'abierto';
+  const abrirMenu = (conNuevo) => { setMenuNuevo(!!conNuevo); menu.abrir(); };
+  const cerrarMenu = () => { menu.cerrar(); };
+  // Si la página cambia por otro lado (atrás del navegador), el menú se va suave.
+  useEffect(() => { menu.cerrar(); }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Con el menú abierto la página de atrás no se mueve y Escape lo cierra.
   useEffect(() => {
-    if (!mas) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') setMas(false); };
+    if (!menuAbierto) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') menu.cerrar(); };
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
-  }, [mas]);
-
-  // Deslizar la agarradera hacia abajo cierra la hoja (como en iPhone).
-  const grabDown = (e) => { drag.current = { y: e.clientY, dy: 0 }; e.currentTarget.setPointerCapture?.(e.pointerId); };
-  const grabMove = (e) => {
-    const d = drag.current; const el = sheetRef.current;
-    if (!d || !el) return;
-    d.dy = Math.max(0, e.clientY - d.y);
-    el.classList.add('dragging');
-    el.style.transform = `translateY(${d.dy}px)`;
-  };
-  const grabUp = () => {
-    const d = drag.current; const el = sheetRef.current;
-    drag.current = null;
-    if (!d || !el) return;
-    el.classList.remove('dragging');
-    el.style.transform = '';
-    if (d.dy > 70) setMas(false);
-  };
-
-  const ir = (to) => { setNuevo(false); setMas(false); navigate(to); };
+  }, [menuAbierto]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ir = (to) => { setNuevo(false); navigate(to); };
   const item = (n) => (
     <NavLink key={n.to} to={n.to} end={n.end}
       className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
@@ -241,51 +237,65 @@ export default function Layout({ children }) {
         <div className="content">{children}</div>
       </div>
 
-      {/* Teléfono: "Más" sube esta hoja (Crear nuevo + resto de páginas). */}
-      <div className={'mas-backdrop' + (mas ? ' open' : '')} onClick={() => setMas(false)} aria-hidden="true" />
-      <div ref={sheetRef} className={'mas-sheet' + (mas ? ' open' : '')} role="dialog" aria-modal="true"
-        aria-label="Más opciones" inert={mas ? undefined : ''}>
-        <div className="mas-grab" onPointerDown={grabDown} onPointerMove={grabMove}
-          onPointerUp={grabUp} onPointerCancel={grabUp}>
-          <div className="mas-handle" />
-        </div>
-        <div className="mas-lbl">Crear nuevo</div>
-        <div className="mas-new">
-          {NUEVO.map((n) => (
-            <button key={n.to} type="button" className="mas-new-btn" onClick={() => ir(n.to)}>
-              <Ico>{n.icon}</Ico><span>{n.label}</span>
-            </button>
-          ))}
-        </div>
-        <div className="mas-lbl">Más páginas</div>
-        <nav className="mas-grid" aria-label="Más páginas">
-          {MAS_PAGINAS.map((n) => (
-            <NavLink key={n.to} to={n.to} onClick={() => setMas(false)}
-              className={({ isActive }) => 'mas-item' + (isActive ? ' active' : '')}>
-              <span className="mas-ico"><Ico>{n.icon}</Ico>{n.count && <Badge n={counts[n.count]} k={n.count} />}</span>
-              <span>{n.label}</span>
+      <>
+          {/* Teléfono, como la app de Shopify: círculo "+", píldora de íconos y En vivo. */}
+          <nav className="sb-bar" aria-label="Accesos rápidos">
+            <button type="button" className="sb-circ" onClick={() => abrirMenu(true)} aria-label="Crear nuevo"><Ico>{I.plus}</Ico></button>
+            <div className="sb-pill">
+              {BOTTOM.map((n) => (
+                <NavLink key={n.to} to={n.to} end={n.end} aria-label={n.label} title={n.label}
+                  className={({ isActive }) => 'sb-it' + (isActive && !menuAbierto ? ' on' : '')}>
+                  <Ico>{n.icon}</Ico>{n.count && <Badge n={counts[n.count]} k={n.count} />}
+                </NavLink>
+              ))}
+              <button type="button" className={'sb-it' + (menuAbierto ? ' on' : '')} onClick={() => (menuAbierto ? cerrarMenu() : abrirMenu(false))}
+                aria-label="Menú" aria-expanded={menuAbierto}><Ico>{I.menu}</Ico></button>
+            </div>
+            <NavLink to="/en-vivo" aria-label="En vivo" title="En vivo"
+              className={({ isActive }) => 'sb-circ sb-vivo' + (isActive ? ' on' : '')}>
+              <Ico>{I.vivo}</Ico>{counts.vivo > 0 && <i className="sb-vivo-n">{counts.vivo > 99 ? '99+' : counts.vivo}</i>}
             </NavLink>
-          ))}
-          <button type="button" className="mas-item" onClick={() => { setMas(false); logout(); }}>
-            <span className="mas-ico"><Ico>{I.salir}</Ico></span><span>Salir</span>
-          </button>
-        </nav>
-      </div>
+          </nav>
 
-      {/* Teléfono: barra fija abajo con lo más usado; es el único menú ahí. */}
-      <nav className="bottom-bar" aria-label="Accesos rápidos">
-        {BOTTOM.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setMas(false)}
-            className={({ isActive }) => 'bb-item' + (isActive && !mas ? ' active' : '')}>
-            <span className="bb-ico"><Ico>{n.icon}</Ico>{n.count && <Badge n={counts[n.count]} k={n.count} />}</span>
-            {n.label}
-          </NavLink>
-        ))}
-        <button type="button" className={'bb-item' + (mas || enMas ? ' active' : '')}
-          onClick={() => setMas((v) => !v)} aria-expanded={mas}>
-          <span className="bb-ico"><Ico>{I.mas}</Ico></span>Más
-        </button>
-      </nav>
+          {menu.fase && (
+            <div className={'sm ' + menu.fase} role="dialog" aria-modal="true" aria-label="Menú">
+              <nav className="sm-lista">
+                {(() => {
+                  let i = 0;
+                  return GRUPOS.map((g) => (
+                    <div key={g.label || 'inicio'} className="sm-grupo">
+                      {g.label && <div className="sm-lbl" style={{ '--i': i++ }}>{g.label}<span aria-hidden="true">›</span></div>}
+                      {g.items.map((n) => (
+                        <NavLink key={n.to} to={n.to} end={n.end} onClick={cerrarMenu} style={{ '--i': i++ }}
+                          className={({ isActive }) => 'sm-it' + (isActive ? ' on' : '')}>
+                          <Ico>{n.icon}</Ico><span>{n.label}</span>{n.count && <Badge n={counts[n.count]} k={n.count} />}
+                        </NavLink>
+                      ))}
+                    </div>
+                  ));
+                })()}
+                <button type="button" className="sm-it sm-salir" style={{ '--i': 14 }} onClick={() => { cerrarMenu(); logout(); }}>
+                  <Ico>{I.salir}</Ico><span>Salir</span>
+                </button>
+              </nav>
+              <div className={'sm-nuevo' + (menuNuevo ? ' abierto' : '')} aria-hidden={!menuNuevo}>
+                {NUEVO.map((n, k) => (
+                  <button key={n.to} type="button" className="sm-nv" style={{ '--k': k }} tabIndex={menuNuevo ? 0 : -1}
+                    onClick={() => { cerrarMenu(); navigate(n.to); }}>
+                    <Ico>{n.icon}</Ico>{n.label}
+                  </button>
+                ))}
+              </div>
+              <div className="sm-pie">
+                <NavLink to="/ajustes" className="sm-circ" onClick={cerrarMenu} aria-label="Ajustes"><Ico>{I.ajustes}</Ico></NavLink>
+                <button type="button" className={'sm-quick' + (menuNuevo ? ' on' : '')} onClick={() => setMenuNuevo((v) => !v)} aria-expanded={menuNuevo}>
+                  <Ico>{I.plus}</Ico>Nuevo
+                </button>
+                <button type="button" className="sm-circ" onClick={cerrarMenu} aria-label="Cerrar menú"><Ico>{I.cerrar}</Ico></button>
+              </div>
+            </div>
+          )}
+      </>
     </div>
   );
 }

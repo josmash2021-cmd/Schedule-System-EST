@@ -725,6 +725,20 @@ ventas usan la MISMA definición que `Sales.jsx` (3 fuentes). De arriba abajo:
   por enviar, camión = en camino, palomita = entregados. Dorado de marca `--oro: #c8a24b` en `:root`. Todo el dashboard sin
   negrillas (`.dashboard * { font-weight: 400 !important }`, petición del
   dueño). El único color fuera de negro/blanco/dorado es la flecha verde/roja.
+- **Estilo (2026-12-07, elegido por el dueño):** en la computadora el
+  Dashboard es OSCURO como "En vivo" (`.dash-oscuro`,
+  `pages/DashboardOscuro.css`: página negra, tarjetas de vidrio oscuro,
+  barra de hoy dorada, entrada ordenada) con el atajo "N personas en tu
+  página ahora" → `/en-vivo` (lee `/x/s/vivo` cada 15 s). En el **teléfono
+  (≤600px) es COMO LA APP DE SHOPIFY** (`.dash-movil`, copiado de capturas
+  del dueño): franja negra `MovilTop` (`pages/DashboardMovil.jsx`) con
+  pestañas que se deslizan (En vivo · Ventas · Ganancia · Ventas hechas ·
+  Reparaciones), su gráfica (línea dorada + período anterior punteado; los
+  controles de la curva no pasan del tramo, nunca baja de $0) y píldoras
+  "30 días" (Hoy/7/30) y "Ver ventas"; debajo la hoja clara `.mv-hoja`
+  ("¡Buenas tardes! Esto es lo de hoy", atajos y las mismas tarjetas,
+  claras y planas). Ojo: Shopify se copia de capturas reales, no de su
+  ayuda escrita (la primera versión adivinada no se parecía).
 
 ### Menú del panel (`components/Layout.jsx`, 2026-11-26)
 - Agrupado: Dashboard · **En vivo** (numerito dorado con punto que late = personas en la página ahora) · **Taller** (Reparaciones, Citas) · **Tienda** (Ventas,
@@ -739,14 +753,18 @@ ventas usan la MISMA definición que `Sales.jsx` (3 fuentes). De arriba abajo:
   `?nueva=1`; Sales, Invoices, Repairs y Appointments abren su formulario con
   ese parámetro (efecto sobre `searchParams`, funciona aunque ya estés en la
   página) y lo limpian.
-- ≤820px (teléfono/tableta): **UN solo menú** — el lateral se oculta y no
-  hay ☰. Barra fija abajo (`.bottom-bar`: Inicio, Reparar, Ventas, Órdenes,
-  Más). "Más" sube una **hoja desde abajo** (`.mas-sheet`, máx. 560px
-  centrada): "Crear nuevo" con 4 botones BLANCOS (decisión del dueño) →
-  `?nueva=1`, y "Más páginas" (`MAS_PAGINAS` = todo lo que no está en la
-  barra + Ajustes + Salir) con numeritos. Se cierra deslizando la agarradera,
-  tocando el fondo, con Escape, con "Más" o al navegar; "Más" queda marcado
-  si la página actual vive en la hoja. `.content` deja espacio abajo.
+- ≤820px (teléfono/tableta), **como la app de Shopify** (2026-12-07,
+  `components/MenuTel.css`): el lateral se oculta. Barra FLOTANTE abajo
+  (`.sb-bar`): círculo "+" (abre el menú con "Nuevo" desplegado), píldora
+  de íconos (`BOTTOM`: Inicio, Reparar, Ventas, Órdenes + ☰; la página
+  actual en un círculo gris; numeritos dorados) y círculo de En vivo (con
+  cuántos hay ahora). El ☰ abre el **menú negro de pantalla completa**
+  (`.sm`): todas las páginas por grupos (Taller ›, Tienda ›, Equipo ›),
+  Salir, y abajo Ajustes · "+ Nuevo" (como "Quick sale": Venta, Factura,
+  Reparación, Cita → `?nueva=1`) · ✕. Entra y sale ANIMADO (`useMenuTel`:
+  fases entra → abierto → sale, renglones que suben uno tras otro; nada de
+  golpe); se cierra con ✕, Escape, al navegar o con "atrás". La vieja
+  barra `.bottom-bar` + hoja "Más" se quitaron (su CSS quedó sin uso).
 - Las vistas previas de cambios visuales para el dueño van SIEMPRE en la
   misma página de muestra (artifact "Nuevo Dashboard ElectronicST").
 
