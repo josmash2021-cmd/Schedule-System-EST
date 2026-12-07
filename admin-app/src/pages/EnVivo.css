@@ -15,15 +15,20 @@
 .viv-err { font-size: 13px; color: #f87171; }
 
 /* Punto dorado que late (en vivo). */
+/* La onda es un ::after que solo cambia transform y opacity: la tarjeta
+   gráfica lo anima sin repintar la página (antes era box-shadow y pesaba). */
 .viv-latido {
-  display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none;
-  background: var(--oro); box-shadow: 0 0 0 0 rgba(200, 162, 75, 0.55);
-  animation: vivLatido 2s ease-out infinite; margin-right: 7px; vertical-align: middle;
+  position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: var(--oro); margin-right: 7px; vertical-align: middle;
+}
+.viv-latido::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--oro);
+  animation: vivLatido 2s cubic-bezier(0.16, 1, 0.3, 1) infinite; will-change: transform, opacity;
 }
 .viv-latido.grande { width: 11px; height: 11px; margin-right: 0; }
 @keyframes vivLatido {
-  0% { box-shadow: 0 0 0 0 rgba(200, 162, 75, 0.55); }
-  70%, 100% { box-shadow: 0 0 0 9px rgba(200, 162, 75, 0); }
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(3.2); opacity: 0; }
 }
 
 /* ---------- Distribución ---------- */
@@ -46,18 +51,19 @@
   background: radial-gradient(ellipse at 60% 48%, #18181d 0%, #0a0a0c 52%, #060607 100%);
   user-select: none; -webkit-user-select: none;
 }
-.viv-lienzo { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.viv-lienzo, .viv-lienzo-fondo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.viv-lienzo { cursor: grab; touch-action: pan-y; }
+.viv-lienzo-fondo { pointer-events: none; opacity: 0; }
 .viv-lienzo:active { cursor: grabbing; }
 
 .viv-g-btns { position: absolute; top: 16px; right: 16px; display: flex; gap: 8px; }
 .viv-g-zoom { position: absolute; bottom: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; }
 .viv-g-btn {
   width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0;
-  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); color: #f5f5f7;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background: rgba(22, 22, 27, 0.9); border: 1px solid rgba(255, 255, 255, 0.14); color: #f5f5f7;
   transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
 }
-.viv-g-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--oro); }
+.viv-g-btn:hover { background: rgba(40, 40, 46, 0.95); border-color: var(--oro); }
 .viv-g-btn:active { transform: scale(0.94); }
 .viv-g-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .viv-g-btn svg .dot { fill: currentColor; stroke: none; }
@@ -87,11 +93,13 @@
 .viv-tip-d { color: #6b6b73; white-space: pre-line; margin-top: 2px; font-size: 12.5px; }
 @keyframes vivTip { from { opacity: 0; transform: translate(-50%, calc(-100% - 10px)); } }
 
-/* ---------- Vidrio oscuro (tarjetas que flotan sobre el globo) ---------- */
+/* ---------- Tarjetas oscuras que flotan sobre el globo ----------
+   Sin backdrop-filter A PROPÓSITO: con el globo moviéndose detrás, el blur
+   se recalcula en cada cuadro y la página se pone lenta. Un fondo casi
+   opaco con degradado se ve igual de "vidrio" y no cuesta nada. */
 .viv-kpi, .viv-card {
-  background: rgba(20, 20, 25, 0.56); color: #f5f5f7;
-  border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+  background: linear-gradient(180deg, rgba(28, 28, 34, 0.94), rgba(16, 16, 20, 0.94)); color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 .viv .card:hover { border-color: rgba(255, 255, 255, 0.16); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
 
@@ -131,6 +139,8 @@
 /* Curva de las sesiones por hora */
 .viv-curva { position: relative; width: 100%; height: 26px; color: #fff; }
 .viv-curva svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.viv-curva path { transition: d 0.7s cubic-bezier(0.16, 1, 0.3, 1); }   /* la curva cambia de forma suave */
+.viv-curva-dot { transition: left 0.7s cubic-bezier(0.16, 1, 0.3, 1), top 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
 .viv-curva-dot {
   position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
   background: var(--oro); box-shadow: 0 0 0 3px rgba(200, 162, 75, 0.25);
@@ -179,6 +189,9 @@
 .viv-q-pag { font-size: 13.5px; color: #c9c9cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .viv-q-3 { display: block; font-size: 12px; color: #8e8e98; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .viv-est { font-size: 13px; white-space: nowrap; flex: none; transition: color 0.3s var(--ease); }
+/* Cuando cambia lo que hace o la página que ve, el texto nuevo entra suave. */
+.viv-cambia { animation: vivCambia 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes vivCambia { from { opacity: 0; } }   /* solo opacidad: la más barata (el blur repintaba) */
 .viv-est.ok { color: #4ade80; }
 .viv-est.oro { color: var(--oro); }
 .viv-est.neg { color: #fff; }
@@ -241,9 +254,8 @@
 .viv-aviso-in { min-height: 0; overflow: hidden; }
 .viv-aviso {
   display: flex; gap: 11px; align-items: flex-start; margin-bottom: 8px; padding: 11px 15px;
-  border-radius: 16px; background: rgba(24, 24, 29, 0.72); color: #f5f5f7;
+  border-radius: 16px; background: linear-gradient(180deg, rgba(30, 30, 36, 0.95), rgba(20, 20, 25, 0.95)); color: #f5f5f7;
   border: 1px solid rgba(255, 255, 255, 0.09); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 /* La venta resalta: filo dorado y un brillo que la recorre una vez. */
 .viv-aviso.compra {
@@ -292,7 +304,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .viv-latido, .viv-sk, .viv-aviso.compra::after { animation: none; }
+  .viv-latido::after, .viv-sk, .viv-aviso.compra::after, .viv-cambia { animation: none; }
   .viv-odo-col { transition: none; }
   .viv-fila, .viv-aviso-f, .viv-kpi, .viv-bar i, .viv-partes-bar i, .viv-paso-bar i { transition: none; animation: none; }
 }

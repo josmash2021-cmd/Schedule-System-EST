@@ -1922,6 +1922,23 @@ entre 3 estilos de muestra, eligió el **A "inmersivo oscuro"**.
   generar-tierra.py` desde Natural Earth 1:50m, dominio público). Arrastrar
   con inercia, rueda/+/− para acercar, Centrar, pantalla completa; si nadie
   lo toca 7 s se mece ±9°. Los puntitos crecen máx. 3 px al acercar.
+- **Rendimiento (2026-12-06, el dueño lo vio lento y a tirones):** medido con
+  `admin-app/.visual-test/vivo-fps.cjs` (cuadros/s reales en Chrome, normal y
+  con CPU ×4). Pasó de 19–28 a 60 cuadros/s quieto y ~58 meciéndose. Claves,
+  NO deshacerlas: (1) **sin `backdrop-filter`** en nada que quede encima del
+  globo (el blur se recalculaba en cada cuadro) — tarjetas y avisos usan
+  fondo casi opaco con degradado; (2) la esfera y los puntitos van en un
+  **lienzo aparte debajo** (`.viv-lienzo-fondo`) que solo se repinta si el
+  globo se movió ¼ px (a resolución 1 mientras la cámara se mueve); el
+  lienzo de arriba solo pinta lo animado; (3) lienzo a máx. 1.5 de nitidez;
+  (4) latidos CSS con `::after` + transform/opacity (no box-shadow); textos
+  que cambian con fundido de SOLO opacidad (el blur repintaba); (5) chispas
+  con sellos (`drawImage`); (6) la página no se vuelve a dibujar si la
+  lectura de 5 s no trae cambios visibles (se ignora `visto`); (7) **modo
+  liviano automático**: si el promedio pasa de 22 ms por cuadro 1.5 s, se
+  quitan vaivén y vuelo de cámara al vender y salen menos chispas.
+  Visitantes nuevos entran con rebote + un "ping" dorado; al irse se
+  achican (por tiempo, no por cuadros).
 - **Pruebas:** `admin-app/.visual-test/vivo.cjs` (local) captura PC,
   teléfono, avisos, foco, venta nueva en 3 momentos y carga.
   `vivo-video.cjs` graba videos a 60 cuadros/s: corre la página en CÁMARA

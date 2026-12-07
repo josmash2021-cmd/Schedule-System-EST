@@ -22,6 +22,11 @@ import { PASO, LAT_MAX, FILAS, BITS } from './tierra.js';
    - `foco` lo hace volar a una ciudad y `resaltado` ilumina una marca.
    - margenIzq: pixeles tapados por tarjetas a la izquierda; el globo se
      centra en lo que queda libre.
+   - Rendimiento: la esfera y los puntitos van en una CAPA aparte que solo se
+     repinta si el globo se movió (¼ de pixel) — mientras la cámara se mueve,
+     a resolución 1; lo animado se pinta encima en cada cuadro. Si la compu
+     no alcanza ~45 cuadros/s, entra solo el "modo liviano" (sin vaivén ni
+     vuelo de cámara, menos chispas).
    - Con prefers-reduced-motion: sin giro de entrada, latido, vaivén, cámara,
      cometas ni chispas (las ventas nuevas solo aparecen). */
 
@@ -60,8 +65,47 @@ function malla() {
       lon.push((-180 + (j + (i % 2 ? 0.5 : 0)) * dlon) * RAD);
     }
   });
-  MALLA = { n: lon.length, sinLat: Float32Array.from(sinLat), cosLat: Float32Array.from(cosLat), lon: Float32Array.from(lon) };
+  const X = new Float32Array(lon.length); const Y = new Float32Array(lon.length); const Z = Float32Array.from(sinLat);
+  lon.forEach((o, i) => { X[i] = cosLat[i] * Math.cos(o); Y[i] = cosLat[i] * Math.sin(o); });
+  MALLA = { n: lon.length, X, Y, Z };
   return MALLA;
+}
+
+// Sellos de puntitos: un circulito ya pintado por tono; dibujar 3,000
+// imágenes chiquitas es mucho más ligero que 3,000 círculos cada cuadro.
+function sello(color, rPx) {
+  const lado = Math.ceil(rPx * 2 + 2);
+  const c = document.createElement('canvas'); c.width = lado; c.height = lado;
+  const x = c.getContext('2d'); x.fillStyle = color;
+  x.beginPath(); x.arc(lado / 2, lado / 2, rPx, 0, Math.PI * 2); x.fill();
+  return c;
+}
+
+// Esfera y halo pintados una vez en otro lienzo; solo se rehacen si cambia
+// el tamaño (al acercar/alejar), no en cada cuadro.
+function pintarFondo(c, w, h, dpr, cx, cy, R) {
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.24);
+  halo.addColorStop(0, T.halo[0]); halo.addColorStop(0.35, T.halo[1]); halo.addColorStop(1, T.halo[2]);
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(cx, cy, R * 1.24, 0, Math.PI * 2); ctx.fill();
+  const esfera = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+  esfera.addColorStop(0, T.esfera[0]); esfera.addColorStop(0.6, T.esfera[1]); esfera.addColorStop(1, T.esfera[2]);
+  ctx.fillStyle = esfera;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = T.borde; ctx.lineWidth = 1; ctx.stroke();
+}
+
+// Chispa: punto con un brillo suave alrededor, ya pintado (dorado o blanco).
+function selloChispa(color) {
+  const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, `rgba(${color},1)`); g.addColorStop(0.28, `rgba(${color},0.95)`); g.addColorStop(0.55, `rgba(${color},0.25)`); g.addColorStop(1, `rgba(${color},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, 32, 32);
+  return c;
 }
 
 const quieto = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,6 +140,7 @@ function puntosArco(a, b, n = 72) {
 export default function Globo({ marcas = [], centro = null, tienda = null, foco = null, resaltado = null, margenIzq = 0 }) {
   const caja = useRef(null);
   const lienzo = useRef(null);
+  const lienzoFondo = useRef(null);   // capa quieta (esfera + puntitos) debajo del lienzo animado
   const st = useRef(null);
   const [tip, setTip] = useState(null);
   const [lleno, setLleno] = useState(false);
@@ -120,6 +165,10 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
       reposo: null,          // { lon, t } desde cuándo se mece
       w: 0, h: 0, dpr: 1,
       sinMov, margenIzq, tienda, resaltado, cargo: false,
+      // Modo liviano automático: si la compu no alcanza ~45 cuadros/s, se
+      // quitan el vaivén y el vuelo de cámara al vender y salen menos
+      // chispas. Así nunca se traba (se decide solo, una vez por visita).
+      prom: 16.7, lentoDesde: 0, liviano: false,
     };
   }
   Object.assign(st.current, { margenIzq, tienda, resaltado });
@@ -128,7 +177,7 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
   // cerca, y después vuelve a donde estaba (si nadie la tocó).
   const encuadrar = (x) => {
     const s = st.current;
-    if (s.arrastre) return;
+    if (s.arrastre || s.liviano) return;
     const ahora = performance.now();
     const A = vec(s.tienda.lat, s.tienda.lon); const B = vec(x.lat, x.lon);
     const medio = latLon([A[0] + B[0], A[1] + B[1], A[2] + B[2]]);
@@ -154,13 +203,17 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
       vivas.add(x.id);
       const prev = m.get(x.id);
       const estreno = prev ? prev.estreno : !primera && x.tipo === 'compra' && !s.sinMov && !!s.tienda;
+      // Si volvía mientras se iba, entra de nuevo desde donde iba.
+      const vuelve = prev && prev.fuera;
       m.set(x.id, {
-        ...x, a: prev ? prev.a : 0, fuera: false, nace: prev ? prev.nace : performance.now(),
+        ...x, a: prev ? prev.a : 0, fuera: false, sale: 0,
+        nace: prev && !vuelve ? prev.nace : performance.now() - (vuelve ? prev.a * 500 : 0),
+        llego: prev ? prev.llego : !primera && x.tipo === 'visita' && !s.sinMov,   // alguien nuevo: "ping" al aparecer
         estreno, arco: prev ? prev.arco : null, estallo: prev ? prev.estallo : false,
       });
       if (!prev && estreno) encuadrar(x);
     }
-    for (const [id, x] of m) if (!vivas.has(id)) x.fuera = true;
+    for (const x of m.values()) if (!vivas.has(x.id) && !x.fuera) { x.fuera = true; x.sale = performance.now(); x.aSale = x.a; }
   }, [marcas]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Volar a una ciudad (al tocar a alguien en la lista).
@@ -181,7 +234,8 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
     const el = caja.current; const cv = lienzo.current;
     const ajustar = () => {
       const r = el.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // Máximo 1.5: los puntitos se ven igual de nítidos y se dibuja la mitad que a 2.
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
       Object.assign(st.current, { w: r.width, h: r.height, dpr });
       cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
     };
@@ -203,6 +257,10 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
     const cv = lienzo.current;
     const ctx = cv.getContext('2d');
     const M = malla();
+    const fondo = { lienzo: document.createElement('canvas'), llave: '' };
+    const sellos = { llave: '', lista: [] };
+    const capa = { lienzo: lienzoFondo.current, ctx: lienzoFondo.current.getContext('2d'), llave: '', rot: null };
+    const chispaOro = selloChispa('232,196,112'); const chispaBlanca = selloChispa('255,248,230');
     let raf = 0;
     let ultimo = performance.now();
 
@@ -210,8 +268,15 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
       raf = requestAnimationFrame(cuadro);
       if (document.hidden) return;
       const s = st.current;
-      const dt = Math.min(64, ahora - ultimo); ultimo = ahora;
+      const dtReal = ahora - ultimo;
+      const dt = Math.min(64, dtReal); ultimo = ahora;
       if (!s.w || !s.h) return;
+      // ¿Alcanza la compu? Promedio de cuánto tarda cada cuadro (tras la entrada).
+      if (!s.liviano && ahora - s.t0 > 3000 && dtReal < 250) {
+        s.prom = s.prom * 0.95 + dtReal * 0.05;
+        if (s.prom > 22) { if (!s.lentoDesde) s.lentoDesde = ahora; else if (ahora - s.lentoDesde > 1500) s.liviano = true; }
+        else s.lentoDesde = 0;
+      }
 
       // Cámara: giro animado (entrada / Centrar / foco / venta), regreso tras
       // una venta, inercia tras soltar, o vaivén en reposo.
@@ -231,7 +296,7 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
         s.rot.lon -= s.vel.lon * dt; s.rot.lat = lim(s.rot.lat + s.vel.lat * dt, -60, 75);
         const f = Math.pow(0.92, dt / 16); s.vel.lon *= f; s.vel.lat *= f;
         s.tocado = ahora; s.reposo = null;
-      } else if (!s.arrastre && !s.sinMov && !s.volver && ahora - s.tocado > REPOSO_MS) {
+      } else if (!s.arrastre && !s.sinMov && !s.liviano && !s.volver && ahora - s.tocado > REPOSO_MS) {
         // Vaivén lento alrededor de donde quedó (no se lleva a EE. UU. lejos).
         if (!s.reposo) s.reposo = { lon: s.rot.lon, t: ahora };
         const k = (ahora - s.reposo.t) / 1000;
@@ -250,17 +315,6 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
       const entrada = s.sinMov ? 1 : Math.min(1, (ahora - s.t0) / 900);
       ctx.globalAlpha = entrada;
 
-      // Halo y esfera.
-      const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.24);
-      halo.addColorStop(0, T.halo[0]); halo.addColorStop(0.35, T.halo[1]); halo.addColorStop(1, T.halo[2]);
-      ctx.fillStyle = halo;
-      ctx.beginPath(); ctx.arc(cx, cy, R * 1.24, 0, Math.PI * 2); ctx.fill();
-      const esfera = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
-      esfera.addColorStop(0, T.esfera[0]); esfera.addColorStop(0.6, T.esfera[1]); esfera.addColorStop(1, T.esfera[2]);
-      ctx.fillStyle = esfera;
-      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = T.borde; ctx.lineWidth = 1; ctx.stroke();
-
       // Rotación actual (para proyectar).
       const l0 = s.rot.lon * RAD; const p0 = s.rot.lat * RAD;
       const sp0 = Math.sin(p0); const cp0 = Math.cos(p0); const sl0 = Math.sin(l0); const cl0 = Math.cos(l0);
@@ -274,32 +328,67 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
       };
       const vis = (q) => q[2] > 0 || q[3] > 1;                       // de frente, o por fuera del borde
 
-      // Puntitos de tierra, en 4 tonos según qué tan de frente quedan.
-      // Al acercar, los puntitos crecen solo hasta 3 px (se ven como malla, no como bolitas).
-      const rPunto = Math.max(0.7, Math.min(3, R * PASO * RAD * 0.3));
-      const capas = [[], [], [], []];
-      for (let i = 0; i < M.n; i += 1) {
-        const dl = M.lon[i] - l0;
-        const cdl = Math.cos(dl);
-        const z = sp0 * M.sinLat[i] + cp0 * M.cosLat[i] * cdl;
-        if (z <= 0.02) continue;
-        const x = M.cosLat[i] * Math.sin(dl);
-        const y = cp0 * M.sinLat[i] - sp0 * M.cosLat[i] * cdl;
-        capas[z > 0.75 ? 3 : z > 0.5 ? 2 : z > 0.25 ? 1 : 0].push(cx + R * x, cy - R * y, rPunto * (0.55 + 0.45 * z));
+      // CAPA QUIETA (esfera + puntitos de tierra) en su propio lienzo: solo se
+      // vuelve a pintar si el globo se movió al menos un cuarto de pixel o
+      // cambió de tamaño. Lo que se anima (marcas, cometas, chispas) se pinta
+      // encima en cada cuadro. Así el vaivén lento y los latidos no repintan
+      // 3,000 puntitos 60 veces por segundo.
+      const moviendo = !!(s.meta || s.arrastre || Math.abs(s.vel.lon) > 0.002 || Math.abs(s.vel.lat) > 0.002);
+      const dprC = moviendo ? Math.min(1, dpr) : dpr;
+      const llaveTam = `${w}|${h}|${dprC}|${cx.toFixed(2)}|${R.toFixed(2)}`;
+      const mov = capa.rot ? Math.max(Math.abs(difLon(s.rot.lon, capa.rot.lon)), Math.abs(s.rot.lat - capa.rot.lat)) * RAD * R : Infinity;
+      if (capa.llave !== llaveTam || mov > (s.liviano ? 0.6 : 0.25)) {
+        const c = capa.lienzo;
+        if (c.width !== Math.round(w * dprC) || c.height !== Math.round(h * dprC)) { c.width = Math.round(w * dprC); c.height = Math.round(h * dprC); }
+        const cc = capa.ctx;
+        cc.setTransform(1, 0, 0, 1, 0, 0);
+        cc.clearRect(0, 0, c.width, c.height);
+        // Esfera y halo (del caché; se rehace solo si cambió el tamaño).
+        if (fondo.llave !== llaveTam) { pintarFondo(fondo.lienzo, w, h, dprC, cx, cy, R); fondo.llave = llaveTam; }
+        cc.drawImage(fondo.lienzo, 0, 0);
+        // Puntitos de tierra, en 4 tonos (y tamaños) según qué tan de frente
+        // quedan. Al acercar crecen solo hasta 3 px (se ven como malla).
+        const rPunto = Math.max(0.7, Math.min(3, R * PASO * RAD * 0.3));
+        const llaveS = `${rPunto.toFixed(2)}|${dprC}`;
+        if (sellos.llave !== llaveS) {
+          // Tamaño de cada tono = el del centro de su franja de profundidad.
+          sellos.lista = [0.125, 0.375, 0.625, 0.875].map((z, k) => sello(T.tonos[k], rPunto * (0.55 + 0.45 * z) * dprC));
+          sellos.llave = llaveS;
+        }
+        const ox = cx * dprC; const oy = cy * dprC; const Rd = R * dprC;
+        const mitad = sellos.lista.map((x) => x.width / 2);
+        const X = M.X; const Y = M.Y; const Z = M.Z;
+        const tr = [[], [], [], []];
+        for (let i = 0; i < M.n; i += 1) {
+          const dx = X[i] * cl0 + Y[i] * sl0;
+          const z = sp0 * Z[i] + cp0 * dx;
+          if (z <= 0.02) continue;
+          const xr = -X[i] * sl0 + Y[i] * cl0;
+          const yr = cp0 * Z[i] - sp0 * dx;
+          const k = z > 0.75 ? 3 : z > 0.5 ? 2 : z > 0.25 ? 1 : 0;
+          tr[k].push(ox + Rd * xr, oy - Rd * yr);
+        }
+        tr.forEach((c, k) => {
+          const r = mitad[k] - 1; cc.fillStyle = T.tonos[k]; cc.beginPath();
+          for (let i = 0; i < c.length; i += 2) { cc.moveTo(c[i] + r, c[i + 1]); cc.arc(c[i], c[i + 1], r, 0, Math.PI * 2); }
+          cc.fill();
+        });
+        capa.llave = llaveTam; capa.rot = { lon: s.rot.lon, lat: s.rot.lat };
       }
-      capas.forEach((c, k) => {
-        ctx.fillStyle = T.tonos[k];
-        ctx.beginPath();
-        for (let i = 0; i < c.length; i += 3) { ctx.moveTo(c[i] + c[i + 2], c[i + 1]); ctx.arc(c[i], c[i + 1], c[i + 2], 0, Math.PI * 2); }
-        ctx.fill();
-      });
+      // La capa quieta es OTRO lienzo debajo de este: la tarjeta gráfica las
+      // junta sola (no se copia la imagen en cada cuadro). Su fundido de
+      // entrada va por CSS.
+      if (capa.op !== entrada) { capa.lienzo.style.opacity = String(entrada); capa.op = entrada; }
 
       const seg = (ahora - s.t0) / 1000;
 
       // Marcas: aparición/salida.
       for (const [id, m] of s.marcas) {
-        m.a += ((m.fuera ? 0 : 1) - m.a) * Math.min(1, dt / 160);
-        if (m.fuera && m.a < 0.02) s.marcas.delete(id);
+        // Entra en 0.5 s y sale en 0.45 s con curva suave (por tiempo, no por cuadros).
+        if (m.fuera) {
+          m.a = (m.aSale ?? 1) * (1 - suave(lim((ahora - m.sale) / 450)));
+          if (m.a <= 0.001) s.marcas.delete(id);
+        } else m.a = s.sinMov ? 1 : suave(lim((ahora - m.nace) / 500));
       }
 
       // Cometa: estela que se afina y se apaga hacia atrás + cabeza brillante.
@@ -354,7 +443,7 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
               // Venta nueva: el cometa va soltando una lluvia de chispas que caen detrás.
               const q = cometa(pp, hasta, n * 0.22, entrada, 2.6);
               if (q[2]) {
-                for (let k = 0; k < Math.round(dt / 4); k += 1) {
+                for (let k = 0; k < Math.round(dt / (s.liviano ? 9 : 4)); k += 1) {
                   const a = Math.random() * Math.PI * 2; const v = 20 + Math.random() * 70;
                   chispa(q[0], q[1], Math.cos(a) * v, Math.sin(a) * v - 15, 700 + Math.random() * 700, 1 + Math.random() * 1.8, 70);
                 }
@@ -377,7 +466,7 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
         if (q[2] <= 0) continue;
         if (!m.estallo) {
           m.estallo = true;
-          for (let k = 0; k < 170; k += 1) {
+          for (let k = 0; k < (s.liviano ? 80 : 170); k += 1) {
             const a = Math.random() * Math.PI * 2; const v = 60 + Math.pow(Math.random(), 0.55) * 320;
             chispa(q[0], q[1], Math.cos(a) * v, Math.sin(a) * v * 0.85 - 40, 1000 + Math.random() * 1300, 1.2 + Math.random() * 2.2, 60);
           }
@@ -399,11 +488,13 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
           c.x += c.vx * (dt / 1000); c.y += c.vy * (dt / 1000);
           const vida = 1 - c.edad / c.vida;
           const tit = 0.75 + 0.25 * Math.sin(c.fase + c.edad / 55);
-          ctx.fillStyle = c.blanca ? `rgba(255,248,230,${Math.pow(vida, 1.2) * tit})` : `rgba(232,196,112,${Math.pow(vida, 1.2) * tit})`;
-          ctx.beginPath(); ctx.arc(c.x, c.y, c.r * (0.5 + 0.5 * vida), 0, Math.PI * 2); ctx.fill();
+          const lado = c.r * (0.5 + 0.5 * vida) * 3.6;        // el sello trae su brillo alrededor
+          ctx.globalAlpha = Math.pow(vida, 1.2) * tit;
+          ctx.drawImage(c.blanca ? chispaBlanca : chispaOro, c.x - lado / 2, c.y - lado / 2, lado, lado);
           s.chispas[k] = c; k += 1;
         }
         s.chispas.length = k;
+        ctx.globalAlpha = entrada;
       }
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = entrada;
@@ -448,6 +539,14 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
           ctx.beginPath(); ctx.arc(px, py, 7.4, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
         } else {
+          if (m.llego && !m.fuera) {
+            const t = ahora - m.nace;
+            if (t < 1300) {
+              const e = suave(t / 1300);
+              ctx.strokeStyle = `rgba(${ORO},${(1 - e) * 0.9})`; ctx.lineWidth = 2.2 * (1 - e) + 0.6;
+              ctx.beginPath(); ctx.arc(px, py, 8 + e * 44, 0, Math.PI * 2); ctx.stroke();
+            }
+          }
           if (!s.sinMov) {
             // Anillo que late (cada marca a su ritmo para que no laten juntas).
             const fase = ((seg + (m.semilla || 0)) % 2.2) / 2.2;
@@ -458,7 +557,9 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
           ctx.fillStyle = `rgba(${ORO},${luz ? 0.35 : 0.22})`;
           ctx.beginPath(); ctx.arc(px, py, luz ? 14 : 9.5, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = `rgb(${ORO})`;
-          ctx.beginPath(); ctx.arc(px, py, (luz ? 7 : 5.4) * (0.6 + 0.4 * m.a), 0, Math.PI * 2); ctx.fill();
+          // Entra creciendo con un rebote suave; al irse se achica.
+          const pop = m.fuera ? m.a : s.sinMov ? 1 : Math.max(0, rebote(lim((ahora - m.nace) / 600)));
+          ctx.beginPath(); ctx.arc(px, py, (luz ? 7 : 5.4) * pop, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = luz ? '#ffffff' : T.filo; ctx.lineWidth = luz ? 2.2 : 1.5; ctx.stroke();
         }
         if (m.n > 1) {
@@ -568,6 +669,7 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
 
   return (
     <div ref={caja} className={'viv-globo' + (lleno ? ' lleno' : '')}>
+      <canvas ref={lienzoFondo} className="viv-lienzo-fondo" aria-hidden="true" />
       <canvas ref={lienzo} className="viv-lienzo" aria-label="Globo con los visitantes de ahora, las compras de hoy y tu tienda"
         role="img" onPointerDown={abajo} onPointerMove={mover} onPointerUp={arriba} onPointerCancel={arriba}
         onPointerLeave={(e) => { if (e.pointerType === 'mouse' && !st.current.arrastre) setTip(null); }} />

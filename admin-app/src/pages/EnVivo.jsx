@@ -148,7 +148,7 @@ function Kpi({ k, icon, children, sub, vivo, brilla }) {
         <span className="viv-kpi-ico"><Ico>{icon}</Ico></span>
       </div>
       <div className="viv-kpi-v">{children}</div>
-      {sub && <div className="viv-kpi-sub">{sub}</div>}
+      {sub && <div className="viv-kpi-sub">{typeof sub === 'string' ? <span key={sub} className="viv-cambia">{sub}</span> : sub}</div>}
     </div>
   );
 }
@@ -264,6 +264,7 @@ export default function EnVivo() {
   const [avisos, setAvisos] = useState([]);
   const [ancho, setAncho] = useState(() => window.innerWidth);
   const previo = useRef(null);
+  const ultimaHuella = useRef('');
   const recargarVentas = useRef(null);
   const [brillo, setBrillo] = useState(0);
 
@@ -279,7 +280,16 @@ export default function EnVivo() {
     const cargar = () => {
       clearTimeout(t);
       if (document.hidden) { t = setTimeout(cargar, CADA_MS); return; }
-      api('/vivo').then((x) => { if (vivo) { setD(x); setErr(''); } })
+      api('/vivo').then((x) => {
+        if (!vivo) return;
+        setErr('');
+        // Si no cambió nada que se vea, no se vuelve a dibujar la página
+        // (así no hay tirones cada 5 s). "visto" cambia con cada pulso y no se muestra.
+        const huella = JSON.stringify(x, (k, v) => (k === 'visto' ? undefined : v));
+        if (huella === ultimaHuella.current) return;
+        ultimaHuella.current = huella;
+        setD(x);
+      })
         .catch((e) => { if (vivo) setErr(e.message); })
         .finally(() => { if (vivo) t = setTimeout(cargar, CADA_MS); });
     };
@@ -480,10 +490,10 @@ export default function EnVivo() {
                         title="Ver en el globo">
                         <span className="viv-ap" title={v.sistema || ''}><Ico>{I[v.aparato] || I.pc}</Ico></span>
                         <span className="viv-q-txt">
-                          <span className="viv-q-1"><span className="viv-q-lugar">{lugarTxt(v.lugar)}</span><span className="viv-q-dur">{hace(v.desde)}</span></span>
+                          <span className="viv-q-1"><span className="viv-q-lugar">{lugarTxt(v.lugar)}</span><span className="viv-q-dur"><span key={hace(v.desde)} className="viv-cambia">{hace(v.desde)}</span></span></span>
                           <span className="viv-q-2">
-                            <span className="viv-q-pag">{paginaTxt(v.pagina)}</span>
-                            <span className={'viv-est ' + e.cls}>{e.txt}</span>
+                            <span className="viv-q-pag"><span key={paginaTxt(v.pagina)} className="viv-cambia">{paginaTxt(v.pagina)}</span></span>
+                            <span className={'viv-est ' + e.cls}><span key={e.txt} className="viv-cambia">{e.txt}</span></span>
                           </span>
                           <span className="viv-q-3">{[v.sistema, v.fuente !== 'Directo' ? `llegó por ${v.fuente}` : 'entró directo', v.nuevo ? 'primera vez' : 'ya había venido'].filter(Boolean).join(' · ')}</span>
                         </span>
