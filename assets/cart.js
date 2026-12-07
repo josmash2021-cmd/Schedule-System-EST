@@ -647,7 +647,7 @@
             '<b class="ca-it-precio">' + money(unit * item.qty) + (item.qty > 1 ? '<small>' + money(unit) + T(' c/u', ' each') + '</small>' : '') + '</b></div>' +
             (item.desc ? '<p class="ca-it-desc">' + esc(item.desc) + '</p>' : '') +
             '<p class="ca-it-meta">' + (item.cond ? '<span class="oro">' + esc(condLabel(item.cond)) + '</span> · ' : '') +
-            T('Garantía de 30 días', '30-day warranty') + ' · ' + envio + '</p>' +
+            T('Garantía de 90 días', '90-day warranty') + ' · ' + envio + '</p>' +
             '<div class="ca-it-acc">' +
             '<div class="ca-qty">' +
             '<button type="button" data-act="dec" aria-label="' + T('Quitar uno', 'Remove one') + '">−</button>' +

@@ -215,7 +215,7 @@
         sec.innerHTML = '<div class="container nv-guia-in">' +
             '<span class="eyebrow nv-a" style="--i:0">' + T('Guía de regalos', 'Gift guide') + '</span>' +
             '<h2 id="nvGuiaTitulo" class="nv-a" style="--i:1">' + T('Un regalo para cada presupuesto.', 'A gift for every budget.') + '</h2>' +
-            '<p class="nv-guia-sub nv-a" style="--i:2">' + T('Equipos originales, revisados en nuestro taller y con garantía de 30 días.', 'Genuine devices, checked in our shop, with a 30-day warranty.') + '</p>' +
+            '<p class="nv-guia-sub nv-a" style="--i:2">' + T('Equipos originales, revisados en nuestro taller y con garantía de 90 días.', 'Genuine devices, checked in our shop, with a 90-day warranty.') + '</p>' +
             '<div class="nv-tiles">' + RANGOS.map(function (r, i) {
                 return '<a class="nv-tile nv-a" style="--i:' + (3 + i) + '" href="/products?' + r.q + '">' +
                     '<div class="nv-fotos"></div>' +

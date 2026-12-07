@@ -295,7 +295,7 @@ async function createFromRepair(t) {
     shipping_total: 0,
     total: price,
     items: [{ description: `${device} — ${service}`.slice(0, 200), qty: 1, price }],
-    warranty_text: '30-Day Limited Warranty',
+    warranty_text: '90-Day Limited Warranty',
   }, null);
   await pool.query('UPDATE repair_tickets SET invoice_id = $1 WHERE id = $2', [inv.id, t.id]);
   return inv;
@@ -365,7 +365,7 @@ async function createFromOrder(order) {
     shipping_total: shippingTotal,
     total,
     items,
-    warranty_text: '30-Day Limited Warranty',
+    warranty_text: '90-Day Limited Warranty',
   }, null);
 }
 

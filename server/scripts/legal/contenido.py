@@ -1,5 +1,5 @@
 # Contenido de las 3 páginas legales (es, en). Decisiones del dueño (2026-11-30):
-# equipos: garantía 30 días (reparar → cambiar → reembolsar); reparaciones: 30 días;
+# equipos: garantía 90 días (reparar → cambiar → reembolsar); reparaciones: 90 días;
 # diagnóstico gratis; equipo no recogido: 60 días. En inglés, apóstrofo ’ siempre.
 
 CORREO = 'electronicservicetechnology@gmail.com'
@@ -29,13 +29,14 @@ LIMITE = ('En la medida que la ley lo permita, nuestra responsabilidad total por
 TERMINOS = {
     'archivo': 'terms.html', 'ruta': '/terms',
     'titulo': ('Términos y condiciones', 'Terms and Conditions'),
-    'meta': ('Términos y condiciones de ElectronicST: compras, pagos, envíos, garantía de 30 días, devoluciones y uso de la página.',
-             'ElectronicST terms and conditions: purchases, payments, shipping, 30-day warranty, returns and use of the website.'),
+    'fecha': ('Última actualización: 7 de diciembre de 2026', 'Last updated: December 7, 2026'),  # garantía de 90 días
+    'meta': ('Términos y condiciones de ElectronicST: compras, pagos, envíos, garantía de 90 días, devoluciones y uso de la página.',
+             'ElectronicST terms and conditions: purchases, payments, shipping, 90-day warranty, returns and use of the website.'),
     'intro': ('Estos términos explican cómo funcionan las compras, los envíos, la garantía y el uso de nuestra página. Las reparaciones tienen sus propios <a href="/repair-terms">términos del servicio técnico</a>.',
               'These terms explain how purchases, shipping, the warranty and the use of our website work. Repairs have their own <a href="/repair-terms">repair service terms</a>.'),
     'corto': [
         ('Vendemos equipos originales, nuevos y usados, revisados en nuestro taller.', 'We sell genuine devices, new and pre-owned, checked in our shop.'),
-        ('<b>Garantía de 30 días</b>: si el equipo falla, lo reparamos; si no se puede, lo cambiamos o te devolvemos el dinero.', '<b>30-day warranty</b>: if the device fails, we repair it; if we can’t, we replace it or refund you.'),
+        ('<b>Garantía de 90 días</b>: si el equipo falla, lo reparamos; si no se puede, lo cambiamos o te devolvemos el dinero.', '<b>90-day warranty</b>: if the device fails, we repair it; if we can’t, we replace it or refund you.'),
         ('Enviamos solo dentro de Estados Unidos, con número de rastreo. También puedes recoger en la tienda.', 'We ship within the United States only, with a tracking number. You can also pick up at the store.'),
         ('Pagas con Stripe o PayPal: nunca vemos los datos completos de tu tarjeta.', 'You pay with Stripe or PayPal: we never see your full card details.'),
         ('Somos una tienda independiente: no somos Apple ni estamos afiliados a Apple.', 'We are an independent store: we are not Apple and are not affiliated with Apple.'),
@@ -96,8 +97,8 @@ TERMINOS = {
             ]),
         ]},
         {'id': 'garantia', 'h': ('Garantía y devoluciones', 'Warranty and returns'), 'b': [
-            ('p', 'Todos los equipos que vendemos tienen una <b>garantía limitada de 30 días</b>, contados desde el día en que lo recibes o lo recoges.',
-                  'Every device we sell includes a <b>30-day limited warranty</b>, starting the day you receive or pick it up.'),
+            ('p', 'Todos los equipos que vendemos tienen una <b>garantía limitada de 90 días</b>, contados desde el día en que lo recibes o lo recoges.',
+                  'Every device we sell includes a <b>90-day limited warranty</b>, starting the day you receive or pick it up.'),
             ('ul', [
                 ('<b>Qué cubre:</b> fallas de funcionamiento que no fueron causadas por el uso; por ejemplo, que no cargue, que no encienda, o que un botón, la cámara o la pantalla deje de funcionar.',
                  '<b>What it covers:</b> functional failures not caused by use; for example, it won’t charge or turn on, or a button, the camera or the screen stops working.'),
@@ -114,8 +115,8 @@ TERMINOS = {
                 ('<b>Reembolsos:</b> se hacen al mismo método de pago. El banco o PayPal puede tardar de 5 a 10 días hábiles en mostrarlo.',
                  '<b>Refunds:</b> go back to the original payment method. Your bank or PayPal may take 5 to 10 business days to show it.'),
             ]),
-            ('nota', 'Esta garantía no quita los derechos que te da la ley. En la medida que la ley lo permita, cualquier garantía implícita dura lo mismo que esta garantía (30 días); algunos estados no permiten limitar cuánto dura una garantía implícita, así que esa limitación puede no aplicarte. Si tu equipo todavía tiene garantía de Apple o de otro fabricante, esa garantía es aparte y la da el fabricante, no nosotros.',
-                     'This warranty does not take away the rights the law gives you. To the extent permitted by law, any implied warranty lasts as long as this warranty (30 days); some states don’t allow limits on how long an implied warranty lasts, so that limit may not apply to you. If your device still has a warranty from Apple or another manufacturer, that warranty is separate and comes from the manufacturer, not from us.'),
+            ('nota', 'Esta garantía no quita los derechos que te da la ley. En la medida que la ley lo permita, cualquier garantía implícita dura lo mismo que esta garantía (90 días); algunos estados no permiten limitar cuánto dura una garantía implícita, así que esa limitación puede no aplicarte. Si tu equipo todavía tiene garantía de Apple o de otro fabricante, esa garantía es aparte y la da el fabricante, no nosotros.',
+                     'This warranty does not take away the rights the law gives you. To the extent permitted by law, any implied warranty lasts as long as this warranty (90 days); some states don’t allow limits on how long an implied warranty lasts, so that limit may not apply to you. If your device still has a warranty from Apple or another manufacturer, that warranty is separate and comes from the manufacturer, not from us.'),
         ]},
         {'id': 'citas', 'h': ('Citas', 'Appointments'), 'b': [
             ('ul', [
@@ -178,14 +179,15 @@ TERMINOS = {
 SERVICIO = {
     'archivo': 'repair-terms.html', 'ruta': '/repair-terms',
     'titulo': ('Términos del servicio técnico', 'Repair Service Terms'),
-    'meta': ('Términos del servicio técnico de ElectronicST: diagnóstico gratis, presupuesto antes de reparar, garantía de 30 días y cómo cuidamos tu equipo y tu información.',
-             'ElectronicST repair service terms: free diagnosis, an estimate before any repair, a 30-day warranty and how we care for your device and your data.'),
+    'fecha': ('Última actualización: 7 de diciembre de 2026', 'Last updated: December 7, 2026'),  # garantía de 90 días
+    'meta': ('Términos del servicio técnico de ElectronicST: diagnóstico gratis, presupuesto antes de reparar, garantía de 90 días y cómo cuidamos tu equipo y tu información.',
+             'ElectronicST repair service terms: free diagnosis, an estimate before any repair, a 90-day warranty and how we care for your device and your data.'),
     'intro': ('Estos términos aplican cuando nos dejas un equipo para revisar o reparar. También aplican nuestros <a href="/terms">términos y condiciones</a> y nuestra <a href="/privacy">política de privacidad</a>.',
               'These terms apply when you leave a device with us for diagnosis or repair. Our <a href="/terms">terms and conditions</a> and our <a href="/privacy">privacy policy</a> also apply.'),
     'corto': [
         ('<b>Revisar tu equipo es gratis.</b> Solo pagas si apruebas la reparación.', '<b>Diagnosis is free.</b> You only pay if you approve the repair.'),
         ('Te damos el precio antes de empezar. No reparamos nada sin tu aprobación.', 'We give you the price before we start. We never repair anything without your approval.'),
-        ('<b>Garantía de 30 días</b> en la pieza que cambiamos y en nuestro trabajo.', '<b>30-day warranty</b> on the part we replace and on our work.'),
+        ('<b>Garantía de 90 días</b> en la pieza que cambiamos y en nuestro trabajo.', '<b>90-day warranty</b> on the part we replace and on our work.'),
         ('Respalda tu información antes de traer tu equipo.', 'Back up your data before bringing in your device.'),
         ('Si no recoges tu equipo en <b>60 días</b> después de avisarte, se considera abandonado.', 'If you don’t pick up your device within <b>60 days</b> after we notify you, it’s considered abandoned.'),
     ],
@@ -253,8 +255,8 @@ SERVICIO = {
             ]),
         ]},
         {'id': 'garantia', 'h': ('Garantía de la reparación', 'Repair warranty'), 'b': [
-            ('p', 'Cada reparación tiene una <b>garantía de 30 días</b> desde que recoges el equipo, en la pieza que cambiamos y en nuestro trabajo.',
-                  'Every repair has a <b>30-day warranty</b> from the day you pick up the device, on the part we replaced and on our work.'),
+            ('p', 'Cada reparación tiene una <b>garantía de 90 días</b> desde que recoges el equipo, en la pieza que cambiamos y en nuestro trabajo.',
+                  'Every repair has a <b>90-day warranty</b> from the day you pick up the device, on the part we replaced and on our work.'),
             ('ul', [
                 ('<b>Cubre:</b> que la pieza que pusimos falle o que nuestro trabajo tenga un problema. Lo arreglamos sin costo; si no se puede, te devolvemos lo que pagaste por esa reparación.',
                  '<b>It covers:</b> failure of the part we installed or a problem with our work. We fix it at no cost; if we can’t, we refund what you paid for that repair.'),

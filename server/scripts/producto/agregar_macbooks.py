@@ -342,7 +342,7 @@ def pagina(model, plantilla, confianza):
         ('Condition', 'Condición', 'Bueno / Muy bueno / Excelente', 'Good / Very good / Excellent', 'Todas funcionales; cambia el estado estético', 'All fully functional; cosmetic condition varies'),
         ('Color', 'Color', 'Según disponibilidad', 'Subject to availability', 'La foto es ilustrativa del modelo', 'Photo is illustrative of the model'),
         ('Includes', 'Incluye', 'Cargador', 'Charger', 'Cargador incluido en el precio', 'Charger included in the price'),
-        ('Warranty', 'Garantía', '30 días', '30 days', 'Garantía en tienda incluida', 'In-store warranty included'),
+        ('Warranty', 'Garantía', '90 días', '90 days', 'Garantía en tienda incluida', 'In-store warranty included'),
     ]
     lista = '\n'.join(f'''                <div><dt><span class="component-label" data-en="{e(en)}">{e(es)}</span></dt><dd><b><span class="component-value" data-en="{e(value_en)}">{e(value)}</span></b><span class="component-desc" data-en="{e(desc_en)}">{e(desc)}</span></dd></div>''' for en, es, value, value_en, desc, desc_en in filas)
 
@@ -369,7 +369,7 @@ def pagina(model, plantilla, confianza):
                     <div class="pp-precio price-detail">
                         <small data-en="from">desde</small>
                         <span class="amount" id="priceAmount" data-en="{money(model['prices'][0])}">{money(model['prices'][0])}</span>
-                        <small id="priceNote" data-en="free shipping · charger included · 30-day warranty">envío gratis · cargador incluido · garantía 30 días</small>
+                        <small id="priceNote" data-en="free shipping · charger included · 90-day warranty">envío gratis · cargador incluido · garantía 90 días</small>
                     </div>
                     <div class="condition-picker">
                         <span class="condition-label" data-en="Choose the condition">Elige la condición</span>
@@ -398,7 +398,7 @@ def pagina(model, plantilla, confianza):
             <dl class="pp-lista reveal">
 {lista}
             </dl>
-            <p class="pp-desc reveal" data-en="{e(model['description_en'])} Illustrative photo; color and cosmetic details depend on the selected unit and condition. Free tracked shipping and a 30-day warranty included.">{e(model['description'])} Foto ilustrativa; el color y los detalles estéticos dependen de la unidad y la condición elegida. Incluye envío gratis con rastreo y garantía de 30 días.</p>
+            <p class="pp-desc reveal" data-en="{e(model['description_en'])} Illustrative photo; color and cosmetic details depend on the selected unit and condition. Free tracked shipping and a 90-day warranty included.">{e(model['description'])} Foto ilustrativa; el color y los detalles estéticos dependen de la unidad y la condición elegida. Incluye envío gratis con rastreo y garantía de 90 días.</p>
         </section>
 
         <section class="pp-rel container" id="ppRel" hidden aria-labelledby="ppRelT">

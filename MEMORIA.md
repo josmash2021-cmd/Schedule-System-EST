@@ -922,7 +922,7 @@ A ("Compra clara") entre A/B (estilo Apple)/C (pestañas). Ver AGENTS.md.
   700/775/850; Pro 2024 M4/16/512 = 1050/1175/1300; Air 2025 M4/16/256 =
   825/900/975; Pro 2025 M5/16/512 = 1250/1375/1500; Air 2026 M5/16/512 =
   950/1025/1100; Pro 2026 M6/16/1 TB = 1600/1750/1900. Todas incluyen
-  cargador, envío gratis con rastreo y garantía de 30 días. Las condiciones se
+  cargador, envío gratis con rastreo y garantía de 90 días. Las condiciones se
   explican como desgaste visible / marcas leves / estado estético sobresaliente;
   todas se describen como revisadas y funcionales.
 - Los 36 ids de cobro son `<slug>-bueno`, `<slug>-muybueno` y
@@ -975,7 +975,7 @@ A ("Compra clara") entre A/B (estilo Apple)/C (pestañas). Ver AGENTS.md.
   M2/128 = 375/425/475; Air 2025 M3/128 = 425/475/525; Air 2026 M4/128 =
   475/525/575; Pro 2021 M1/128 = 375/450/525; Pro 2022 M2/128 = 450/525/600;
   Pro 2024 M4/256 = 650/725/800; Pro 2025 M5/256 = 750/825/900. Todas Wi-Fi,
-  cargador y cable incluidos, envío gratis, garantía 30 días.
+  cargador y cable incluidos, envío gratis, garantía 90 días.
 - **Fotos:** PNG oficiales de Apple Support con fondo transparente, puestas en
   1200×1200 sobre gris claro (igual que las MacBook) y marcadas como
   ilustrativas. Las primeras fuentes de iPad 2019/2020 (tres iPad diminutos
@@ -1120,7 +1120,7 @@ A ("Compra clara") entre A/B (estilo Apple)/C (pestañas). Ver AGENTS.md.
   genera su factura sola (`invoices.order_id`, `createFromOrder`: buyer con
   nombre/email/teléfono/dirección de la orden, items tal cual — incluidas las
   líneas Impuestos/Envío —, tax_rate 0, payment 'tarjeta' web / 'otro' FB,
-  fecha-hora America/Chicago, garantía 30 días, seller ElectronicST). El PDF
+  fecha-hora America/Chicago, garantía 90 días, seller ElectronicST). El PDF
   del Bill of Sale se dibuja server-side con pdfkit
   (`server/lib/invoicePdf.js`, réplica del diseño del panel; logo
   `public/assets/img/logo-receipt.png` (2026-09-15: logo EST negro + brazo
@@ -1967,3 +1967,19 @@ entre 3 estilos de muestra, eligió el **A "inmersivo oscuro"**.
   instalado aparte, no es dependencia del proyecto). `run.cjs` ya espera 10 páginas en "Más" (En vivo primero).
 - **Privacidad:** `privacy.html` (vía `contenido.py`, fecha propia 6 dic.)
   explica las "Estadísticas de visitas (nuestras)" y el número al azar.
+
+## 28. Garantía de 90 días — 2026-12-07
+
+El dueño subió la garantía de **30 a 90 días** "en la página y todo donde
+esté": equipos (páginas de producto, `products.html`, inicio, carrito,
+`cart.js`, Navidad, términos, casilla y nota del cobro en `checkout.js`, feed
+de Meta, chat con IA `server/ig-bot/src/ai.js`, facturas por defecto
+`90-Day Limited Warranty` en `models/invoices.js` e `Invoices.jsx`, scripts
+`rehacer.py`/`agregar_*.py`) **y reparaciones** (`repair-terms`).
+- Se quedan en 30 días a propósito: la devolución "si no es como se
+  describe" (términos) y el plazo para contestar pedidos de privacidad.
+- `evidenciaPdf.js` muestra la garantía que el cliente aceptó al pagar:
+  30 días antes del 2026-12-07 06:00 UTC, 90 después (no cambiar pedidos
+  viejos a 90).
+- Las facturas ya hechas guardan su texto; solo las nuevas dicen 90.
+- La tienda Shopify (fuera del repo) también se pasó a 90.

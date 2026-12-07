@@ -48,7 +48,7 @@ function vacio() {
     sale_date: t.date, sale_time: t.time,
     payment_method: 'efectivo', tax_rate: '0',
     items: [nuevaLinea()],
-    warranty_text: '30-Day Limited Warranty',
+    warranty_text: '90-Day Limited Warranty',
     terms_text: '',
     notes: '',
   };
@@ -334,7 +334,7 @@ function InvoiceForm({ form, setForm, onSave, onCancel, saving, err, isNew, prod
 
       <div className="inv-sec">Garantía y notas</div>
       <label className="field"><span>Garantía</span>
-        <input value={form.warranty_text} onChange={(e) => set({ warranty_text: e.target.value })} placeholder="ej. 30-Day Limited Warranty" /></label>
+        <input value={form.warranty_text} onChange={(e) => set({ warranty_text: e.target.value })} placeholder="ej. 90-Day Limited Warranty" /></label>
       <label className="field"><span>Términos (opcional)</span>
         <textarea rows={2} value={form.terms_text} onChange={(e) => set({ terms_text: e.target.value })} /></label>
       <label className="field"><span>Notas (opcional)</span>

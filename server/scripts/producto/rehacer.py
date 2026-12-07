@@ -121,7 +121,7 @@ def rehacer(slug):
                     <div class="pp-logos"><img src="assets/img/pago/metodos.svg" width="268" height="22" alt="Visa, Mastercard, American Express, Discover, Apple Pay, Google Pay y Klarna" data-en-alt="Visa, Mastercard, American Express, Discover, Apple Pay, Google Pay and Klarna"></div>
                     <ul class="pp-conf">
                         <li>{IC['original']}<p><b data-en="Checked in our shop">Revisado en nuestro taller</b><span data-en="We test everything before selling it.">Probamos todo antes de venderlo.</span></p></li>
-                        <li>{IC['garantia']}<p><b data-en="30-day warranty">Garantía de 30 días</b><span data-en="If it fails, we repair it, replace it or refund you.">Si falla, lo reparamos, lo cambiamos o te devolvemos el dinero.</span></p></li>
+                        <li>{IC['garantia']}<p><b data-en="90-day warranty">Garantía de 90 días</b><span data-en="If it fails, we repair it, replace it or refund you.">Si falla, lo reparamos, lo cambiamos o te devolvemos el dinero.</span></p></li>
                         <li>{IC['camion']}<p>{envio_b}<span data-en="Anywhere in the U.S., or pick it up in Hoover.">A todo EE. UU., o recógelo en Hoover.</span></p></li>
                     </ul>
                 </div>

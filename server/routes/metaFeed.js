@@ -91,7 +91,7 @@ async function armarFeed({ soloReales }) {
     const desc = [
       base && !/[.!?]$/.test(base) ? base + '.' : base,
       cond ? `Condition: ${cond}.` : '',
-      'Inspected and fully working, with a 30-day warranty.',
+      'Inspected and fully working, with a 90-day warranty.',
       p.freeShip ? 'Free shipping across the U.S.' : 'Ships across the U.S. or pick it up in Hoover, AL.',
       ilustrativa ? 'Illustrative photo of the model.' : '',
     ].filter(Boolean).join(' ');

@@ -109,7 +109,7 @@ cambies estructura, flujos o convenciones.
   **formulario de búsqueda por número de rastreo** (`GET
   /api/track/lookup/:number`, mismo payload público), no el error),
   `terms.html`, `repair-terms.html`, `privacy.html` (legales, rehechas
-  2026-11-30 con `assets/legal.css|js`: garantía de 30 días, servicio técnico,
+  2026-11-30 con `assets/legal.css|js`: garantía de 90 días (era de 30 hasta el 2026-12-07), servicio técnico,
   privacidad con los proveedores reales — se generan con un script, ver
   MEMORIA.md §3; cambia español Y `data-en`).
 - **track.html — PEDIDOS con la vista nueva (2026-11-26, prefijo `sv-`):**
@@ -200,7 +200,7 @@ cambies estructura, flujos o convenciones.
 - **"Por qué ElectronicST" del inicio (opción A del dueño):** reemplazó las 4
   cajas `.values` ("Guidance in Spanish"…) por `.va` (`assets/valores.css`):
   título "Compra y repara con confianza." y 4 columnas sin cajas con líneas
-  doradas (Originales y revisados · Garantía de 30 días · Reparación experta ·
+  doradas (Originales y revisados · Garantía de 90 días · Reparación experta ·
   En inglés o español) con íconos sólidos dorados; 2 y 2 en el teléfono;
   entrada con `.reveal`.
 - **Cierre de citas del inicio (2026-11-29, opción A del dueño):** la vieja

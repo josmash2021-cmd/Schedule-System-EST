@@ -247,9 +247,13 @@ function buildEvidenciaPdf(order, extra = {}) {
 
     // ---------- Terms ----------
     if (!esFb) {
-      const garantia = 'Our 30-day warranty: if the device fails, we repair it; if we can’t, we replace it or refund the customer.';
+      // La garantía pasó de 30 a 90 días el 7 dic. 2026: cada pedido muestra la
+      // que aceptó el cliente cuando pagó (no la de hoy).
+      const cuando = new Date(p.terminos_at || p.pagado_at || (pp && pp.pagado_at) || o.created_at || Date.now());
+      const dias = cuando < new Date('2026-12-07T06:00:00Z') ? 30 : 90;
+      const garantia = `Our ${dias}-day warranty: if the device fails, we repair it; if we can’t, we replace it or refund the customer.`;
       const txt = p.terminos_at
-        ? `Before paying, the customer checked the required box “I agree to ElectronicST’s Terms of Sale, including the 30-day warranty and return policy” (${fecha(p.terminos_at)}). Terms: ${SITIO}/terms. ${garantia}`
+        ? `Before paying, the customer checked the required box “I agree to ElectronicST’s Terms of Sale, including the ${dias}-day warranty and return policy” (${fecha(p.terminos_at)}). Terms: ${SITIO}/terms. ${garantia}`
         : `Our Terms of Sale are published at ${SITIO}/terms and linked at the bottom of every page of the website. ${garantia}`;
       // El título nunca se queda solo al final de una página.
       seccion(p.terminos_at ? 'Terms accepted at checkout' : 'Terms of sale', altoRecuadro(txt) + 6);

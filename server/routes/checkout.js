@@ -330,18 +330,18 @@ router.post('/', rateLimit, async (req, res) => {
         ...metaCapi.aMetadata(metaCapi.datosNavegador(req)),
       },
       // Protección contra reclamos: casilla obligatoria de los términos (con
-      // link) y, bajo el botón de pagar, la garantía de 30 días.
+      // link) y, bajo el botón de pagar, la garantía de 90 días.
       consent_collection: { terms_of_service: 'required' },
       custom_text: {
         terms_of_service_acceptance: {
           message: lang === 'en'
-            ? `I agree to ElectronicST's [Terms of Sale](${SITIO_PUBLICO}/terms), including the 30-day warranty and return policy.`
-            : `Acepto los [Términos de venta](${SITIO_PUBLICO}/terms) de ElectronicST, incluida la garantía de 30 días y la política de devoluciones.`,
+            ? `I agree to ElectronicST's [Terms of Sale](${SITIO_PUBLICO}/terms), including the 90-day warranty and return policy.`
+            : `Acepto los [Términos de venta](${SITIO_PUBLICO}/terms) de ElectronicST, incluida la garantía de 90 días y la política de devoluciones.`,
         },
         submit: {
           message: lang === 'en'
-            ? '30-day warranty: if the device fails, we repair it, replace it or refund you. Questions? Text (385) 461-2042.'
-            : 'Garantía de 30 días: si el equipo falla, lo reparamos, lo cambiamos o te devolvemos el dinero. ¿Dudas? Escríbenos al (385) 461-2042.',
+            ? '90-day warranty: if the device fails, we repair it, replace it or refund you. Questions? Text (385) 461-2042.'
+            : 'Garantía de 90 días: si el equipo falla, lo reparamos, lo cambiamos o te devolvemos el dinero. ¿Dudas? Escríbenos al (385) 461-2042.',
         },
       },
     };
