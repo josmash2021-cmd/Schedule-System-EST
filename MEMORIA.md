@@ -1814,6 +1814,13 @@ política de privacidad prometía "no usamos cookies de publicidad" y aprobó
   como "Envía parámetros event_name válidos" (s2s_missing_event_name, 1%,
   5 dic.) y asusta al dueño; no volver a validar así — usar
   `META_TEST_EVENT_CODE` con un evento completo.
+- **Coincidencias avanzadas automáticas (2026-12-07, decisión del dueño):**
+  prendidas en el Administrador de eventos (correo, nombre, ciudad/estado/
+  código postal, país, etc., cifrados por Meta en el navegador) PERO con
+  "Número de teléfono" APAGADO — la política promete no compartir el
+  teléfono ni el permiso de SMS. `privacy.html` lo explica (contenido.py,
+  párrafo "Píxel de Meta"). Si alguien vuelve a prender el teléfono, hay que
+  cambiar la política (y romper la promesa de SMS): no hacerlo.
 - **InitiateCheckout por el servidor (2026-12-06):** Diagnóstico pedía
   "cobertura" de la API de conversiones para InitiateCheckout. `cart.js`
   (`pixelPagar`) crea el id `ini-<base36>` y lo usa como `eventID` del píxel
