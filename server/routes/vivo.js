@@ -6,12 +6,18 @@
    GET  /x/s/vivo   (panel, solo admin) — quién está ahora, de dónde, qué
                     hace, y los números del día (models/vivo.js).
 
-   La ciudad sale de los encabezados que pone Vercel (x-vercel-ip-*); la IP
-   no se guarda. Sin Vercel delante (local, www directo) queda sin lugar. */
+   La ubicación (estado, ciudad aproximada y su punto) la pone la función de
+   Vercel api/vivo.js, que sí recibe los x-vercel-ip-* (el rewrite de
+   vercel.json no los pasa a Railway) y los manda como x-est-*. La IP solo
+   se usa para los límites de abuso y no se guarda. Si VIVO_CLAVE está en
+   Railway y en Vercel, la IP que manda la función se usa tal cual; sin la
+   clave, se combina con la de quien la manda (y hay un tope general). Una
+   ubicación falsa no hace daño (solo se muestra en el panel). */
 const express = require('express');
 const vivo = require('../models/vivo');
 const { createLimiter, getClientIp } = require('../lib/rateLimit');
 const { verifyToken, loadUser, requireRole } = require('../middleware/auth');
+const { estadoUS } = require('../lib/estadosUS');
 
 const ROBOT = /bot|crawl|spider|slurp|facebookexternalhit|meta-externalagent|headless|lighthouse|pagespeed|preview|python|curl|wget|axios|node-fetch|go-http|java\/|monitor|uptime/i;
 
@@ -19,24 +25,46 @@ const ROBOT = /bot|crawl|spider|slurp|facebookexternalhit|meta-externalagent|hea
 // llena la base ni infla los números).
 const pulsos = createLimiter({ windowMs: 60_000, max: 90 });
 const sesiones = createLimiter({ windowMs: 3_600_000, max: 40 });
+const sesionesTodas = createLimiter({ windowMs: 60_000, max: 150 });   // tope general por minuto
 const vistas = new Map(); // sid → ya visto (para contar sesiones nuevas por IP)
 setInterval(() => vistas.clear(), 3_600_000).unref();
 
 const corta = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
 const ID = /^[a-z0-9]{8,40}$/i;
 
+// ¿Viene de nuestra función de Vercel? (misma clave en los dos lados)
+function deConfianza(req) {
+  const clave = process.env.VIVO_CLAVE;
+  const dada = String(req.headers['x-est-clave'] || '');
+  if (!clave || dada.length !== clave.length) return false;
+  let d = 0;
+  for (let i = 0; i < clave.length; i += 1) d |= clave.charCodeAt(i) ^ dada.charCodeAt(i);
+  return d === 0;
+}
+
+// La ubicación viene de la función de Vercel (x-est-*) si la trae.
 function geo(req) {
+  const confia = !!req.headers['x-est-pais'];
   const h = req.headers;
   const dec = (v) => { try { return v ? decodeURIComponent(String(v)) : null; } catch (_) { return String(v); } };
-  const lat = Number(h['x-vercel-ip-latitude']);
-  const lon = Number(h['x-vercel-ip-longitude']);
-  const pais = corta(h['x-vercel-ip-country'], 4);
+  // De la función de Vercel (x-est-*) o, si algún día llega directo por
+  // Vercel, de sus propios encabezados.
+  const de = (k) => (confia ? h[`x-est-${k}`] : h[{ pais: 'x-vercel-ip-country', region: 'x-vercel-ip-country-region', ciudad: 'x-vercel-ip-city', lat: 'x-vercel-ip-latitude', lon: 'x-vercel-ip-longitude' }[k]]);
+  const pais = corta(de('pais'), 4);
+  const region = corta(dec(de('region')), 12);
+  const n = (v) => (v == null || String(v).trim() === '' ? NaN : Number(v));
+  let lat = n(de('lat'));
+  let lon = n(de('lon'));
+  if (!pais) return { pais: null, region: null, ciudad: null, lat: null, lon: null };
+  // Sin punto: el centro de su estado (así igual sale en el globo).
+  const est = estadoUS(pais, region);
+  if ((!Number.isFinite(lat) || !Number.isFinite(lon) || (lat === 0 && lon === 0)) && est) { lat = est.lat; lon = est.lon; }
   return {
     pais,
-    region: corta(dec(h['x-vercel-ip-country-region']), 12),
-    ciudad: corta(dec(h['x-vercel-ip-city']), 80),
-    lat: Number.isFinite(lat) && pais ? lat : null,
-    lon: Number.isFinite(lon) && pais ? lon : null,
+    region,
+    ciudad: corta(dec(de('ciudad')), 80),
+    lat: Number.isFinite(lat) ? lat : null,
+    lon: Number.isFinite(lon) ? lon : null,
   };
 }
 
@@ -86,12 +114,16 @@ publico.post('/', express.text({ type: '*/*', limit: '4kb' }), async (req, res) 
     const tipo = ['ver', 'sigo', 'pago', 'compra', 'salir'].includes(b.k) ? b.k : null;
     if (!ID.test(sid) || !ID.test(vid) || !tipo) return;
 
-    const ip = getClientIp(req);
+    // Por la función de Vercel, la IP real de la visita viene aparte (si no,
+    // todas compartirían la de Vercel y los límites las frenarían juntas).
+    const ipFn = corta(req.headers['x-est-ip'], 64);
+    const ip = ipFn && deConfianza(req) ? ipFn
+      : ipFn && !process.env.VIVO_CLAVE ? `${getClientIp(req)}|${ipFn}` : getClientIp(req);
     if (pulsos.tooMany(ip).limited) return;
     pulsos.fail(ip);
     if (!vistas.has(sid)) {
-      if (sesiones.tooMany(ip).limited) return;
-      sesiones.fail(ip);
+      if (sesiones.tooMany(ip).limited || sesionesTodas.tooMany('todas').limited) return;
+      sesiones.fail(ip); sesionesTodas.fail('todas');
       vistas.set(sid, 1);
     }
 

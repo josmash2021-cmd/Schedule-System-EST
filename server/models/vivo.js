@@ -9,6 +9,7 @@
    "Ahora mismo" = sesiones con un pulso en los últimos 2 minutos que no se
    fueron. Las del día se cuentan por su fecha de inicio en hora de Chicago. */
 const { pool } = require('../db');
+const { estadoUS } = require('../lib/estadosUS');
 
 const VENTANA_S = 120;   // sin pulso en 2 min = ya no está
 const SALIDA_S = 8;      // "salir" + nada en 8 s = se fue (si abre otra página, sigue)
@@ -64,9 +65,14 @@ async function registrar(ev) {
   }
 }
 
+// Lugar de una visita: país, estado (con su nombre en español si es de
+// EE. UU.), ciudad aproximada y su punto en el globo.
 function lugarDe(r) {
   if (!r.ciudad && !r.region && !r.pais) return null;
-  return { ciudad: r.ciudad || null, region: r.region || null, pais: r.pais || null, lat: num(r.lat), lon: num(r.lon) };
+  const est = estadoUS(r.pais, r.region);
+  let lat = num(r.lat); let lon = num(r.lon);
+  if ((lat == null || lon == null) && est) { lat = est.lat; lon = est.lon; }
+  return { ciudad: r.ciudad || null, region: r.region || null, estado: est ? est.nombre : null, pais: r.pais || null, lat, lon };
 }
 
 // Todo lo de la página "En vivo" en una sola respuesta.
@@ -93,17 +99,19 @@ async function resumen() {
     `SELECT EXTRACT(HOUR FROM started_at AT TIME ZONE 'America/Chicago')::int AS h, COUNT(*)::int AS n
        FROM site_sessions WHERE dia = ${HOY_SQL} GROUP BY 1`
   );
+  // Por ESTADO (en EE. UU.) o por país: la ciudad de la IP es aproximada.
   const lugaresQ = pool.query(
-    `SELECT ciudad, region, pais, COUNT(*)::int AS n
+    `SELECT pais, CASE WHEN pais IN ('US', 'PR') THEN region END AS region,
+            NULL::text AS ciudad, AVG(lat) AS lat, AVG(lon) AS lon, COUNT(*)::int AS n
        FROM site_sessions WHERE dia = ${HOY_SQL}
-      GROUP BY ciudad, region, pais ORDER BY n DESC, ciudad NULLS LAST LIMIT 8`
+      GROUP BY 1, 2 ORDER BY n DESC, pais NULLS LAST LIMIT 8`
   );
   const fuentesQ = pool.query(
     `SELECT COALESCE(fuente, 'Directo') AS fuente, COUNT(*)::int AS n
        FROM site_sessions WHERE dia = ${HOY_SQL} GROUP BY 1 ORDER BY n DESC LIMIT 8`
   );
   const aparatosQ = pool.query(
-    `SELECT COALESCE(aparato, 'pc') AS aparato, COUNT(*)::int AS n
+    `SELECT COALESCE(aparato, 'pc') AS aparato, COUNT(DISTINCT vid)::int AS n
        FROM site_sessions WHERE dia = ${HOY_SQL} GROUP BY 1`
   );
   const paginasQ = pool.query(

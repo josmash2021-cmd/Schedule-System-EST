@@ -455,7 +455,9 @@ cambies estructura, flujos o convenciones.
   su ciudad; venta nueva = cámara que encuadra tienda y ciudad + cometa que
   suelta chispas y estalla en polvo dorado + tarjetas que brillan con dígitos
   que ruedan;
-  `GET /x/s/vivo` cada 5 s — ver MEMORIA.md §27),
+  `GET /x/s/vivo` cada 5 s — ver MEMORIA.md §27; la ubicación es por
+  ESTADO (la pone la función de Vercel `api/vivo.js`); puntitos del globo
+  con WebGL),
   `Login.jsx`, `WorkerHome.jsx`/`WorkerApp.jsx` (app móvil del trabajador).
 - Componentes: `admin-app/src/components/` (`Layout.jsx`, `FormPage.jsx`,
   `BarChart.jsx` compartido, `RepairDetail.jsx`, `InventoryDetail.jsx`,
@@ -573,7 +575,12 @@ cambies estructura, flujos o convenciones.
   `auth.js` (login viejo, sin frontend), `vivo.js` (`POST /api/vivo`: pulso
   de `assets/vivo.js` como text/plain, responde 204 siempre; ciudad de los
   encabezados `x-vercel-ip-*`, sin IP; filtra robots y limita por IP; el mismo
-  archivo exporta el router del panel `GET /x/s/vivo`, solo admin; modelo
+  archivo exporta el router del panel `GET /x/s/vivo`, solo admin; la
+  ubicación la agrega la **función de Vercel `api/vivo.js`** — el rewrite de
+  `/api/*` a Railway NO pasa los `x-vercel-ip-*` — y la manda como `x-est-*`
+  (estado, ciudad aprox., lat/lon; nombres y centros de estados en
+  `server/lib/estadosUS.js`; clave opcional `VIVO_CLAVE` en ambos lados para
+  confiar en la IP); modelo
   `server/models/vivo.js`, tablas `site_sessions` + `site_views`, se borran a
   los 90 días).
 - **Correos transaccionales:** `server/lib/email.js`. Único proveedor:

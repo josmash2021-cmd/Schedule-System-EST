@@ -21,13 +21,15 @@ const usd2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD'
 let paisES = null;
 try { paisES = new Intl.DisplayNames(['es'], { type: 'region' }); } catch (_) { /* navegador viejo */ }
 
-// "Hoover, AL" en EE. UU.; "Guadalajara, México" fuera.
+// En EE. UU. el ESTADO ("Alabama"): la ciudad que da la IP es aproximada,
+// el estado casi nunca falla. Fuera, el país ("México").
 export function lugarTxt(l) {
   if (!l || (!l.ciudad && !l.region && !l.pais)) return 'Ubicación desconocida';
-  if (l.pais === 'US') return [l.ciudad, l.region].filter(Boolean).join(', ') || 'Estados Unidos';
-  const pais = l.pais ? (paisES?.of(l.pais) || l.pais) : '';
-  return [l.ciudad, pais].filter(Boolean).join(', ');
+  if (l.pais === 'US' || l.pais === 'PR') return l.estado || l.region || 'Estados Unidos';
+  return l.pais ? (paisES?.of(l.pais) || l.pais) : 'Ubicación desconocida';
 }
+// Ciudad aproximada (solo de apoyo: "cerca de Birmingham").
+const cercaDe = (l) => (l && l.ciudad ? `cerca de ${l.ciudad}` : '');
 
 // Nombre corto de cada página (las de equipo usan su título).
 const PAGINAS = {
@@ -47,7 +49,9 @@ const hace = (v) => {
   const m = Math.round(s / 60);
   return m < 60 ? `lleva ${m} min` : `lleva ${Math.floor(m / 60)} h ${m % 60} min`;
 };
-const hora = (v) => new Intl.DateTimeFormat('es-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }).format(new Date(v));
+const HORA_ES = new Intl.DateTimeFormat('es-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' });
+const HORA_CHI = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' });
+const hora = (v) => HORA_ES.format(new Date(v));
 const semilla = (id) => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 997; return (h / 997) * 2.2; };
 
 function Ico({ children }) {
@@ -67,24 +71,30 @@ const I = {
 };
 
 // Número que cuenta suave hasta su valor nuevo (nunca cambia de golpe).
-function Num({ v, fmt = (n) => Math.round(n).toLocaleString('en-US') }) {
-  const [vista, setVista] = useState(v);
+// Rápido: un solo formateador para todos, y la pantalla solo se toca cuando
+// cambia el número que se ve (antes se redibujaba 60 veces por segundo).
+const entero = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const fmtEntero = (n) => entero.format(Math.round(n));
+function Num({ v, fmt = fmtEntero }) {
+  const [vista, setVista] = useState(() => fmt(v));
   const desde = useRef(v);
   useEffect(() => {
     const a = desde.current; const b = v;
     if (a === b) return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { desde.current = b; setVista(b); return undefined; }
-    const t0 = performance.now(); let raf = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { desde.current = b; setVista(fmt(b)); return undefined; }
+    const t0 = performance.now(); let raf = 0; let ultimo = null;
     const paso = (t) => {
-      const k = Math.min(1, (t - t0) / 700); const e = 1 - Math.pow(1 - k, 3);
+      const k = Math.min(1, (t - t0) / 650); const e = 1 - Math.pow(1 - k, 3);
       const x = a + (b - a) * e;
-      desde.current = x; setVista(x);
+      desde.current = x;
+      const txt = fmt(x);
+      if (txt !== ultimo) { ultimo = txt; setVista(txt); }
       if (k < 1) raf = requestAnimationFrame(paso);
     };
     raf = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(raf);
-  }, [v]);
-  return <>{fmt(vista)}</>;
+  }, [v]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <>{vista}</>;
 }
 
 // Odómetro: cada dígito es una columna 0–9 que rueda hasta su número (los
@@ -208,16 +218,18 @@ function Barras({ filas, vacio }) {
   );
 }
 
-// Dos partes de un total (nuevos / recurrentes, teléfono / computadora).
-function Partes({ a, b }) {
+// Una pregunta sobre las personas de hoy, contestada en dos partes con su
+// barra ("¿Primera vez?": 27 por primera vez · 12 ya habían entrado).
+function Partes({ q, a, b }) {
   const tot = a.n + b.n;
   const pa = tot ? (a.n / tot) * 100 : 50;
   return (
     <div className="viv-partes">
-      <div className="viv-partes-bar" aria-hidden="true"><i style={{ width: `${pa}%` }} /></div>
+      <div className="viv-partes-q">{q}</div>
+      <div className="viv-partes-bar" aria-hidden="true"><i style={{ transform: `scaleX(${pa / 100})` }} /></div>
       <div className="viv-partes-txt">
-        <span><i className="viv-p-a" />{a.txt} <b><Num v={a.n} /></b>{tot > 0 && <em>{Math.round(pa)}%</em>}</span>
-        <span><i className="viv-p-b" />{b.txt} <b><Num v={b.n} /></b>{tot > 0 && <em>{100 - Math.round(pa)}%</em>}</span>
+        <span><i className="viv-p-a" /><b><Num v={a.n} /></b> {a.txt}</span>
+        <span><b><Num v={b.n} /></b> {b.txt}<i className="viv-p-b" /></span>
       </div>
     </div>
   );
@@ -233,7 +245,9 @@ function estadoDe(v) {
 
 // Tu tienda en el globo (3659 Lorna Rd, Hoover): de aquí salen los arcos.
 const TIENDA = { lat: 33.3994, lon: -86.7997, detalle: '3659 Lorna Rd, Hoover, AL' };
-const grupoId = (l) => `v${l.lat.toFixed(1)},${l.lon.toFixed(1)}`;
+// Un punto por ESTADO (EE. UU.) o por país; si no, por su punto.
+const grupoId = (l) => ((l.pais === 'US' || l.pais === 'PR') && l.region ? `e-${l.pais}-${l.region}`
+  : l.pais && l.pais !== 'US' ? `p-${l.pais}` : `v${l.lat.toFixed(1)},${l.lon.toFixed(1)}`);
 
 // Avisos en vivo sobre el globo: entran deslizándose y se van solos.
 function Avisos({ lista }) {
@@ -368,7 +382,7 @@ export default function EnVivo() {
 
   const ahora = useMemo(() => d?.ahora || [], [d]);
   const hoy = d?.hoy;
-  const horaAct = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+  const horaAct = Number(HORA_CHI.format(new Date()));
 
   // Marcas del globo: visitantes agrupados por ciudad + compras de hoy.
   const marcas = useMemo(() => {
@@ -377,13 +391,14 @@ export default function EnVivo() {
       const l = v.lugar;
       if (!l || !Number.isFinite(l.lat) || !Number.isFinite(l.lon)) continue;
       const k = grupoId(l);
-      const g = grupos.get(k) || { id: k, tipo: 'visita', lat: l.lat, lon: l.lon, n: 0, lugar: l, quien: [] };
-      g.n += 1; g.quien.push(v); grupos.set(k, g);
+      const g = grupos.get(k) || { id: k, tipo: 'visita', n: 0, lugar: l, quien: [], sLat: 0, sLon: 0 };
+      g.n += 1; g.quien.push(v); g.sLat += l.lat; g.sLon += l.lon; grupos.set(k, g);
     }
-    const vis = [...grupos.values()].map((g) => ({
-      ...g, semilla: semilla(g.id),
+    // El punto del estado = el promedio de donde están sus visitas.
+    const vis = [...grupos.values()].map(({ sLat, sLon, ...g }) => ({
+      ...g, lat: sLat / g.n, lon: sLon / g.n, semilla: semilla(g.id),
       titulo: `${lugarTxt(g.lugar)} · ${g.n === 1 ? '1 persona' : `${g.n} personas`}`,
-      detalle: g.quien.slice(0, 3).map((v) => `${paginaTxt(v.pagina)} — ${estadoDe(v).txt}`).join('\n'),
+      detalle: g.quien.slice(0, 3).map((v) => `${paginaTxt(v.pagina)} — ${estadoDe(v).txt}${cercaDe(v.lugar) ? ` (${cercaDe(v.lugar)})` : ''}`).join('\n'),
     }));
     const com = (hoy?.compras || []).filter((c) => c.lugar && Number.isFinite(c.lugar.lat)).map((c) => ({
       id: 'c' + c.id, tipo: 'compra', lat: c.lugar.lat, lon: c.lugar.lon, n: 1, semilla: semilla(c.id),
@@ -447,7 +462,7 @@ export default function EnVivo() {
         </div>
 
         <div className="viv-mapa">
-          <Globo marcas={marcas} centro={centro} tienda={TIENDA} foco={foco} resaltado={resaltado} margenIzq={margenIzq} />
+          <Globo marcas={marcas} centro={centro} tienda={TIENDA} foco={foco} resaltado={resaltado} margenIzq={margenIzq} listo={d != null} />
           <Avisos lista={avisos} />
         </div>
 
@@ -495,7 +510,7 @@ export default function EnVivo() {
                             <span className="viv-q-pag"><span key={paginaTxt(v.pagina)} className="viv-cambia">{paginaTxt(v.pagina)}</span></span>
                             <span className={'viv-est ' + e.cls}><span key={e.txt} className="viv-cambia">{e.txt}</span></span>
                           </span>
-                          <span className="viv-q-3">{[v.sistema, v.fuente !== 'Directo' ? `llegó por ${v.fuente}` : 'entró directo', v.nuevo ? 'primera vez' : 'ya había venido'].filter(Boolean).join(' · ')}</span>
+                          <span className="viv-q-3">{[cercaDe(v.lugar), v.sistema, v.fuente !== 'Directo' ? `llegó por ${v.fuente}` : 'entró directo', v.nuevo ? 'primera vez' : 'ya había venido'].filter(Boolean).join(' · ')}</span>
                         </span>
                       </button>
                     </div>
@@ -508,7 +523,7 @@ export default function EnVivo() {
           <section className="card viv-card viv-c-embudo">
             <h3>Cómo compran hoy</h3>
             {embudo ? (
-              <div className="viv-embudo">
+              <div className="viv-embudo viv-aparece">
                 {embudo.map((p, i) => {
                   const base = embudo[0].n || 1;
                   const pct = embudo[0].n ? Math.round((p.n / base) * 100) : 0;
@@ -526,7 +541,7 @@ export default function EnVivo() {
           </section>
 
           <section className="card viv-card viv-c-lugares">
-            <h3>Sesiones por ubicación</h3>
+            <h3>Visitas por estado</h3>
             <Barras vacio="Todavía sin visitas hoy."
               filas={(hoy?.lugares || []).map((l) => ({ id: lugarTxt(l.lugar), txt: lugarTxt(l.lugar), n: l.n }))} />
           </section>
@@ -538,11 +553,17 @@ export default function EnVivo() {
           </section>
 
           <section className="card viv-card viv-c-visit">
-            <h3>Visitantes de hoy</h3>
+            <h3>Quiénes entraron hoy</h3>
             {hoy ? (
-              <div className="viv-dos">
-                <Partes a={{ txt: 'Nuevos', n: hoy.nuevos }} b={{ txt: 'Ya habían venido', n: hoy.recurrentes }} />
-                <Partes a={{ txt: 'Teléfono', n: aparatoN('movil') }} b={{ txt: 'Computadora', n: aparatoN('pc') }} />
+              <div className="viv-dos viv-aparece">
+                <p className="viv-dos-lead">
+                  <b><Num v={hoy.visitantes} /></b> {hoy.visitantes === 1 ? 'persona entró' : 'personas distintas entraron'} a tu página hoy
+                  {hoy.sesiones > hoy.visitantes ? <span> (en {hoy.sesiones} visitas: algunas volvieron más de una vez)</span> : null}.
+                </p>
+                <Partes q="¿Es la primera vez que entran?"
+                  a={{ txt: 'por primera vez', n: hoy.nuevos }} b={{ txt: 'ya habían entrado antes', n: hoy.recurrentes }} />
+                <Partes q="¿Desde qué aparato?"
+                  a={{ txt: 'desde el teléfono o tableta', n: aparatoN('movil') }} b={{ txt: 'desde la computadora', n: aparatoN('pc') }} />
               </div>
             ) : <Sk w="100%" h={60} />}
           </section>
@@ -553,7 +574,7 @@ export default function EnVivo() {
               filas={(hoy?.paginas || []).map((p) => ({ id: p.path, txt: paginaTxt(p), n: p.n }))} />
           </section>
 
-          <p className="viv-nota">Sin datos personales: solo la ciudad aproximada, el aparato y lo que hace en la página. Tus propias visitas no cuentan desde el navegador donde abres este panel.</p>
+          <p className="viv-nota">Sin datos personales: solo el estado (y la ciudad aproximada), el aparato y lo que hace en la página. Tus propias visitas no cuentan desde el navegador donde abres este panel.</p>
         </div>
       </div>
     </div>

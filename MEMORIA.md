@@ -1968,6 +1968,36 @@ entre 3 estilos de muestra, eligió el **A "inmersivo oscuro"**.
 - **Privacidad:** `privacy.html` (vía `contenido.py`, fecha propia 6 dic.)
   explica las "Estadísticas de visitas (nuestras)" y el número al azar.
 
+- **2026-12-07 — Ubicación por estado + carga fluida** (dueño: "salía
+  Ubicación desconocida", "se ve lento al cargar/al llegar una visita", "no
+  entiendo Visitantes de hoy"):
+  - El rewrite `/api/*` de vercel.json a Railway NO pasa los encabezados
+    `x-vercel-ip-*` → todo salía sin lugar. Ahora `POST /api/vivo` lo atiende
+    la **función de Vercel `api/vivo.js`** (las funciones ganan al rewrite),
+    que lee estado/ciudad/lat/lon y los reenvía a Railway como `x-est-*` (+
+    `x-est-ip`). En www (Railway directo) `assets/vivo.js` manda el pulso al
+    dominio principal. Lugar = ESTADO en español (`server/lib/estadosUS.js`,
+    también su centro si no hay punto); la ciudad solo como "cerca de…".
+    "Visitas por estado" agrupa por país+estado; los puntos del globo, un
+    punto por estado en el promedio de sus visitas.
+  - `VIVO_CLAVE` (opcional, en Railway Y en Vercel): con ella el servidor
+    usa la IP que manda la función para los límites; sin ella combina IPs y
+    hay un tope general de 150 sesiones nuevas/min. A mí el clasificador no
+    me dejó ponerla (configuración de producción): la pone el dueño.
+  - Fluidez (medida en el Chrome del dueño, 1620×945 a 2×, con
+    `.visual-test/vivo-servidor.cjs` — OJO: las rutas de API son `/x/s/`,
+    no `/x/s`, o sirve JSON en vez de la página): antes carga 48 c/s con
+    tirones de 100 ms y visita 46; ahora 57/60/58/56. Causas: el globo
+    giraba mientras la página se armaba (ahora espera `listo` + 4 cuadros
+    parejos), los puntitos en 2D costaban ~30 ms por cuadro a 2× (ahora
+    WebGL), la esfera y 4 lienzos de sellos se recreaban en cada cuadro del
+    zoom de entrada, `Num` formateaba con toLocaleString 60 veces/s
+    (ahora un Intl compartido y solo cuando cambia el número), y el
+    ResizeObserver forzaba layout con getBoundingClientRect.
+  - "Visitantes de hoy" → "Quiénes entraron hoy": "N personas distintas
+    entraron…" y dos preguntas con barra (¿primera vez? / ¿qué aparato?);
+    los aparatos ahora cuentan personas (antes visitas, no cuadraban).
+
 ## 28. Garantía de 90 días — 2026-12-07
 
 El dueño subió la garantía de **30 a 90 días** "en la página y todo donde

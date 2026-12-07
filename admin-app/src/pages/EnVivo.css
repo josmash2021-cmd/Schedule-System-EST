@@ -42,7 +42,7 @@
   grid-column: 1 / -1; grid-row: 1 / -1; position: sticky; top: 65px; z-index: 0;
   height: calc(100vh - 65px); min-height: 560px; overflow: hidden;
 }
-.viv-head { grid-column: 1; grid-row: 1; z-index: 1; padding: 22px 0 16px 28px; }
+.viv-head { grid-column: 1; grid-row: 1; z-index: 1; padding: 22px 0 16px 28px; animation: fadeUp 0.6s var(--ease) backwards; }
 .viv-col { grid-column: 1; grid-row: 2; z-index: 1; padding: 0 0 28px 28px; display: grid; gap: 14px; min-width: 0; }
 
 /* ---------- Globo ---------- */
@@ -132,7 +132,8 @@
   -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
 }
-.viv-odo-col { display: flex; flex-direction: column; transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform; }
+.viv-odo { animation: vivAparece 0.5s var(--ease) both; }
+.viv-odo-col { display: flex; flex-direction: column; transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform; }
 .viv-odo-col span { display: block; height: 1.15em; line-height: 1.15em; text-align: center; }
 .viv-odo-s { display: inline-block; line-height: 1.15em; }
 
@@ -156,7 +157,21 @@
 @keyframes vivSk { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* ---------- Tarjetas ---------- */
-.viv-card { padding: 18px 20px; }
+/* Entrada ordenada (dueño 2026-12-07: "que cargue fluido, estructurado, nada
+   de golpe"): la cabeza, las 4 tarjetas de número y luego cada tarjeta de
+   abajo suben una tras otra; lo que reemplaza al brillo de carga aparece
+   con fundido (.viv-aparece). Solo opacity/transform: no traba el globo. */
+.viv-card { padding: 18px 20px; animation: fadeUp 0.6s var(--ease) backwards; }
+.viv-col > .viv-card:nth-child(2) { animation-delay: 0.22s; }
+.viv-col > .viv-card:nth-child(3) { animation-delay: 0.29s; }
+.viv-col > .viv-card:nth-child(4) { animation-delay: 0.36s; }
+.viv-col > .viv-card:nth-child(5) { animation-delay: 0.43s; }
+.viv-col > .viv-card:nth-child(6) { animation-delay: 0.5s; }
+.viv-col > .viv-card:nth-child(7) { animation-delay: 0.57s; }
+.viv-nota { animation: fadeUp 0.6s var(--ease) 0.62s backwards; }
+.viv-aparece { animation: vivAparece 0.55s var(--ease) both; }
+@keyframes vivAparece { from { opacity: 0; transform: translateY(6px); } }
+.viv-g-btns, .viv-g-zoom, .viv-g-ley { animation: vivAparece 0.7s var(--ease) 0.5s both; }
 .viv-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 10px; color: #fff; }
 .viv-vacio { margin: 4px 0 2px; font-size: 13.5px; color: #8e8e98; }
 .viv-nota { margin: 2px 4px 8px; font-size: 12px; color: #8e8e98; line-height: 1.5; }
@@ -226,11 +241,17 @@
 }
 
 /* Dos partes de un total */
-.viv-dos { display: grid; gap: 16px; }
+.viv-dos { display: grid; gap: 18px; }
+.viv-dos-lead { margin: 0; font-size: 13.5px; line-height: 1.5; color: #c9c9cf; }
+.viv-dos-lead b { font-weight: 500; color: #fff; font-size: 15px; font-variant-numeric: tabular-nums; }
+.viv-dos-lead span { color: #8e8e98; }
+.viv-partes-q { font-size: 12.5px; color: #8e8e98; margin-bottom: 8px; }
 .viv-partes-bar { height: 8px; border-radius: 99px; background: var(--oro); overflow: hidden; }
-.viv-partes-bar i { display: block; height: 100%; background: #fff; border-radius: 99px 0 0 99px; transition: width 0.6s var(--ease); }
+/* La parte blanca crece con transform (la tarjeta gráfica la mueve sola). */
+.viv-partes-bar i { display: block; width: 100%; height: 100%; background: #fff; transform-origin: left; transition: transform 0.6s var(--ease); }
 .viv-partes-txt { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: #c9c9cf; }
 .viv-partes-txt span { display: inline-flex; align-items: center; gap: 6px; }
+.viv-partes-txt span:last-child { text-align: right; }
 .viv-partes-txt b { font-weight: 500; color: #fff; }
 .viv-partes-txt em { font-style: normal; color: #8e8e98; font-size: 12px; }
 .viv-partes-txt i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
@@ -304,7 +325,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .viv-latido::after, .viv-sk, .viv-aviso.compra::after, .viv-cambia { animation: none; }
+  .viv-latido::after, .viv-sk, .viv-aviso.compra::after, .viv-cambia, .viv-aparece, .viv-odo, .viv-head, .viv-card, .viv-nota, .viv-g-btns, .viv-g-zoom, .viv-g-ley { animation: none; }
   .viv-odo-col { transition: none; }
   .viv-fila, .viv-aviso-f, .viv-kpi, .viv-bar i, .viv-partes-bar i, .viv-paso-bar i { transition: none; animation: none; }
 }

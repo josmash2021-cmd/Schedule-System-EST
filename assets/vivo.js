@@ -18,7 +18,9 @@
     if (/^\/x(\/|$)/.test(location.pathname)) return;
     if (navigator.webdriver) return;
 
-    var URL_PULSO = '/api/vivo';
+    // En www (lo sirve Railway directo) el pulso va al dominio principal, que
+    // pasa por la función de Vercel que agrega el estado de la visita.
+    var URL_PULSO = /^www\./i.test(location.hostname) ? 'https://electronicservicetechnology.com/api/vivo' : '/api/vivo';
     var SESION_MIN = 30;
     var CADA_MS = 30000;
     var ls;

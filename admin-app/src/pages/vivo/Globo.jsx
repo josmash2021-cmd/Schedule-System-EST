@@ -22,11 +22,18 @@ import { PASO, LAT_MAX, FILAS, BITS } from './tierra.js';
    - `foco` lo hace volar a una ciudad y `resaltado` ilumina una marca.
    - margenIzq: pixeles tapados por tarjetas a la izquierda; el globo se
      centra en lo que queda libre.
-   - Rendimiento: la esfera y los puntitos van en una CAPA aparte que solo se
-     repinta si el globo se movió (¼ de pixel) — mientras la cámara se mueve,
-     a resolución 1; lo animado se pinta encima en cada cuadro. Si la compu
-     no alcanza ~45 cuadros/s, entra solo el "modo liviano" (sin vaivén ni
-     vuelo de cámara, menos chispas).
+   - Rendimiento: los puntitos se dibujan con WebGL (crearPuntosGL: la
+     tarjeta gráfica gira los 6,000 en una pasada, nítidos y a 60 cuadros/s;
+     si no hay WebGL, en 2D en la capa quieta, que solo se repinta si el
+     globo se movió). La esfera y el halo van en esa capa aparte (solo se
+     rehacen si cambia el tamaño); lo animado se pinta encima en cada
+     cuadro. Medido en la laptop del dueño (2026-12-07): carga 57, quieto
+     60, visita 58 y venta 56 cuadros/s (antes 48/60/46). Si la compu no alcanza ~45 cuadros/s, entra solo el "modo
+     liviano" (sin vaivén ni vuelo de cámara, menos chispas).
+   - Entrada (2026-12-07, "que cargue fluido, nada de golpe"): el globo no
+     arranca mientras la página se está armando (`listo` = ya llegaron los
+     datos) y espera unos cuadros parejos; así el giro de entrada no brinca
+     por los trabajos pesados del inicio.
    - Con prefers-reduced-motion: sin giro de entrada, latido, vaivén, cámara,
      cometas ni chispas (las ventas nuevas solo aparecen). */
 
@@ -71,21 +78,101 @@ function malla() {
   return MALLA;
 }
 
-// Sellos de puntitos: un circulito ya pintado por tono; dibujar 3,000
-// imágenes chiquitas es mucho más ligero que 3,000 círculos cada cuadro.
-function sello(color, rPx) {
-  const lado = Math.ceil(rPx * 2 + 2);
-  const c = document.createElement('canvas'); c.width = lado; c.height = lado;
-  const x = c.getContext('2d'); x.fillStyle = color;
-  x.beginPath(); x.arc(lado / 2, lado / 2, rPx, 0, Math.PI * 2); x.fill();
-  return c;
+// Puntitos de tierra con la tarjeta gráfica (WebGL): los ~6,000 puntos se
+// giran en la propia tarjeta y se dibujan en una sola pasada, nítidos a la
+// resolución de la pantalla y a 60 cuadros/s aunque el globo se mueva sin
+// parar (en 2D costaba ~30 ms por cuadro en una laptop). Mismos 4 tonos y
+// tamaños que la versión 2D, que queda de respaldo si no hay WebGL.
+const TONOS_GL = [[150, 150, 160, 0.26], [165, 165, 175, 0.42], [182, 182, 192, 0.6], [200, 200, 208, 0.8]];
+function crearPuntosGL(cv, M) {
+  let gl = null;
+  try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }); } catch (_) { gl = null; }
+  if (!gl) return null;
+  const tono = (k) => `vec4(${TONOS_GL[k].slice(0, 3).map((c) => (c / 255).toFixed(4)).join(',')},${TONOS_GL[k][3].toFixed(2)})`;
+  const vs = `
+    attribute vec3 p;
+    uniform vec4 rot;      // sin/cos de la longitud y de la latitud del centro
+    uniform vec2 centro;   // centro del globo (pixeles del lienzo)
+    uniform vec2 tam;      // tamaño del lienzo
+    uniform float R;       // radio (pixeles)
+    uniform float rp;      // radio base del puntito (pixeles)
+    varying vec4 col;
+    varying float rad;
+    varying float lado;
+    void main() {
+      float dx = p.x * rot.y + p.y * rot.x;
+      float z = rot.z * p.z + rot.w * dx;
+      float xr = -p.x * rot.x + p.y * rot.y;
+      float yr = rot.w * p.z - rot.z * dx;
+      vec2 px = centro + R * vec2(xr, -yr);
+      vec2 clip = (px / tam) * 2.0 - 1.0;
+      float b = z > 0.75 ? 0.875 : z > 0.5 ? 0.625 : z > 0.25 ? 0.375 : 0.125;
+      col = z > 0.75 ? ${tono(3)} : z > 0.5 ? ${tono(2)} : z > 0.25 ? ${tono(1)} : ${tono(0)};
+      rad = rp * (0.55 + 0.45 * b);
+      lado = 2.0 * rad + 2.0;
+      gl_PointSize = z > 0.02 ? lado : 0.0;
+      gl_Position = z > 0.02 ? vec4(clip.x, -clip.y, 0.0, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+    }`;
+  const fs = `
+    precision mediump float;
+    varying vec4 col;
+    varying float rad;
+    varying float lado;
+    void main() {
+      float d = length(gl_PointCoord - 0.5) * lado;
+      float a = clamp(rad - d + 0.5, 0.0, 1.0) * col.a;
+      if (a <= 0.0) discard;
+      gl_FragColor = vec4(col.rgb * a, a);
+    }`;
+  try {
+    const sh = (t, src) => {
+      const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x);
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) || 'shader');
+      return x;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    const datos = new Float32Array(M.n * 3);
+    for (let i = 0; i < M.n; i += 1) { datos[i * 3] = M.X[i]; datos[i * 3 + 1] = M.Y[i]; datos[i * 3 + 2] = M.Z[i]; }
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, datos, gl.STATIC_DRAW);
+    const aP = gl.getAttribLocation(prog, 'p');
+    const u = (n) => gl.getUniformLocation(prog, n);
+    const U = { rot: u('rot'), centro: u('centro'), tam: u('tam'), R: u('R'), rp: u('rp') };
+    return {
+      llave: '',
+      perdido: false,
+      dibujar(o) {
+        const W = Math.round(o.w * o.dpr); const H = Math.round(o.h * o.dpr);
+        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+        gl.viewport(0, 0, W, H);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.uniform4f(U.rot, o.sl0, o.cl0, o.sp0, o.cp0);
+        gl.uniform2f(U.centro, o.cx * o.dpr, o.cy * o.dpr);
+        gl.uniform2f(U.tam, W, H);
+        gl.uniform1f(U.R, o.R * o.dpr);
+        gl.uniform1f(U.rp, o.rPunto * o.dpr);
+        gl.drawArrays(gl.POINTS, 0, M.n);
+      },
+    };
+  } catch (_) { return null; }
 }
 
 // Esfera y halo pintados una vez en otro lienzo; solo se rehacen si cambia
 // el tamaño (al acercar/alejar), no en cada cuadro.
 function pintarFondo(c, w, h, dpr, cx, cy, R) {
-  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  // Cambiar width/height crea el lienzo de nuevo (caro): solo si cambió.
+  const W = Math.round(w * dpr); const H = Math.round(h * dpr);
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   const ctx = c.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, W, H);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.24);
   halo.addColorStop(0, T.halo[0]); halo.addColorStop(0.35, T.halo[1]); halo.addColorStop(1, T.halo[2]);
@@ -137,10 +224,11 @@ function puntosArco(a, b, n = 72) {
   return out;
 }
 
-export default function Globo({ marcas = [], centro = null, tienda = null, foco = null, resaltado = null, margenIzq = 0 }) {
+export default function Globo({ marcas = [], centro = null, tienda = null, foco = null, resaltado = null, margenIzq = 0, listo = true }) {
   const caja = useRef(null);
   const lienzo = useRef(null);
-  const lienzoFondo = useRef(null);   // capa quieta (esfera + puntitos) debajo del lienzo animado
+  const lienzoFondo = useRef(null);   // capa quieta (esfera + halo; y los puntitos si no hay WebGL)
+  const lienzoPuntos = useRef(null);  // puntitos de tierra con WebGL
   const st = useRef(null);
   const [tip, setTip] = useState(null);
   const [lleno, setLleno] = useState(false);
@@ -164,14 +252,15 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
       tocado: ahora,         // última vez que alguien lo movió
       reposo: null,          // { lon, t } desde cuándo se mece
       w: 0, h: 0, dpr: 1,
-      sinMov, margenIzq, tienda, resaltado, cargo: false,
+      sinMov, margenIzq, tienda, resaltado, listo, cargo: false,
+      arranco: false, parejos: 0,   // la entrada espera a que la página esté lista y los cuadros vayan parejos
       // Modo liviano automático: si la compu no alcanza ~45 cuadros/s, se
       // quitan el vaivén y el vuelo de cámara al vender y salen menos
       // chispas. Así nunca se traba (se decide solo, una vez por visita).
       prom: 16.7, lentoDesde: 0, liviano: false,
     };
   }
-  Object.assign(st.current, { margenIzq, tienda, resaltado });
+  Object.assign(st.current, { margenIzq, tienda, resaltado, listo });
 
   // Venta nueva: la cámara encuadra tienda y ciudad juntas, un poco más
   // cerca, y después vuelve a donde estaba (si nadie la tocó).
@@ -232,14 +321,17 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
   // Tamaño del lienzo (nítido en pantallas retina).
   useEffect(() => {
     const el = caja.current; const cv = lienzo.current;
-    const ajustar = () => {
-      const r = el.getBoundingClientRect();
+    // El tamaño llega en el aviso del ResizeObserver (no se le pregunta a la
+    // página: eso la obligaba a recalcular todo en plena carga).
+    const ajustar = (ents) => {
+      const r = ents[0].contentRect;
+      if (!r.width || !r.height) return;
       // Máximo 1.5: los puntitos se ven igual de nítidos y se dibuja la mitad que a 2.
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      if (r.width === st.current.w && r.height === st.current.h && dpr === st.current.dpr) return;
       Object.assign(st.current, { w: r.width, h: r.height, dpr });
       cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
     };
-    ajustar();
     const ro = new ResizeObserver(ajustar);
     ro.observe(el);
     return () => ro.disconnect();
@@ -260,7 +352,15 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
     const fondo = { lienzo: document.createElement('canvas'), llave: '' };
     const sellos = { llave: '', lista: [] };
     const capa = { lienzo: lienzoFondo.current, ctx: lienzoFondo.current.getContext('2d'), llave: '', rot: null };
-    const chispaOro = selloChispa('232,196,112'); const chispaBlanca = selloChispa('255,248,230');
+    // Puntitos con WebGL (si se pierde el contexto, vuelve a la versión 2D).
+    const cvP = lienzoPuntos.current;
+    let pgl = crearPuntosGL(cvP, M);
+    const perdido = (e) => { e.preventDefault(); pgl = null; capa.llave = ''; cvP.style.display = 'none'; };
+    cvP.addEventListener('webglcontextlost', perdido);
+    if (!pgl) cvP.style.display = 'none';
+    const opacidad = (v) => { capa.lienzo.style.opacity = v; if (pgl) cvP.style.opacity = v; };
+    // Los sellos de las chispas se pintan la primera vez que salen (no en la carga).
+    let chispaOro = null; let chispaBlanca = null;
     let raf = 0;
     let ultimo = performance.now();
 
@@ -271,6 +371,17 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
       const dtReal = ahora - ultimo;
       const dt = Math.min(64, dtReal); ultimo = ahora;
       if (!s.w || !s.h) return;
+      // La entrada espera: datos listos y 4 cuadros seguidos parejos (sin
+      // trabajos pesados de por medio). Entonces arranca el reloj del giro.
+      if (!s.arranco) {
+        s.parejos = s.listo && dtReal < 28 ? s.parejos + 1 : 0;
+        if (s.parejos < 4 && !(s.sinMov && s.listo)) {
+          if (capa.op !== 0) { opacidad('0'); capa.op = 0; }
+          return;
+        }
+        s.arranco = true; s.t0 = ahora; s.tocado = ahora;
+        if (s.meta) s.meta.t0 = ahora + 60;
+      }
       // ¿Alcanza la compu? Promedio de cuánto tarda cada cuadro (tras la entrada).
       if (!s.liviano && ahora - s.t0 > 3000 && dtReal < 250) {
         s.prom = s.prom * 0.95 + dtReal * 0.05;
@@ -334,10 +445,11 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
       // encima en cada cuadro. Así el vaivén lento y los latidos no repintan
       // 3,000 puntitos 60 veces por segundo.
       const moviendo = !!(s.meta || s.arrastre || Math.abs(s.vel.lon) > 0.002 || Math.abs(s.vel.lat) > 0.002);
-      const dprC = moviendo ? Math.min(1, dpr) : dpr;
+      const dprC = dpr;
       const llaveTam = `${w}|${h}|${dprC}|${cx.toFixed(2)}|${R.toFixed(2)}`;
       const mov = capa.rot ? Math.max(Math.abs(difLon(s.rot.lon, capa.rot.lon)), Math.abs(s.rot.lat - capa.rot.lat)) * RAD * R : Infinity;
-      if (capa.llave !== llaveTam || mov > (s.liviano ? 0.6 : 0.25)) {
+      const rPunto = Math.max(0.7, Math.min(3, R * PASO * RAD * 0.3));
+      if (capa.llave !== llaveTam || (!pgl && mov > (s.liviano ? 0.6 : moviendo ? 0.02 : 0.12))) {
         const c = capa.lienzo;
         if (c.width !== Math.round(w * dprC) || c.height !== Math.round(h * dprC)) { c.width = Math.round(w * dprC); c.height = Math.round(h * dprC); }
         const cc = capa.ctx;
@@ -348,15 +460,16 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
         cc.drawImage(fondo.lienzo, 0, 0);
         // Puntitos de tierra, en 4 tonos (y tamaños) según qué tan de frente
         // quedan. Al acercar crecen solo hasta 3 px (se ven como malla).
-        const rPunto = Math.max(0.7, Math.min(3, R * PASO * RAD * 0.3));
+        if (!pgl) {
         const llaveS = `${rPunto.toFixed(2)}|${dprC}`;
         if (sellos.llave !== llaveS) {
-          // Tamaño de cada tono = el del centro de su franja de profundidad.
-          sellos.lista = [0.125, 0.375, 0.625, 0.875].map((z, k) => sello(T.tonos[k], rPunto * (0.55 + 0.45 * z) * dprC));
+          // Radio de cada tono = el del centro de su franja de profundidad
+          // (solo números: antes se pintaban 4 lienzos en cada cuadro del zoom).
+          sellos.lista = [0.125, 0.375, 0.625, 0.875].map((z) => Math.ceil(rPunto * (0.55 + 0.45 * z) * dprC * 2 + 2) / 2);
           sellos.llave = llaveS;
         }
         const ox = cx * dprC; const oy = cy * dprC; const Rd = R * dprC;
-        const mitad = sellos.lista.map((x) => x.width / 2);
+        const mitad = sellos.lista;
         const X = M.X; const Y = M.Y; const Z = M.Z;
         const tr = [[], [], [], []];
         for (let i = 0; i < M.n; i += 1) {
@@ -373,12 +486,21 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
           for (let i = 0; i < c.length; i += 2) { cc.moveTo(c[i] + r, c[i + 1]); cc.arc(c[i], c[i + 1], r, 0, Math.PI * 2); }
           cc.fill();
         });
+        }
         capa.llave = llaveTam; capa.rot = { lon: s.rot.lon, lat: s.rot.lat };
+      }
+      // Con WebGL los puntitos se redibujan cada vez que el globo se mueve
+      // (es baratísimo): el giro y el vaivén se ven continuos y nítidos.
+      if (pgl) {
+        const llaveP = `${llaveTam}|${s.rot.lon.toFixed(5)}|${s.rot.lat.toFixed(5)}`;
+        if (pgl.llave !== llaveP) {
+          try { pgl.dibujar({ w, h, dpr: dprC, cx, cy, R, rPunto, sl0, cl0, sp0, cp0 }); pgl.llave = llaveP; } catch (_) { pgl = null; capa.llave = ''; cvP.style.display = 'none'; }
+        }
       }
       // La capa quieta es OTRO lienzo debajo de este: la tarjeta gráfica las
       // junta sola (no se copia la imagen en cada cuadro). Su fundido de
       // entrada va por CSS.
-      if (capa.op !== entrada) { capa.lienzo.style.opacity = String(entrada); capa.op = entrada; }
+      if (capa.op !== entrada) { opacidad(String(entrada)); capa.op = entrada; }
 
       const seg = (ahora - s.t0) / 1000;
 
@@ -479,6 +601,7 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
 
       // Chispas: se mueven, se frenan, caen un poco, titilan y se apagan.
       if (s.chispas.length) {
+        if (!chispaOro) { chispaOro = selloChispa('232,196,112'); chispaBlanca = selloChispa('255,248,230'); }
         const fr = Math.pow(0.9, dt / 16);
         let k = 0;
         for (const c of s.chispas) {
@@ -577,7 +700,7 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
       ctx.globalAlpha = 1;
     }
     raf = requestAnimationFrame(cuadro);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); cvP.removeEventListener('webglcontextlost', perdido); };
   }, []);
 
   // ---- Interacción ----
@@ -670,6 +793,7 @@ export default function Globo({ marcas = [], centro = null, tienda = null, foco 
   return (
     <div ref={caja} className={'viv-globo' + (lleno ? ' lleno' : '')}>
       <canvas ref={lienzoFondo} className="viv-lienzo-fondo" aria-hidden="true" />
+      <canvas ref={lienzoPuntos} className="viv-lienzo-fondo" aria-hidden="true" />
       <canvas ref={lienzo} className="viv-lienzo" aria-label="Globo con los visitantes de ahora, las compras de hoy y tu tienda"
         role="img" onPointerDown={abajo} onPointerMove={mover} onPointerUp={arriba} onPointerCancel={arriba}
         onPointerLeave={(e) => { if (e.pointerType === 'mouse' && !st.current.arrastre) setTip(null); }} />
