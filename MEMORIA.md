@@ -1810,7 +1810,19 @@ política de privacidad prometía "no usamos cookies de publicidad" y aprobó
   compras del servidor en "Probar eventos". Al validar: el token NO puede
   leer el píxel (GET → "Missing Permission"), pero sí mandar eventos (un
   POST sin `event_name` responde "event_name is required" = autorizado, y
-  no registra nada).
+  no registra nada). **OJO:** esa prueba SÍ aparece en Diagnóstico de Meta
+  como "Envía parámetros event_name válidos" (s2s_missing_event_name, 1%,
+  5 dic.) y asusta al dueño; no volver a validar así — usar
+  `META_TEST_EVENT_CODE` con un evento completo.
+- **InitiateCheckout por el servidor (2026-12-06):** Diagnóstico pedía
+  "cobertura" de la API de conversiones para InitiateCheckout. `cart.js`
+  (`pixelPagar`) crea el id `ini-<base36>` y lo usa como `eventID` del píxel
+  Y lo manda en el pedido (`ini`) a `/api/checkout` y
+  `/api/paypal/create-order`; el servidor, tras crear la sesión/orden, llama
+  `metaCapi.inicioPago` (`event_source_url` /cart, valor = subtotal de
+  productos) con el mismo id → Meta deduplica. `metaCapi.idInicio` valida
+  `^ini-[a-z0-9]{8,40}$`. La política de privacidad lo dice ("cuando
+  empiezas a pagar y cuando compras…").
 - **Feed del catálogo (mismo día):** el anuncio de catálogo mostraba
   productos viejos de un catálogo de Shopify. Se creó
   `GET /api/meta/catalogo.csv` (`server/routes/metaFeed.js`, montado en

@@ -371,6 +371,19 @@ router.post('/', rateLimit, async (req, res) => {
     } else {
       session = await crearSesion(opciones);
     }
+    // Meta: "empezó a pagar" también desde el servidor, con el mismo id que
+    // mandó el píxel del carrito (Meta los junta y no lo cuenta doble).
+    const ini = metaCapi.idInicio(req);
+    if (ini) {
+      metaCapi.inicioPago({
+        eventId: ini,
+        valor: subtotalCents / 100,
+        moneda: 'usd',
+        ids: orderItems.map((i) => i.id),
+        numItems: orderItems.reduce((n, i) => n + (Number(i.qty) || 1), 0),
+        nav: metaCapi.datosNavegador(req),
+      });
+    }
     return res.json({ url: session.url, id: session.id });
   } catch (err) {
     console.error('Error creando sesión de Stripe:', err.message);

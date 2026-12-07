@@ -48,17 +48,21 @@
             value: Number(item.price) || 0, currency: 'USD'
         });
     }
-    // Píxel de Meta: empezó a pagar (tarjeta o PayPal). También avisa a la
-    // página "En vivo" del panel (assets/vivo.js).
+    // Píxel de Meta: empezó a pagar (tarjeta o PayPal). Devuelve el id del
+    // evento: el mismo va al servidor (campo `ini`), que también se lo avisa a
+    // Meta por la API de conversiones; con el mismo id Meta no lo cuenta doble.
+    // También avisa a la página "En vivo" del panel (assets/vivo.js).
     function pixelPagar(via) {
         if (window.estVivo) window.estVivo('pago');
-        if (!window.estPixel) return;
+        var id = 'ini-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        if (!window.estPixel) return id;
         var items = getCart();
         window.estPixel('InitiateCheckout', {
             content_ids: items.map(function (i) { return i.id; }), content_type: 'product',
             num_items: cartCount(), value: Math.round(cartTotal() * 100) / 100, currency: 'USD',
             payment_method: via
-        });
+        }, { eventID: id });
+        return id;
     }
     function setQty(id, qty) {
         var items = [];
@@ -504,14 +508,14 @@
         checkingOut = true;
         if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
         setBtnLoading(btn, true, T('Redirigiendo…', 'Redirecting…'));
-        pixelPagar('card');
+        var ini = pixelPagar('card');
 
         fetch('/api/checkout', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             // nopx: el cliente apagó el píxel de Meta (o su navegador pide no
             // compartir): el servidor tampoco avisa la compra a Meta.
-            body: JSON.stringify({ items: items, lang: LANG, promo: promoValid() ? getPromo().trim() : '', nopx: !window.fbq })
+            body: JSON.stringify({ items: items, lang: LANG, promo: promoValid() ? getPromo().trim() : '', nopx: !window.fbq, ini: ini })
         }).then(function (r) {
             return r.json().catch(function () { return {}; }).then(function (data) {
                 return { ok: r.ok, data: data };
@@ -575,12 +579,12 @@
                     pp.Buttons({
                         style: { layout: 'vertical', color: 'gold', shape: 'pill', label: 'paypal', height: 44 },
                         createOrder: function () {
-                            pixelPagar('paypal');
+                            var ini = pixelPagar('paypal');
                             var items = getCart().map(function (i) { return { id: i.id, qty: i.qty }; });
                             return fetch('/api/paypal/create-order', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ items: items, lang: LANG, promo: promoValid() ? getPromo().trim() : '', nopx: !window.fbq })
+                                body: JSON.stringify({ items: items, lang: LANG, promo: promoValid() ? getPromo().trim() : '', nopx: !window.fbq, ini: ini })
                             }).then(function (r) {
                                 return r.json().catch(function () { return {}; }).then(function (d) {
                                     if (r.ok && d.id) return d.id;

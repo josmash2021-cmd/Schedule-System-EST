@@ -7,7 +7,8 @@
                        después de quitar el id del pago del link)
      ViewContent       página de un equipo (botón #addToCart)
      AddToCart         cart.js → addItem
-     InitiateCheckout  cart.js → pagar con tarjeta o PayPal
+     InitiateCheckout  cart.js → pagar con tarjeta o PayPal (eventID 'ini-…', el
+                       mismo que el servidor manda por la API de conversiones)
      Purchase          success.html, con el monto real y eventID = id del pago
      Schedule          book-appointment.html, cita confirmada
      Contact           toque a WhatsApp, mensaje de texto o llamada

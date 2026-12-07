@@ -170,6 +170,18 @@ router.post('/create-order', rateLimit, async (req, res) => {
     // El carrito cotizado se guarda en memoria por order-id para el capture
     // (evita recalcular y documenta qué se cobró). Se limpia solo.
     pendingCarts.set(data.id, { ...cart, rawItems, promo, estado: null, createdAt: Date.now(), nav: metaCapi.datosNavegador(req) });
+    // Meta: "empezó a pagar" también desde el servidor (mismo id que el píxel).
+    const ini = metaCapi.idInicio(req);
+    if (ini) {
+      metaCapi.inicioPago({
+        eventId: ini,
+        valor: cart.itemTotal,
+        moneda: 'usd',
+        ids: (cart.metaItems || []).map((m) => m && m.id),
+        numItems: (cart.metaItems || []).reduce((n, m) => n + (Number(m && m.qty) || 1), 0),
+        nav: metaCapi.datosNavegador(req),
+      });
+    }
     if (pendingCarts.size > 500) {
       const oldest = pendingCarts.keys().next().value;
       pendingCarts.delete(oldest);

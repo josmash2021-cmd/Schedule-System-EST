@@ -1,9 +1,13 @@
 /* API de conversiones de Meta (2026-12-05, el dueño dio el token).
-   El servidor le avisa a Meta de cada COMPRA de la página (tarjeta y PayPal),
+   El servidor le avisa a Meta de cada COMPRA de la página (tarjeta y PayPal)
+   y, desde 2026-12-06, también de cada vez que alguien EMPIEZA A PAGAR
+   (InitiateCheckout: Meta pedía "cobertura" de ese evento en Diagnóstico),
    aunque el navegador del cliente bloquee el píxel o cierre la pestaña antes
    de ver "pago completado". Meta junta este aviso con el del píxel
    (assets/pixel.js → success.html) porque los dos llevan el mismo eventID:
-   'compra-<id del pago>' (sesión de Stripe o orden de PayPal).
+   'compra-<id del pago>' (sesión de Stripe o orden de PayPal). Para "empezó
+   a pagar" el id lo crea el carrito (cart.js → 'ini-…') y lo manda tanto al
+   píxel como al servidor (campo `ini` del pedido).
    Mismos datos que el píxel y NADA más (política de privacidad): las cookies
    del píxel (_fbp/_fbc), la IP y el navegador del cliente al empezar a pagar,
    el monto y los productos. Nunca nombre, correo, teléfono ni dirección.
@@ -66,9 +70,15 @@ function deMetadata(md) {
   return { fbp: x.px_fbp || null, fbc: x.px_fbc || null, ip: x.px_ip || null, ua: x.px_ua || null };
 }
 
-// { eventId, valor, moneda, ids, numItems, cuando (ms), nav }
-// Devuelve true si Meta lo recibió. Nunca lanza: una venta no depende de esto.
-async function compra(c) {
+// Id de "empezó a pagar" que manda el carrito (si no es válido, no se usa).
+function idInicio(req) {
+  const v = String((req && req.body && req.body.ini) || '');
+  return /^ini-[a-z0-9]{8,40}$/i.test(v) ? v : null;
+}
+
+// Un evento a Meta. c = { eventId, valor, moneda, ids, numItems, cuando (ms), nav }
+// Devuelve true si Meta lo recibió. Nunca lanza: un pago no depende de esto.
+async function enviar(nombre, pagina, que, c) {
   try {
     const nav = c && c.nav;
     if (!activo() || !nav || nav.no) return false;
@@ -82,11 +92,11 @@ async function compra(c) {
     if (nav.fbp) user_data.fbp = nav.fbp;
     if (nav.fbc) user_data.fbc = nav.fbc;
     const evento = {
-      event_name: 'Purchase',
+      event_name: nombre,
       event_time: t,
       event_id: c.eventId,
       action_source: 'website',
-      event_source_url: SITIO + '/success',
+      event_source_url: SITIO + pagina,
       user_data,
       custom_data: {
         currency: String(c.moneda || 'usd').toUpperCase(),
@@ -101,15 +111,18 @@ async function compra(c) {
     const r = await fetch(`https://graph.facebook.com/${VERSION}/${PIXEL_ID}/events`, { method: 'POST', body });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
-      console.error('[meta] la API de conversiones rechazó la compra', c.eventId + ':', JSON.stringify(d).slice(0, 300));
+      console.error(`[meta] la API de conversiones rechazó ${que}`, c.eventId + ':', JSON.stringify(d).slice(0, 300));
       return false;
     }
-    console.log('[meta] compra enviada a Meta:', c.eventId, '(' + (d.events_received || 0) + ' evento)');
+    console.log(`[meta] ${que} enviada a Meta:`, c.eventId, '(' + (d.events_received || 0) + ' evento)');
     return true;
   } catch (e) {
-    console.error('[meta] no se pudo mandar la compra:', e.message);
+    console.error(`[meta] no se pudo mandar ${que}:`, e.message);
     return false;
   }
 }
 
-module.exports = { activo, datosNavegador, aMetadata, deMetadata, compra, PIXEL_ID };
+const compra = (c) => enviar('Purchase', '/success', 'la compra', c);
+const inicioPago = (c) => enviar('InitiateCheckout', '/cart', 'el inicio de pago', c);
+
+module.exports = { activo, datosNavegador, aMetadata, deMetadata, compra, inicioPago, idInicio, PIXEL_ID };

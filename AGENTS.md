@@ -378,7 +378,10 @@ cambies estructura, flujos o convenciones.
   `<script src="assets/pixel.js"></script>` tras i18n.js. **API de
   conversiones** (`server/lib/metaCapi.js`, token `META_CAPI_TOKEN` en
   Railway): el servidor manda también cada Purchase (webhook de Stripe, sync
-  del panel y captura de PayPal) con el MISMO `eventID` que el píxel; solo
+  del panel y captura de PayPal) con el MISMO `eventID` que el píxel, y
+  desde 2026-12-06 cada InitiateCheckout (al crear la sesión de Stripe o la
+  orden de PayPal; el id `ini-…` lo crea `cart.js` y va al píxel y en el
+  campo `ini` del pedido); solo
   monto, productos, IP, navegador y cookies `_fbp/_fbc` (guardadas al
   empezar a pagar en la metadata de Stripe `px_*` o en la cotización de
   PayPal); `nopx`/`Sec-GPC` → `px_no` y no se manda. **Feed del catálogo
