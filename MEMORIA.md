@@ -2093,3 +2093,26 @@ mocks del arnés en :4190, sin JWT ni base) y `asis-prueba.cjs pc|tel
 [grabar]` (cuenta de ventas, cita directa, tracking, ir a una página; con
 `grabar` deja cuadros + `esperas` para el video). El arnés `run.cjs` revisa
 que la burbuja abra su chat y cierre con Escape.
+
+## 31. Sin WhatsApp: solo mensaje de texto al (385) 461-2042 — 2026-12-07
+
+El dueño: "no habrá WhatsApp, sino solo mensaje de texto al 3854612042".
+Se encontró que el bot de WhatsApp de Railway estaba DESCONECTADO (pedía el
+QR una y otra vez) y que en la PC del dueño seguía una copia vieja de julio
+(carpeta Contacts del usuario, PM2 "whatsapp-bot") rota ("makeWASocket is not
+a function", 37,450 reinicios). Cambios:
+- Página: el cierre `.ci` del inicio y de las 40 páginas de equipos, el
+  carrito, `products.html`, el permiso de mensajes de la cita, el pie del
+  chat ("Mensaje de texto", ya no "WhatsApp · Llamar": el número no recibe
+  llamadas) y las legales (`contenido.py` → `armar.py`).
+- Bots: el chat de la página e Instagram (mismo cerebro) mandan a mensaje de
+  texto; `ig-bot/config/negocio.json` daba el teléfono VIEJO (205) 573-7840 →
+  (385) 461-2042, solo mensajes.
+- Panel: `abrirMensaje(tel, texto)` en `RepairDetail.jsx` (sms: con el texto;
+  iPhone/Mac separan con "&", el resto con "?") en Reparaciones, Citas,
+  Facturas y Clientes.
+- Servidor: el bot de WhatsApp ya no arranca (solo con `WHATSAPP_BOT=on`).
+- Tienda Shopify: `est-cierre.liquid`, `cart.liquid`, `collection.liquid`
+  subidos al tema en vivo.
+- Se quedan a propósito: los avisos internos al dueño por CallMeBot
+  (WhatsApp a su número) y "WhatsApp" como fuente de visitas en En vivo.

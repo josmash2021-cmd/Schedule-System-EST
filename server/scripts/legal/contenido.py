@@ -5,7 +5,6 @@
 CORREO = 'electronicservicetechnology@gmail.com'
 MAIL = '<a href="mailto:' + CORREO + '">' + CORREO + '</a>'
 SMS = '<a href="sms:+13854612042">(385) 461-2042</a>'
-WA = 'https://wa.me/18018017359?text=Hola%2C%20me%20gustar%C3%ADa%20hablar%20con%20un%20agente.'
 
 FECHA = ('Última actualización: 30 de noviembre de 2026', 'Last updated: November 30, 2026')
 
@@ -16,7 +15,6 @@ CONTACTO = {
             ('<b>ElectronicST</b> · 3659 Lorna Rd Suite 157, Hoover, AL 35216', '<b>ElectronicST</b> · 3659 Lorna Rd Suite 157, Hoover, AL 35216'),
             ('Correo: ' + MAIL, 'Email: ' + MAIL),
             ('Mensajes de texto: ' + SMS + ' (solo mensajes)', 'Text messages: ' + SMS + ' (text only)'),
-            ('WhatsApp: <a href="' + WA + '" target="_blank" rel="noopener">escríbenos aquí</a>', 'WhatsApp: <a href="' + WA + '" target="_blank" rel="noopener">message us here</a>'),
             ('Horario: lunes a sábado, de 10 a.m. a 3 p.m. (hora del centro)', 'Hours: Monday to Saturday, 10 a.m. to 3 p.m. (Central Time)'),
         ]),
     ],
@@ -120,16 +118,16 @@ TERMINOS = {
         ]},
         {'id': 'citas', 'h': ('Citas', 'Appointments'), 'b': [
             ('ul', [
-                ('Puedes reservar en la página, por el chat, por WhatsApp o por mensaje. La cita depende de la disponibilidad y de nuestra confirmación.',
-                 'You can book on the website, through the chat, on WhatsApp or by text. Appointments depend on availability and our confirmation.'),
+                ('Puedes reservar en la página, por el chat o por mensaje de texto. La cita depende de la disponibilidad y de nuestra confirmación.',
+                 'You can book on the website, through the chat or by text. Appointments depend on availability and our confirmation.'),
                 ('Danos datos de contacto reales para poder confirmarte.', 'Please give us real contact details so we can confirm.'),
                 ('Si no puedes venir, avísanos para darle el espacio a otra persona.', 'If you can’t make it, let us know so we can give the slot to someone else.'),
                 ('Si surge algo de nuestro lado, podemos cambiar o cancelar la cita avisándote antes.', 'If something comes up on our side, we may reschedule or cancel the appointment with prior notice.'),
             ]),
         ]},
-        {'id': 'sms', 'h': ('Mensajes de texto y WhatsApp', 'Text messages and WhatsApp'), 'b': [
-            ('p', 'Si aceptas recibir mensajes (la casilla es opcional al reservar), te escribimos desde el ' + SMS + ' o por WhatsApp solo sobre tu cita, tu pedido o tu reparación: confirmaciones, recordatorios y avisos de cómo va.',
-                  'If you agree to receive messages (the checkbox is optional when booking), we’ll text you from ' + SMS + ' or message you on WhatsApp only about your appointment, order or repair: confirmations, reminders and status updates.'),
+        {'id': 'sms', 'h': ('Mensajes de texto', 'Text messages'), 'b': [
+            ('p', 'Si aceptas recibir mensajes (la casilla es opcional al reservar), te escribimos desde el ' + SMS + ' solo sobre tu cita, tu pedido o tu reparación: confirmaciones, recordatorios y avisos de cómo va.',
+                  'If you agree to receive messages (the checkbox is optional when booking), we’ll text you from ' + SMS + ' only about your appointment, order or repair: confirmations, reminders and status updates.'),
             ('ul', [
                 ('La cantidad de mensajes depende de tu cita, pedido o reparación; por lo general son pocos.', 'Message frequency depends on your appointment, order or repair; it’s usually just a few.'),
                 ('Pueden aplicarse tarifas de mensajes y datos de tu compañía.', 'Message and data rates may apply.'),
@@ -147,7 +145,7 @@ TERMINOS = {
                  'What counts is what the product page, the cart and our confirmation say. If the chat says something different about a price, availability or a warranty, the page or our confirmation prevails.'),
                 ('Si el chat te agenda una cita, es una cita real en nuestro sistema.', 'If the chat books an appointment for you, it’s a real appointment in our system.'),
                 ('No escribas en el chat números de tarjeta, contraseñas ni otra información delicada.', 'Don’t type card numbers, passwords or other sensitive information in the chat.'),
-                ('¿Prefieres una persona? Toca WhatsApp debajo del chat o escríbenos al ' + SMS + '.', 'Prefer a person? Tap WhatsApp below the chat or text us at ' + SMS + '.'),
+                ('¿Prefieres una persona? Mándanos un mensaje de texto al ' + SMS + '.', 'Prefer a person? Text us at ' + SMS + '.'),
             ]),
         ]},
         {'id': 'uso', 'h': ('Uso de la página', 'Use of the website'), 'b': [
@@ -155,7 +153,7 @@ TERMINOS = {
                 ('Usa la página solo para fines legales. No intentes dañarla, copiarla con programas automáticos, saturar el chat ni entrar a partes privadas.',
                  'Use the website for lawful purposes only. Don’t try to damage it, copy it with automated tools, flood the chat or access private areas.'),
                 ('Los textos, fotos, videos y el logo de ElectronicST son nuestros; no los copies sin permiso.', 'The text, photos, videos and the ElectronicST logo are ours; don’t copy them without permission.'),
-                ('La página tiene enlaces a otros sitios (Stripe, PayPal, WhatsApp, mapas). Esos sitios tienen sus propias reglas.', 'The website links to other sites (Stripe, PayPal, WhatsApp, maps). Those sites have their own rules.'),
+                ('La página tiene enlaces a otros sitios (Stripe, PayPal, mapas). Esos sitios tienen sus propias reglas.', 'The website links to other sites (Stripe, PayPal, maps). Those sites have their own rules.'),
             ]),
         ]},
         {'id': 'marcas', 'h': ('Marcas', 'Trademarks'), 'b': [
@@ -209,8 +207,8 @@ SERVICIO = {
         {'id': 'diagnostico', 'h': ('Revisión y presupuesto', 'Diagnosis and estimate'), 'b': [
             ('ul', [
                 ('La revisión (diagnóstico) es <b>gratis</b>. Si decides no reparar, te devolvemos el equipo sin costo.', 'The diagnosis is <b>free</b>. If you decide not to repair, we return the device at no cost.'),
-                ('Después de revisarlo te damos el precio y el tiempo estimado. No empezamos sin tu aprobación (en persona, por mensaje, WhatsApp o correo).',
-                 'After the diagnosis we give you the price and the estimated time. We don’t start without your approval (in person, by text, WhatsApp or email).'),
+                ('Después de revisarlo te damos el precio y el tiempo estimado. No empezamos sin tu aprobación (en persona, por mensaje de texto o por correo).',
+                 'After the diagnosis we give you the price and the estimated time. We don’t start without your approval (in person, by text or by email).'),
                 ('Si durante la reparación aparece otra falla que cambia el precio, te preguntamos antes de seguir.', 'If another problem that changes the price shows up during the repair, we ask you before continuing.'),
                 ('El presupuesto vale por 7 días, porque el precio de las piezas cambia.', 'The estimate is valid for 7 days, because part prices change.'),
                 ('Los tiempos son estimados: pueden cambiar si la pieza se retrasa o la reparación se complica.', 'Timeframes are estimates: they may change if a part is delayed or the repair gets complicated.'),
@@ -269,8 +267,8 @@ SERVICIO = {
         ]},
         {'id': 'recoger', 'h': ('Recoger tu equipo', 'Picking up your device'), 'b': [
             ('ul', [
-                ('Te avisamos cuando esté listo, por correo, mensaje o WhatsApp. Puedes recogerlo de lunes a sábado de 10 a.m. a 3 p.m., o <a href="/book-appointment">agendar la hora</a>.',
-                 'We let you know when it’s ready, by email, text or WhatsApp. You can pick it up Monday to Saturday, 10 a.m. to 3 p.m., or <a href="/book-appointment">book a time</a>.'),
+                ('Te avisamos cuando esté listo, por correo o por mensaje de texto. Puedes recogerlo de lunes a sábado de 10 a.m. a 3 p.m., o <a href="/book-appointment">agendar la hora</a>.',
+                 'We let you know when it’s ready, by email or text. You can pick it up Monday to Saturday, 10 a.m. to 3 p.m., or <a href="/book-appointment">book a time</a>.'),
                 ('Lo entregamos a quien muestre una identificación con el nombre de la reparación o el número de reparación. Si va otra persona, avísanos antes.',
                  'We hand it over to whoever shows an ID matching the name on the repair or the repair number. If someone else is coming, let us know first.'),
                 ('Revisa tu equipo antes de irte y dinos si notas algo.', 'Check your device before you leave and tell us if you notice anything.'),
@@ -306,8 +304,8 @@ PRIVACIDAD = {
     ],
     'secciones': [
         {'id': 'responsable', 'h': ('Quién es responsable', 'Who is responsible'), 'b': [
-            ('p', 'ElectronicST, 3659 Lorna Rd Suite 157, Hoover, AL 35216, es responsable de tus datos. Esta política aplica a electronicservicetechnology.com, al chat de la página, a las citas, las compras y las reparaciones, y a los mensajes que nos mandas por WhatsApp, Instagram o mensaje de texto.',
-                  'ElectronicST, 3659 Lorna Rd Suite 157, Hoover, AL 35216, is responsible for your data. This policy applies to electronicservicetechnology.com, the website chat, appointments, purchases and repairs, and the messages you send us on WhatsApp, Instagram or by text.'),
+            ('p', 'ElectronicST, 3659 Lorna Rd Suite 157, Hoover, AL 35216, es responsable de tus datos. Esta política aplica a electronicservicetechnology.com, al chat de la página, a las citas, las compras y las reparaciones, y a los mensajes que nos mandas por Instagram o por mensaje de texto.',
+                  'ElectronicST, 3659 Lorna Rd Suite 157, Hoover, AL 35216, is responsible for your data. This policy applies to electronicservicetechnology.com, the website chat, appointments, purchases and repairs, and the messages you send us on Instagram or by text.'),
         ]},
         {'id': 'datos', 'h': ('Qué datos recogemos', 'What data we collect'), 'b': [
             ('ul', [
@@ -319,8 +317,8 @@ PRIVACIDAD = {
                 ('<b>Facturas:</b> los datos de la compra o la reparación (nombre, contacto, dirección y artículos).', '<b>Invoices:</b> the details of the purchase or repair (name, contact, address and items).'),
                 ('<b>Chat de la página:</b> lo que escribes, la página que estás viendo y el idioma. Si agendas por el chat, tu nombre y tu teléfono.',
                  '<b>Website chat:</b> what you type, the page you’re viewing and the language. If you book through the chat, your name and phone number.'),
-                ('<b>WhatsApp, Instagram y mensajes de texto:</b> tu número o usuario y los mensajes que nos mandas, incluidas las notas de voz.',
-                 '<b>WhatsApp, Instagram and text messages:</b> your number or username and the messages you send us, including voice notes.'),
+                ('<b>Instagram y mensajes de texto:</b> tu número o usuario y los mensajes que nos mandas, incluidas las notas de voz.',
+                 '<b>Instagram and text messages:</b> your number or username and the messages you send us, including voice notes.'),
                 ('<b>Datos técnicos:</b> la dirección IP y el tipo de navegador, que nuestros servidores registran para que la página funcione y para evitar abusos (por ejemplo, el límite de mensajes del chat).',
                  '<b>Technical data:</b> your IP address and browser type, which our servers log to run the website and prevent abuse (for example, the chat message limit).'),
             ]),
@@ -338,8 +336,8 @@ PRIVACIDAD = {
                   'You can clear it anytime in your browser settings. When you pay, Stripe and PayPal may use their own cookies to process the payment and prevent fraud.'),
             ('p', '<b>Estadísticas de visitas (nuestras).</b> Para saber cuánta gente visita la página y qué le interesa, la página le avisa a nuestro propio servidor qué página ves, si tienes algo en el carrito, si empiezas a pagar o compras, qué tipo de aparato usas, de qué sitio llegaste y la ciudad aproximada de tu conexión. No guardamos tu dirección IP, tu nombre ni tus datos de contacto, no se comparte con nadie y se borra a los 90 días.',
                   '<b>Visit statistics (our own).</b> To know how many people visit the website and what they’re interested in, the website tells our own server which page you’re viewing, whether you have something in your cart, start checkout or buy, what kind of device you use, which site you came from and the approximate city of your connection. We don’t store your IP address, your name or your contact details, it isn’t shared with anyone, and it’s deleted after 90 days.'),
-            ('p', '<b>Píxel de Meta.</b> Para saber si nuestros anuncios en Facebook e Instagram funcionan y mostrárselos a quien le pueden interesar, la página usa el píxel de Meta. Pone cookies de Meta y le avisa a Meta cuando visitas una página, ves un equipo, lo agregas al carrito, empiezas a pagar, compras (con el monto y los productos), haces una cita o tocas WhatsApp, mensaje o llamar, junto con datos técnicos como tu dirección IP y tu navegador. Cuando empiezas a pagar y cuando compras, nuestro servidor también se lo avisa a Meta con esos mismos datos (monto, productos, IP, navegador y las cookies del píxel), para que se cuente aunque tu navegador bloquee el píxel; si lo apagaste, tampoco lo hace. Si escribes tu nombre, tu correo, tu ciudad, estado, código postal o país en un formulario de la página (por ejemplo, al hacer una cita), el píxel también puede mandarle a Meta esos datos convertidos en un código cifrado (hash), solo para reconocer si tienes una cuenta de Meta y contar mejor los resultados de los anuncios. Nunca le mandamos tu número de teléfono, y el píxel no se usa en la página de seguimiento de tu pedido. Meta usa esa información según su propia política de privacidad y puede usarla para mejorar sus anuncios.',
-                  '<b>Meta pixel.</b> To learn whether our ads on Facebook and Instagram work and to show them to people who may be interested, the website uses the Meta pixel. It sets Meta cookies and tells Meta when you visit a page, view a device, add it to your cart, start checkout, buy (with the amount and the products), book an appointment or tap WhatsApp, text or call, along with technical data such as your IP address and browser. When you start checkout and when you buy, our server also tells Meta with the same data (amount, products, IP, browser and the pixel cookies), so it’s counted even if your browser blocks the pixel; if you turned the pixel off, it doesn’t. If you type your name, email, city, state, ZIP code or country into a form on the website (for example, when booking an appointment), the pixel may also send Meta that information converted into an encrypted code (a hash), only to recognize whether you have a Meta account and to better count our ads’ results. We never send it your phone number, and the pixel isn’t used on your order tracking page. Meta uses that information under its own privacy policy and may use it to improve its ads.'),
+            ('p', '<b>Píxel de Meta.</b> Para saber si nuestros anuncios en Facebook e Instagram funcionan y mostrárselos a quien le pueden interesar, la página usa el píxel de Meta. Pone cookies de Meta y le avisa a Meta cuando visitas una página, ves un equipo, lo agregas al carrito, empiezas a pagar, compras (con el monto y los productos), haces una cita o tocas mensaje o llamar, junto con datos técnicos como tu dirección IP y tu navegador. Cuando empiezas a pagar y cuando compras, nuestro servidor también se lo avisa a Meta con esos mismos datos (monto, productos, IP, navegador y las cookies del píxel), para que se cuente aunque tu navegador bloquee el píxel; si lo apagaste, tampoco lo hace. Si escribes tu nombre, tu correo, tu ciudad, estado, código postal o país en un formulario de la página (por ejemplo, al hacer una cita), el píxel también puede mandarle a Meta esos datos convertidos en un código cifrado (hash), solo para reconocer si tienes una cuenta de Meta y contar mejor los resultados de los anuncios. Nunca le mandamos tu número de teléfono, y el píxel no se usa en la página de seguimiento de tu pedido. Meta usa esa información según su propia política de privacidad y puede usarla para mejorar sus anuncios.',
+                  '<b>Meta pixel.</b> To learn whether our ads on Facebook and Instagram work and to show them to people who may be interested, the website uses the Meta pixel. It sets Meta cookies and tells Meta when you visit a page, view a device, add it to your cart, start checkout, buy (with the amount and the products), book an appointment or tap text or call, along with technical data such as your IP address and browser. When you start checkout and when you buy, our server also tells Meta with the same data (amount, products, IP, browser and the pixel cookies), so it’s counted even if your browser blocks the pixel; if you turned the pixel off, it doesn’t. If you type your name, email, city, state, ZIP code or country into a form on the website (for example, when booking an appointment), the pixel may also send Meta that information converted into an encrypted code (a hash), only to recognize whether you have a Meta account and to better count our ads’ results. We never send it your phone number, and the pixel isn’t used on your order tracking page. Meta uses that information under its own privacy policy and may use it to improve its ads.'),
             ('p', 'Para no participar: <a href="#" class="lg-px" data-px-opt>No compartir mis visitas con Meta</a> (se guarda en este navegador). También respetamos la señal <i>Global Privacy Control</i> de tu navegador, y puedes bloquear las cookies de terceros o cambiar tus preferencias de anuncios en Facebook o Instagram.',
                   'To opt out: <a href="#" class="lg-px" data-px-opt>Stop sharing my visits with Meta</a> (saved in this browser). We also honor your browser’s <i>Global Privacy Control</i> signal, and you can block third-party cookies or change your ad preferences on Facebook or Instagram.'),
         ]},
@@ -347,7 +345,7 @@ PRIVACIDAD = {
             ('ul', [
                 ('Para procesar y enviar tus pedidos y mandarte tus recibos y facturas.', 'To process and ship your orders and send you receipts and invoices.'),
                 ('Para manejar tus citas y reparaciones y avisarte cómo van.', 'To manage your appointments and repairs and keep you updated.'),
-                ('Para contestarte en el chat, por WhatsApp, Instagram, mensaje o correo.', 'To reply to you in the chat, on WhatsApp, Instagram, by text or email.'),
+                ('Para contestarte en el chat, por Instagram, por mensaje de texto o por correo.', 'To reply to you in the chat, on Instagram, by text or by email.'),
                 ('Para atender garantías, devoluciones y reclamos.', 'To handle warranties, returns and claims.'),
                 ('Para evitar fraudes y abusos y proteger la página.', 'To prevent fraud and abuse and protect the website.'),
                 ('Para saber cuánta gente visita la página y mejorarla (estadísticas propias, sin datos personales).', 'To know how many people visit the website and improve it (our own statistics, without personal data).'),
@@ -367,10 +365,10 @@ PRIVACIDAD = {
                  '<b>USPS and other carriers</b> (UPS, FedEx, DHL) and tracking services: the tracking number and what’s needed to deliver your package.'),
                 ('<b>Mapbox</b>, que muestra los mapas. En la página de seguimiento, tu navegador le manda a Mapbox la dirección de envío para dibujar la ruta.',
                  '<b>Mapbox</b>, which displays the maps. On the tracking page, your browser sends Mapbox the shipping address to draw the route.'),
-                ('<b>Inteligencia artificial</b>: los mensajes del chat de la página, de WhatsApp y de Instagram los procesa un proveedor externo de IA (hoy Moonshot AI, con su modelo Kimi) para contestarte, y puede procesarlos en servidores fuera de Estados Unidos. Las notas de voz se pasan a texto con un servicio de transcripción (Groq).',
-                 '<b>Artificial intelligence</b>: messages from the website chat, WhatsApp and Instagram are processed by an outside AI provider (currently Moonshot AI, with its Kimi model) to reply to you, and it may process them on servers outside the United States. Voice notes are converted to text with a transcription service (Groq).'),
-                ('<b>Meta</b> (Facebook, Instagram y WhatsApp): si nos escribes por ahí, también aplican sus políticas. Además, el píxel de Meta de la página le manda lo que explicamos en «Cookies y lo que se guarda en tu navegador».',
-                 '<b>Meta</b> (Facebook, Instagram and WhatsApp): if you message us there, their policies also apply. The Meta pixel on the website also sends it what we explain in “Cookies and what’s stored in your browser.”'),
+                ('<b>Inteligencia artificial</b>: los mensajes del chat de la página y de Instagram los procesa un proveedor externo de IA (hoy Moonshot AI, con su modelo Kimi) para contestarte, y puede procesarlos en servidores fuera de Estados Unidos. Las notas de voz se pasan a texto con un servicio de transcripción (Groq).',
+                 '<b>Artificial intelligence</b>: messages from the website chat and Instagram are processed by an outside AI provider (currently Moonshot AI, with its Kimi model) to reply to you, and it may process them on servers outside the United States. Voice notes are converted to text with a transcription service (Groq).'),
+                ('<b>Meta</b> (Facebook e Instagram): si nos escribes por ahí, también aplican sus políticas. Además, el píxel de Meta de la página le manda lo que explicamos en «Cookies y lo que se guarda en tu navegador».',
+                 '<b>Meta</b> (Facebook and Instagram): if you message us there, their policies also apply. The Meta pixel on the website also sends it what we explain in “Cookies and what’s stored in your browser.”'),
                 ('<b>Avisos para nosotros</b>: cuando haces una cita o una compra, nos llega un aviso por WhatsApp (por medio de CallMeBot) y por correo con tus datos de contacto, para atenderte.',
                  '<b>Notifications to us</b>: when you book or buy, we receive a notice on WhatsApp (via CallMeBot) and by email with your contact details, so we can help you.'),
                 ('<b>Alojamiento</b>: la página está en Vercel, y el servidor y la base de datos en Railway.', '<b>Hosting</b>: the website runs on Vercel, and the server and database on Railway.'),

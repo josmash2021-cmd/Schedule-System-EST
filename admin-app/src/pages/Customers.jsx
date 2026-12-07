@@ -43,7 +43,7 @@ function normTel(p) {
 }
 const normNombre = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/\s+/g, ' ').trim();
-// Número para wa.me / tel: (10 dígitos de EE. UU. → con 1 delante).
+// Número para sms: / tel: (10 dígitos de EE. UU. → con 1 delante).
 function telIntl(p) {
   const d = String(p || '').replace(/\D/g, '');
   return d.length === 10 ? '1' + d : d;
@@ -222,7 +222,7 @@ function Ficha({ c, onBack, navigate }) {
 
       {(tel || c.email) && (
         <div className="cli2-btns">
-          {tel && <a className="btn btn-primary btn-sm" href={`https://wa.me/${tel}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+          {tel && <a className="btn btn-primary btn-sm" href={`sms:+${tel}`}>Mensaje</a>}
           {tel && <a className="btn btn-secondary btn-sm" href={`tel:${tel.length >= 11 ? '+' + tel : tel}`}>Llamar</a>}
           {c.email && <a className="btn btn-secondary btn-sm" href={`mailto:${c.email}`}>Correo</a>}
         </div>

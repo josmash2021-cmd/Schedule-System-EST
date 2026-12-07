@@ -187,7 +187,7 @@ cambies estructura, flujos o convenciones.
   "Ordenar por" (recomendados = `data-orden`, o precio), tarjetas como las del
   carrusel del inicio con botón redondo de carrito (`.pr-carro.add-cart-card`,
   lo maneja `cart.js`), 2 por fila en el teléfono, "Vendidos recientemente" al
-  final y cierre "¿No encuentras lo que buscas?" (WhatsApp + cita). Lo vendido
+  final y cierre "¿No encuentras lo que buscas?" (mensaje de texto + cita). Lo vendido
   sale de la cuadrícula SOLO con `/api/stock` (stock 0) o `data-vendido="1"`;
   ya no usa `stock-sync.js` ni la `.cta-banner`. Para agregar un equipo: copiar
   un `<article class="pr-card">` con sus `data-*` (cat, inv, orden, precio…).
@@ -206,7 +206,7 @@ cambies estructura, flujos o convenciones.
 - **Cierre de citas del inicio (2026-11-29, opción A del dueño):** la vieja
   `.cta-banner` del inicio (logo grande, 3 botones iguales, QR siempre, "sigue
   disponible", SMS al (205)) se cambió por `.ci` (`assets/cierre.css`): un
-  solo botón "Reservar cita", WhatsApp y mensaje al (385) 461-2042 como
+  solo botón "Reservar cita", el mensaje de texto al (385) 461-2042 como
   enlaces, QR solo en la computadora — **blanco suelto sobre el negro, sin
   tarjeta** (`assets/img/qr-citas-blanco.svg`, pedido del dueño; QR invertido:
   lo leen las cámaras de iPhone/Android, no algunas apps viejas) —, brillo dorado; entra uno tras otro con
@@ -350,7 +350,7 @@ cambies estructura, flujos o convenciones.
   con la IA de la tienda (Ángela/Alex) contra `/api/chat` — ver backend
   `server/web-chat/` y MEMORIA.md §23. Conversación en
   `localStorage['est_chat_v1']` (24 h, sigue entre páginas); pie con
-  WhatsApp · Llamar para hablar con una persona. **Diseño de mensajes "3"
+  "Mensaje de texto" (sms: al (385) 461-2042) para hablar con una persona. **Diseño de mensajes "3"
   (dueño, 2026-11-29):** lo de la IA va SIN burbuja, suelto, con el logo
   redondo de la tienda al lado (`assets/img/chat-avatar.jpg`, 96 px; también
   en "escribiendo…" con puntitos dorados); solo el cliente lleva burbuja
@@ -487,10 +487,10 @@ cambies estructura, flujos o convenciones.
   la sección "Seguimiento del repuesto" con botón de correo
   (`POST /:id/send-tracking`, plantilla `sendRepairTrackingEmail`: "the
   replacement part … is on its way to us") y botón de
-  WhatsApp (wa.me con el mensaje y el link ya escritos — el saludo es
+  mensaje de texto (`abrirMensaje`: sms: con el mensaje y el link ya escritos — el saludo es
   DINÁMICO según la hora del negocio: "buenos días/tardes/noches" vía
   `saludo()` en `RepairDetail.jsx`, también lo usa el mensaje de la factura
-  por WhatsApp en `Repairs.jsx`). **El repuesto se
+  por mensaje en `Repairs.jsx`). **El repuesto se
   rastrea SOLO por su número** (mismo sistema que las órdenes): al guardar/
   cambiar `tracking_number` en el PATCH se sella `shipped_at` y se registra
   con el proveedor (`tracking_id`); el job de 15 min actualiza `ship_tag` +
@@ -508,7 +508,7 @@ cambies estructura, flujos o convenciones.
   en el PATCH del panel; incluye saldo pendiente y dirección/horario del
   taller). **Factura de la
   reparación:** botones en el detalle de la lista — Ver factura, ✉ por
-  correo (`POST /:id/send-invoice`, PDF adjunto) y por WhatsApp (wa.me con
+  correo (`POST /:id/send-invoice`, PDF adjunto) y por mensaje de texto (sms: con
   link al PDF público `GET /api/track/:token/invoice.pdf`; si la factura no
   existe, `invoices.createFromRepair` la crea al vuelo con los datos del
   ticket). El ticket tiene además `amount_paid` (abonado; el detalle muestra
@@ -685,7 +685,7 @@ cambies estructura, flujos o convenciones.
   `carrier`, `customer_email` y `track_token` (48 hex, backfill automático en
   tickets viejos), más el rastreo automático: `ship_tag`, `expected_delivery`,
   `shipped_at` y `tracking_id` (idéntico vocabulario que `online_orders`).
-- Bots: `server/wa-bot/` (WhatsApp), `server/ig-bot/` (Instagram) —
+- Bots: `server/wa-bot/` (WhatsApp, **APAGADO**: el servidor solo lo arranca con `WHATSAPP_BOT=on`), `server/ig-bot/` (Instagram) —
   artefactos locales gitignored.
 - **Asistente del panel:** `server/asistente/` montado en `/x/s/asistente`
   (ver "Asistente del panel" más abajo y MEMORIA.md §30).
@@ -843,17 +843,17 @@ menú ⋯; a lo ancho (`.content` máx. 1480px) con fechas fáciles.
   no tienen fondo ni borde; íconos sin cuadro.
 - CSS propio por página en `src/pages/<Página>.css` con prefijo:
   `rep2-` Reparaciones (tablero 4 columnas Recibido/Diagnóstico/Reparando/
-  Listo, "Siguiente paso →", Listo: WhatsApp + "Entregar ✓"; la ficha
+  Listo, "Siguiente paso →", Listo: Mensaje + "Entregar ✓"; la ficha
   muestra barras, repuesto, montos y factura), `cit2-` Citas (Día = agenda
   8–20 h con línea "Ahora", Semana = 7 columnas, Todas = lista; botones
-  Confirmar/Llegó/WhatsApp/Crear reparación → `/reparaciones?nueva=1&cliente=…`,
+  Confirmar/Llegó/Mensaje/Crear reparación → `/reparaciones?nueva=1&cliente=…`,
   `RepairDetail` acepta la prop opcional `initial`), `ven2-` Ventas
   (pestañas Resumen/Ventas/Gastos/Por mes, período Hoy/Semana/Mes/Año con
   ‹ ›, por defecto Mes), `orn2-` Órdenes (pestañas Por enviar/En camino/
   Entregadas/Todas, tracking + "Enviar" en la tarjeta, detalle al tocar),
   `inv2-` Inventario (tarjetas con stock en color y − N + que agrupa toques
   en un PATCH; Resumen del mes e inversión en ⋯; "Todos" incluye agotados),
-  `fac2-` Facturas (lista; PDF/Correo/WhatsApp solo donde hay endpoint real;
+  `fac2-` Facturas (lista; PDF/Correo/Mensaje solo donde hay endpoint real;
   Ver/Editar/Eliminar en ⋯ de la fila), `cli2-` Clientes (lista + ficha con
   historial que junta facturas, reparaciones y citas en el navegador;
   `FRECUENTE_MIN = 3`), `tar2-` Tareas (tablero 3 columnas, casilla redonda,
@@ -887,6 +887,11 @@ commit. Si una vista necesita datos nuevos, ajusta los mocks de `run.cjs`.
   SVG hechas a mano por eso).
 - Texto visible en español; código/comentarios en español en el panel.
 - Zona horaria del negocio: `America/Chicago` (citas, semanas, slots).
+- **Sin WhatsApp (dueño 2026-12-07):** "no habrá WhatsApp, solo mensaje de
+  texto al (385) 461-2042". Todo contacto con clientes (página, chat, bots,
+  tienda Shopify, botones del panel) es mensaje de texto (`sms:`); ese número
+  no recibe llamadas. El bot de WhatsApp está apagado. Lo único que sigue por
+  WhatsApp son los avisos internos al dueño por CallMeBot (citas/compras).
 - Tema del sitio público: oscuro **monocromo** (blanco/negro/dorado del logo);
   no reintroducir acentos de color sin pedirlo (`MEMORIA.md` §3).
 

@@ -34,11 +34,11 @@ const nombreDe = (ruta) => PAGINAS[String(ruta || '/').split('?')[0]] || 'esa p�
 const TOUR = [
   ['/', 'Aquí ves el día de un vistazo: lo que vendiste, lo pendiente y cómo va el taller.'],
   ['/reparaciones', 'Cada equipo avanza de Recibido a Listo. Tocas uno para ver todo, y con "Siguiente paso" lo mueves.'],
-  ['/citas', 'Tu agenda del día, de la semana o todas. Desde aquí confirmas, avisas por WhatsApp o creas la reparación.'],
+  ['/citas', 'Tu agenda del día, de la semana o todas. Desde aquí confirmas, le mandas un mensaje o creas la reparación.'],
   ['/ventas', 'Lo que vendiste por día, semana, mes o año, con tus gastos y tu ganancia.'],
   ['/ordenes', 'Los pedidos de la web y de FB: pegas el tracking y tocas Enviar; al cliente le llega su correo.'],
   ['/inventario', 'Tus productos con su stock; con el menos y el más lo ajustas.'],
-  ['/facturas', 'Haces una factura y la mandas por correo o por WhatsApp.'],
+  ['/facturas', 'Haces una factura y la mandas por correo o por mensaje de texto.'],
   ['/clientes', 'Quién te ha comprado y cuánto, sacado de tus facturas.'],
   ['/tareas', 'Lo que tiene que hacer tu equipo, y quién.'],
   ['/en-vivo', 'Quién está en tu página web ahora mismo, en el globo.'],

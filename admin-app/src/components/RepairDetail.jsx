@@ -70,14 +70,26 @@ const CARRIERS = [
   { v: 'otra', l: 'Otra' },
 ];
 
-// Teléfono a formato internacional para wa.me (US: 10 dígitos → +1).
+// Teléfono a formato internacional (US: 10 dígitos → +1).
 export function phoneIntl(p) {
   const d = String(p || '').replace(/\D/g, '');
   return d.length === 10 ? '1' + d : d;
 }
 
+// Mensaje de texto al cliente (dueño 2026-12-07: "no habrá WhatsApp, solo
+// mensaje de texto"): abre la app de Mensajes (en el teléfono, en la Mac o
+// Enlace Móvil en Windows) con el número y el texto ya puestos; el dueño solo
+// toca enviar. iPhone y Mac separan el texto con "&", los demás con "?".
+export function abrirMensaje(tel, texto) {
+  const n = phoneIntl(tel);
+  if (!n) return false;
+  const sep = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? '&' : '?';
+  window.location.href = `sms:+${n}${texto ? `${sep}body=${encodeURIComponent(texto)}` : ''}`;
+  return true;
+}
+
 // Saludo según la hora del negocio (America/Chicago), para los mensajes de
-// WhatsApp al cliente: buenos días (5-11), buenas tardes (12-18), buenas
+// texto al cliente: buenos días (5-11), buenas tardes (12-18), buenas
 // noches (19-4). Se calcula al hacer clic en el botón.
 export function saludo() {
   const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
@@ -164,8 +176,8 @@ export default function RepairDetail({ ticketId, workers = [], isAdmin, onClose,
     finally { setSendingTrack(false); }
   };
 
-  // WhatsApp: abre wa.me con el mensaje ya escrito (número de rastreo + link
-  // de track.html). También guarda la ficha primero.
+  // Mensaje de texto con el número de rastreo + link de track.html ya escritos.
+  // También guarda la ficha primero.
   const sendTrackWhatsApp = async () => {
     setErr(''); setOk('');
     try {
@@ -177,8 +189,8 @@ export default function RepairDetail({ ticketId, workers = [], isAdmin, onClose,
     const msg = `Hola${f.customer_name ? ' ' + f.customer_name : ''}, ${saludo()}. El repuesto que necesita tu ${device} ya está en camino hacia nosotros.\n` +
       `Número de rastreo: ${f.tracking_number}${f.carrier && f.carrier !== 'otra' ? ' (' + f.carrier.toUpperCase() + ')' : ''}\n` +
       `Puedes rastrear el paquete y el estado de tu reparación aquí: ${link}`;
-    window.open('https://wa.me/' + phoneIntl(f.customer_phone) + '?text=' + encodeURIComponent(msg), '_blank');
-    setOk('Se abrió WhatsApp con el mensaje listo para enviar.');
+    abrirMensaje(f.customer_phone, msg);
+    setOk('Se abrió Mensajes con el texto listo para enviar.');
   };
 
   const onPick = async (e) => {
@@ -269,7 +281,7 @@ export default function RepairDetail({ ticketId, workers = [], isAdmin, onClose,
 
       {/* Seguimiento del repuesto en camino al taller: número de rastreo +
           paquetería, y botones para mandar el link de track.html al cliente
-          por correo o WhatsApp. Los botones guardan la ficha antes de enviar. */}
+          por correo o por mensaje de texto. Los botones guardan la ficha antes de enviar. */}
       <div className="rd-ship">
         <strong style={{ fontSize: 14 }}>Seguimiento del repuesto</strong>
         <div className="rd-grid" style={{ marginTop: 10 }}>
@@ -287,8 +299,8 @@ export default function RepairDetail({ ticketId, workers = [], isAdmin, onClose,
             </button>
             <button className="btn btn-secondary btn-sm" onClick={sendTrackWhatsApp}
               disabled={!f.tracking_number || !f.customer_phone || !trackToken}
-              title={!f.customer_phone ? 'Falta el teléfono del cliente' : (!f.tracking_number ? 'Falta el número de seguimiento' : 'Abrir WhatsApp con el mensaje listo')}>
-              Enviar por WhatsApp
+              title={!f.customer_phone ? 'Falta el teléfono del cliente' : (!f.tracking_number ? 'Falta el número de seguimiento' : 'Abrir Mensajes con el texto listo')}>
+              Enviar por mensaje
             </button>
             {f.tracking_number && (!f.customer_email || !f.customer_phone) && (
               <span className="muted" style={{ fontSize: 12 }}>

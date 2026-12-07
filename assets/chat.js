@@ -7,7 +7,8 @@
    turno "pensando" y GET /respuesta (long-poll) trae la respuesta.
    La conversación se guarda en localStorage (24 h): sigue al cambiar de
    página y retoma una respuesta que estaba en camino.
-   Abajo siempre quedan WhatsApp y Llamar para hablar con una persona.
+   Abajo siempre queda el mensaje de texto al (385) 461-2042 para hablar con
+   una persona (sin WhatsApp ni llamadas: dueño 2026-12-07).
    Sin dependencias; estilos autocontenidos (lo cargan páginas sin
    site-v3.css: privacy, terms, book-appointment).
    ============================================================ */
@@ -99,18 +100,17 @@
     style.textContent = css;
     document.head.appendChild(style);
 
-    var PHONE = '12055737840';        // línea de atención (SMS/llamadas)
-    var WA_PHONE = '18018017359';     // WhatsApp Business con el bot Angela
+    var SMS_NUM = '+13854612042';     // línea de atención: solo mensajes de texto
     var LANG = window.EST_LANG || 'es';
     function T(es, en) { return LANG === 'en' ? en : es; }
     var SITIO = /^https?:\/\/(www\.)?electronicservicetechnology\.com/i;
 
-    // Saludo para el mensaje prellenado de WhatsApp (hora local del cliente)
+    // Saludo para el mensaje de texto prellenado (hora local del cliente)
     var h = new Date().getHours();
     var saludo = LANG === 'en'
         ? (h < 12 ? 'good morning' : (h < 19 ? 'good afternoon' : 'good evening'))
         : (h < 12 ? 'buenos días' : (h < 19 ? 'buenas tardes' : 'buenas noches'));
-    var mensajeWa = encodeURIComponent(T('Hola, ' + saludo + ', me gustaría hablar con un agente!',
+    var mensajeSms = encodeURIComponent(T('Hola, ' + saludo + ', me gustaría hablar con un agente!',
                                          'Hello, ' + saludo + ', I would like to speak with an agent!'));
 
     // Sugerencias rápidas (en una página de producto, primero "¿sigue disponible?")
@@ -153,8 +153,7 @@
                 '<button type="submit" class="chat-enviar" aria-label="' + T('Enviar', 'Send') + '" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>' +
             '</form>' +
             '<div class="chat-pie">' + T('Asistente con IA, puede equivocarse. ¿Prefieres una persona? ', 'AI assistant, it can make mistakes. Prefer a person? ') +
-                '<a href="https://wa.me/' + WA_PHONE + '?text=' + mensajeWa + '" target="_blank" rel="noopener">WhatsApp</a> · ' +
-                '<a href="tel:+' + PHONE + '">' + T('Llamar', 'Call') + '</a>' +
+                '<a href="sms:' + SMS_NUM + '?&body=' + mensajeSms + '">' + T('Mensaje de texto', 'Text us') + '</a>' +
             '</div>' +
         '</div>';
     document.body.appendChild(wrap);

@@ -6,7 +6,7 @@ import PageHead from '../components/PageHead.jsx';
 import Tabs from '../components/Tabs.jsx';
 import MoreMenu from '../components/MoreMenu.jsx';
 import RepairDetail, {
-  statusLabel, DEVICE_TYPES, serviceTypeLabel, phoneIntl, saludo,
+  statusLabel, DEVICE_TYPES, serviceTypeLabel, phoneIntl, saludo, abrirMensaje,
 } from '../components/RepairDetail.jsx';
 import { fechaCorta, hace, diasDesde, diaKey, iniciales } from '../fechas.js';
 import './Repairs.css';
@@ -204,8 +204,8 @@ function Resumen({ t, err, ok, invOptions, invBusy, onVincular, onVer, onCorreo,
           title={!t.customer_email ? 'El cliente no tiene correo guardado' : `Enviar la factura en PDF a ${t.customer_email}`}
           onClick={() => onCorreo(t)}>✉ Factura por correo</button>
         <button type="button" className="btn btn-secondary btn-sm" disabled={invBusy === t.id || !t.customer_phone}
-          title={!t.customer_phone ? 'El cliente no tiene teléfono guardado' : 'Enviar el link del PDF de la factura por WhatsApp'}
-          onClick={() => onWhatsApp(t)}>Factura por WhatsApp</button>
+          title={!t.customer_phone ? 'El cliente no tiene teléfono guardado' : 'Enviar el link del PDF de la factura por mensaje de texto'}
+          onClick={() => onWhatsApp(t)}>Factura por mensaje</button>
       </div>
     </div>
   );
@@ -293,13 +293,13 @@ export default function Repairs() {
       const device = [t.device_brand, t.device_model].filter(Boolean).join(' ') || 'equipo';
       const link = window.location.origin + d.path;
       const msg = `Hola${t.customer_name ? ' ' + t.customer_name : ''}, ${saludo()}. Aquí tienes tu factura ${d.invoice_number} de ElectronicST por la reparación de tu ${device} (PDF): ${link}`;
-      window.open('https://wa.me/' + phoneIntl(t.customer_phone) + '?text=' + encodeURIComponent(msg), '_blank');
-      setOk('Se abrió WhatsApp con el link de la factura listo para enviar.');
+      abrirMensaje(t.customer_phone, msg);
+      setOk('Se abrió Mensajes con el link de la factura listo para enviar.');
     } catch (e) { setErr(e.message); }
     setInvBusy(null);
   };
 
-  // "Avisar por WhatsApp" (columna Listo): mismo armado de wa.me con saludo()
+  // "Avisar por mensaje" (columna Listo): mensaje de texto con saludo()
   // que la factura; la recogida es con cita (mismo link que el correo de "lista").
   const avisarListo = (t) => {
     setErr(''); setOk('');
@@ -309,8 +309,8 @@ export default function Repairs() {
     const msg = `Hola${t.customer_name ? ' ' + t.customer_name : ''}, ${saludo()}. Tu ${device} ya está listo para recoger en ElectronicST (${repNum(t)}).` +
       (saldo > 0 ? ` El saldo pendiente es de ${money(saldo)}.` : '') +
       `\nLa recogida es con cita; agenda tu hora aquí: ${link}`;
-    window.open('https://wa.me/' + phoneIntl(t.customer_phone) + '?text=' + encodeURIComponent(msg), '_blank');
-    setOk('Se abrió WhatsApp con el aviso listo para enviar.');
+    abrirMensaje(t.customer_phone, msg);
+    setOk('Se abrió Mensajes con el aviso listo para enviar.');
   };
 
   const load = useCallback((silent) => {
@@ -523,8 +523,8 @@ export default function Repairs() {
               {listo ? (
                 <>
                   <button type="button" className="btn-step" disabled={!t.customer_phone}
-                    title={t.customer_phone ? 'Abrir WhatsApp con el aviso listo' : 'El cliente no tiene teléfono guardado'}
-                    onClick={stop(() => avisarListo(t))}>Avisar por WhatsApp</button>
+                    title={t.customer_phone ? 'Abrir Mensajes con el aviso listo' : 'El cliente no tiene teléfono guardado'}
+                    onClick={stop(() => avisarListo(t))}>Avisar por mensaje</button>
                   <button type="button" className="rep2-link" disabled={stepBusy === t.id}
                     title="Marcar como entregada (cuenta como venta de hoy)"
                     onClick={stop(() => entregar(t))}>

@@ -54,15 +54,15 @@ const T = (idioma, es, en) => (idioma === 'en' ? en : es);
 function fallbackSinIA(idioma) {
   return [
     T(idioma, 'Ahorita no puedo responder por aquí 😕', 'I can’t answer here right now 😕'),
-    T(idioma, 'Escríbenos por WhatsApp o llámanos con los botones de abajo y te atendemos enseguida.',
-      'Message us on WhatsApp or give us a call with the buttons below and we’ll help you right away.')
+    T(idioma, 'Mándanos un mensaje de texto al (385) 461-2042 (el enlace de abajo) y te atendemos enseguida.',
+      'Text us at (385) 461-2042 (the link below) and we’ll help you right away.')
   ];
 }
 
 function fallbackError(idioma) {
   return [T(idioma,
-    'Uy, se me complicó responder ahorita. ¿Me escribes de nuevo en un momento? Si es urgente, toca WhatsApp o Llamar aquí abajo.',
-    'Sorry, I had trouble answering just now. Could you send that again in a moment? If it’s urgent, tap WhatsApp or Call below.')];
+    'Uy, se me complicó responder ahorita. ¿Me escribes de nuevo en un momento? Si es urgente, toca "Mensaje de texto" aquí abajo.',
+    'Sorry, I had trouble answering just now. Could you send that again in a moment? If it’s urgent, tap "Text us" below.')];
 }
 
 // En la página cada respuesta va en UNA sola burbuja (decisión del dueño): si
@@ -113,8 +113,8 @@ export function crearRouter({ pool } = {}) {
     if (checks.some(([lim, k]) => lim.tooMany(k).limited)) {
       return res.status(429).json({
         error: T(idioma,
-          'Has enviado muchos mensajes seguidos. Para seguir, escríbenos por WhatsApp o llámanos.',
-          'You’ve sent a lot of messages in a row. To keep going, message us on WhatsApp or call us.')
+          'Has enviado muchos mensajes seguidos. Para seguir, mándanos un mensaje de texto al (385) 461-2042.',
+          'You’ve sent a lot of messages in a row. To keep going, text us at (385) 461-2042.')
       });
     }
     if (pensandoAhora() >= MAX_PENSANDO || pensandoAhora(ip) >= MAX_PENSANDO_IP) {

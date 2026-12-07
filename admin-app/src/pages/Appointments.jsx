@@ -6,7 +6,7 @@ import FormPage from '../components/FormPage.jsx';
 import PageHead from '../components/PageHead.jsx';
 import Tabs from '../components/Tabs.jsx';
 import MoreMenu from '../components/MoreMenu.jsx';
-import { phoneIntl, saludo } from '../components/RepairDetail.jsx';
+import { phoneIntl, saludo, abrirMensaje } from '../components/RepairDetail.jsx';
 import { hoyKey, diaCorto, fechaCorta } from '../fechas.js';
 import './Appointments.css';
 
@@ -308,7 +308,7 @@ export default function Appointments() {
     }
   };
 
-  // WhatsApp al cliente (mismo armado de wa.me con saludo() que Reparaciones).
+  // Mensaje de texto al cliente (mismo armado con saludo() que Reparaciones).
   const whatsApp = (c) => {
     const cuando = fechaCorta(fechaDe(c), { conHora: false });
     const dia = ['hoy', 'mañana', 'ayer'].includes(cuando) ? 'de ' + cuando : 'del ' + cuando;
@@ -316,7 +316,7 @@ export default function Appointments() {
     const msg = c.estado === 'pendiente'
       ? `${hola} Te escribimos de ElectronicST para confirmar tu cita ${dia} a las ${fmtHora(c.hora)} (${c.servicio}). ¿Nos confirmas que vienes?`
       : `${hola} Te escribimos de ElectronicST por tu cita ${dia} a las ${fmtHora(c.hora)} (${c.servicio}).`;
-    window.open('https://wa.me/' + phoneIntl(c.telefono) + '?text=' + encodeURIComponent(msg), '_blank');
+    abrirMensaje(c.telefono, msg);
   };
 
   // "Crear reparación": abre Reparaciones con el formulario nuevo y los datos
@@ -338,7 +338,7 @@ export default function Appointments() {
       <button key={key} type="button" className={'cit2-btn ' + cls} disabled={!!busy} title={title}
         onClick={(e) => { e.stopPropagation(); fn(); }}>{label}</button>
     );
-    const wa = c.telefono && btn('WhatsApp', () => whatsApp(c), '', 'wa', 'Escribirle por WhatsApp');
+    const wa = c.telefono && btn('Mensaje', () => whatsApp(c), '', 'wa', 'Escribirle por mensaje de texto');
     const rep = btn('Crear reparación', () => crearReparacion(c), 'cit2-btn-au', 'rep', 'Abrir una reparación con estos datos');
     let items = [];
     if (c.estado === 'pendiente') items = [btn(busy === c.id + 'confirmada' ? '…' : 'Confirmar', () => changeEstado(c, 'confirmada'), 'cit2-btn-k', 'conf'), wa];

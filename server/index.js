@@ -353,9 +353,10 @@ async function start() {
   setInterval(checkDeliveries, 15 * 60 * 1000).unref();
   setTimeout(checkDeliveries, 60 * 1000).unref(); // primera pasada al minuto
 
-  // Bot de WhatsApp (Angel): corre en el mismo proceso (ver server/wa-bot/).
-  // Se puede desactivar con BOT_ENABLED=false. Un fallo del bot no tumba la web.
-  if (process.env.BOT_ENABLED !== 'false') {
+  // Bot de WhatsApp (Angel, server/wa-bot/): APAGADO. El dueño (2026-12-07):
+  // "no habrá WhatsApp, solo mensaje de texto al (385) 461-2042". Solo arranca
+  // si alguien pone WHATSAPP_BOT=on a propósito. Un fallo del bot no tumba la web.
+  if (process.env.WHATSAPP_BOT === 'on') {
     import('./wa-bot/index.js')
       .then((m) => { waBot = m; m.iniciarBotSeguro(); })
       .catch((err) => console.error('[bot] No se pudo iniciar:', err.message));

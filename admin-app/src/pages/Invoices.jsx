@@ -5,7 +5,7 @@ import { api } from '../api.js';
 import PageHead from '../components/PageHead.jsx';
 import Tabs from '../components/Tabs.jsx';
 import MoreMenu from '../components/MoreMenu.jsx';
-import { phoneIntl, saludo } from '../components/RepairDetail.jsx';
+import { phoneIntl, saludo, abrirMensaje } from '../components/RepairDetail.jsx';
 import { fechaCorta, diaKey, hoyKey } from '../fechas.js';
 
 /* Facturas (Bill of Sale). Listado + formulario + documento imprimible.
@@ -689,7 +689,7 @@ export default function Invoices() {
     } catch (e) { setErr(e.message); }
     setFilaBusy(null);
   };
-  // Igual que "Factura por WhatsApp" de Reparaciones: wa.me con el link
+  // Igual que "Factura por mensaje" de Reparaciones: mensaje de texto con el link
   // público del PDF (/api/track/:token/invoice.pdf) ya escrito.
   const whatsappFila = async (inv) => {
     const t = ticketPorId[inv.repair_id];
@@ -700,8 +700,8 @@ export default function Invoices() {
       const device = [t.device_brand, t.device_model].filter(Boolean).join(' ') || 'equipo';
       const link = window.location.origin + d.path;
       const msg = `Hola${t.customer_name ? ' ' + t.customer_name : ''}, ${saludo()}. Aquí tienes tu factura ${d.invoice_number} de ElectronicST por la reparación de tu ${device} (PDF): ${link}`;
-      window.open('https://wa.me/' + phoneIntl(t.customer_phone) + '?text=' + encodeURIComponent(msg), '_blank');
-      setOk('Se abrió WhatsApp con el link de la factura listo para enviar.');
+      abrirMensaje(t.customer_phone, msg);
+      setOk('Se abrió Mensajes con el link de la factura listo para enviar.');
     } catch (e) { setErr(e.message); }
     setFilaBusy(null);
   };
@@ -851,7 +851,7 @@ export default function Invoices() {
                           )}
                           {vias.whatsapp && (
                             <button type="button" className="fac2-mini" disabled={ocupada}
-                              title="Mandar el link del PDF por WhatsApp" onClick={() => whatsappFila(inv)}>WhatsApp</button>
+                              title="Mandar el link del PDF por mensaje de texto" onClick={() => whatsappFila(inv)}>Mensaje</button>
                           )}
                           <MoreMenu title="Más opciones de la factura" items={[
                             { label: 'Ver factura', onClick: () => verFila(inv) },
