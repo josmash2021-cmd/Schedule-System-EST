@@ -240,7 +240,8 @@ app.use('/x/s/customers', adminCustomersRouter);
 app.use('/x/s/demo-data', adminDemoDataRouter); // solo consulta/borra los datos demo
 app.use('/x/s/settings', adminSettingsRouter);
 app.use('/x/s/vivo', vivoRouters.panel);
-app.use('/x/s/asistente', require('./asistente')); // la burbuja del panel (admin-app/src/components/asistente)
+app.use('/x/s/asistente', require('./asistente'));
+app.use('/x/s/avisos', require('./routes/adminAvisos')); // avisos de venta "¡Cha-ching!" (server/lib/avisos.js) // la burbuja del panel (admin-app/src/components/asistente)
 
 // Entrada del panel tras el slug secreto. Slug incorrecto → next() → 404 por
 // defecto, idéntico a cualquier ruta desconocida (sin pistas). El bundle es
@@ -251,6 +252,37 @@ function slugOk(slug) {
   const b = Buffer.from(String(ADMIN_PATH));
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+// Service worker de los avisos de venta (admin-app/public/sw-avisos.js). Va en
+// /x/ para que cubra el panel (/x/<slug>) y pueda pasarle el aviso si está a
+// la vista; no guarda nada en caché (no intercepta pedidos).
+app.get('/x/sw-avisos.js', (req, res) => {
+  const f = path.join(ADMIN_DIST, 'sw-avisos.js');
+  if (!fs.existsSync(f)) return res.status(404).end();
+  res.set({ 'Service-Worker-Allowed': '/x/', 'Cache-Control': 'no-cache', 'Content-Type': 'text/javascript; charset=utf-8' });
+  return res.sendFile(f);
+});
+
+// Manifiesto para instalar el panel como app (en iPhone los avisos push solo
+// llegan a una app agregada a la pantalla de inicio). Lleva el slug en
+// start_url, por eso no es un archivo público.
+app.get('/x/:slug/app.webmanifest', (req, res, next) => {
+  if (!slugOk(req.params.slug)) return next();
+  res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-cache' });
+  res.type('application/manifest+json').send(JSON.stringify({
+    name: 'ElectronicST · Panel',
+    short_name: 'ElectronicST',
+    start_url: `/x/${req.params.slug}`,
+    scope: '/x/',
+    display: 'standalone',
+    background_color: '#0a0a0a',
+    theme_color: '#0a0a0a',
+    icons: [
+      { src: '/x/static/img/app-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/x/static/img/app-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+  }));
+});
+
 app.get('/x/:slug', (req, res, next) => {
   if (!slugOk(req.params.slug)) return next();
   res.set('X-Robots-Tag', 'noindex, nofollow');

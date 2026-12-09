@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../auth.jsx';
 import { api } from '../api.js';
 import ChangePasswordForm from '../components/ChangePasswordForm.jsx';
+import { sonidoActivo, ponerSonido, chaChing } from '../avisos/sonido.js';
+import { estado as estadoPush, activar as activarPush, desactivar as desactivarPush, probar as probarPush, esIPhone, instalada, soportaPush, enPanelReal } from '../avisos/push.js';
 
 // Restos de la antigua "Simulación (demo)". La tarjeta solo aparece si aún
 // queda algo demo en la base; al borrarlo desaparece sola y no vuelve.
@@ -114,6 +116,75 @@ function DropoffsCard() {
   );
 }
 
+// Avisos de venta "¡Cha-ching!" (como Shopify): el sonido y los avisos del
+// sistema en este aparato aunque el panel esté cerrado (src/avisos/).
+function AvisosCard() {
+  const [sonido, setSonido] = useState(sonidoActivo());
+  const [st, setSt] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [ok, setOk] = useState('');
+  const leer = () => estadoPush().then(setSt).catch(() => setSt({ soportado: false, activo: false }));
+  useEffect(() => { leer(); }, []);
+
+  const cambiarSonido = (v) => { setSonido(v); ponerSonido(v); if (v) chaChing(); };
+  const probarAqui = () => { setErr(''); setOk(''); window.dispatchEvent(new Event('est:aviso-prueba')); };
+  const accion = async (fn, msg) => {
+    setBusy(true); setErr(''); setOk('');
+    try { const r = await fn(); setOk(typeof msg === 'function' ? msg(r) : msg); await leer(); } catch (e) { setErr(e.message); } finally { setBusy(false); }
+  };
+  const iphoneSinInstalar = esIPhone() && !instalada();
+
+  return (
+    <div className="card" style={{ maxWidth: 560, marginTop: 18 }}>
+      <h3>Avisos de ventas</h3>
+      <p className="muted" style={{ margin: '0 0 12px' }}>
+        Cuando llega una venta (de la página, de FB o del mostrador) sale el aviso "¡Cha-ching! Nueva venta" con el monto y suena la caja registradora, como en Shopify.
+      </p>
+      {err && <div className="alert alert-error">{err}</div>}
+      {ok && <div className="alert alert-ok">{ok}</div>}
+      <label style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 12px', cursor: 'pointer' }}>
+        <input type="checkbox" style={{ width: 18, height: 18 }} checked={sonido} onChange={(e) => cambiarSonido(e.target.checked)} />
+        <span>Sonido de caja registradora</span>
+      </label>
+      <button type="button" className="btn btn-secondary btn-sm" onClick={probarAqui}>Probar aviso</button>
+
+      <h3 style={{ margin: '20px 0 6px', fontSize: 14 }}>En este aparato, aunque el panel esté cerrado</h3>
+      {!enPanelReal() ? <p className="muted" style={{ margin: 0 }}>Disponible en el panel publicado.</p>
+        : !st ? <span className="spinner" />
+          : st.activo ? (
+            <>
+              <p className="muted" style={{ margin: '0 0 10px' }}>Activado: te llega la notificación del sistema aunque cierres el panel.</p>
+              <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+                <button type="button" className="btn btn-primary btn-sm" disabled={busy}
+                  onClick={() => accion(probarPush, (r) => (r && r.enviados ? 'Listo: te mandé un aviso de prueba.' : 'No se pudo mandar la prueba a este aparato.'))}>
+                  Mandar aviso de prueba
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" disabled={busy}
+                  onClick={() => accion(desactivarPush, 'Listo: ya no te llegarán avisos en este aparato.')}>Desactivar aquí</button>
+              </div>
+            </>
+          ) : (
+            <>
+              {iphoneSinInstalar ? (
+                <p className="muted" style={{ margin: '0 0 10px' }}>
+                  En iPhone los avisos solo llegan al panel instalado: en Safari toca <b>Compartir</b> → <b>Agregar a inicio</b>, abre el panel desde ese ícono y vuelve aquí a activarlos.
+                </p>
+              ) : !soportaPush() ? (
+                <p className="muted" style={{ margin: '0 0 10px' }}>Este navegador no permite avisos. Prueba con Chrome, Edge o Safari actualizado.</p>
+              ) : (
+                <p className="muted" style={{ margin: '0 0 10px' }}>Te pedirá permiso para mandarte notificaciones. Hazlo en cada aparato donde quieras recibirlas (tu teléfono, tu computadora).</p>
+              )}
+              <button type="button" className="btn btn-primary btn-sm" disabled={busy || iphoneSinInstalar || !soportaPush()}
+                onClick={() => accion(activarPush, 'Listo: los avisos de ventas llegarán a este aparato.')}>
+                {busy ? <span className="spinner" /> : 'Recibir avisos en este aparato'}
+              </button>
+            </>
+          )}
+    </div>
+  );
+}
+
 export default function Settings({ forced }) {
   const { user, logout } = useAuth();
 
@@ -144,6 +215,7 @@ export default function Settings({ forced }) {
         <p className="muted" style={{ margin: '0 0 6px' }}>Usuario: <strong style={{ color: '#111' }}>{user.username}</strong></p>
         <p className="muted" style={{ margin: 0 }}>Rol: {user.role === 'admin' ? 'Administrador' : 'Trabajador'}</p>
       </div>
+      {user.role === 'admin' && <AvisosCard />}
       {user.role === 'admin' && <DropoffsCard />}
       {user.role === 'admin' && <DemoDataCard />}
     </>

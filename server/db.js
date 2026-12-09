@@ -394,6 +394,22 @@ async function initDb() {
       );
     `);
 
+    // ----- Avisos de venta al panel (como Shopify) -----
+    // Aparatos del dueño suscritos a las notificaciones push ("¡Cha-ching!
+    // Nueva venta"). Las llaves VAPID viven en shop_settings ('vapid').
+    // Ver server/lib/avisos.js.
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS push_subs (
+        id         SERIAL PRIMARY KEY,
+        user_id    INTEGER REFERENCES users(id) ON DELETE CASCADE,
+        endpoint   TEXT UNIQUE NOT NULL,
+        p256dh     TEXT NOT NULL,
+        auth       TEXT NOT NULL,
+        aparato    TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+
     // ----- Visitas de la página en vivo (página "En vivo" del panel) -----
     // Una fila por sesión (30 min sin actividad = sesión nueva) y una por
     // página vista. Sin IP ni datos de contacto: solo ciudad aproximada (la

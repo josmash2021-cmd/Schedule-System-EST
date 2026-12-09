@@ -2116,3 +2116,21 @@ a function", 37,450 reinicios). Cambios:
   subidos al tema en vivo.
 - Se quedan a propósito: los avisos internos al dueño por CallMeBot
   (WhatsApp a su número) y "WhatsApp" como fuente de visitas en En vivo.
+
+## 32. Avisos de venta "Orden nueva #…" (como Shopify) — 2026-12-07/08
+
+Mapa en AGENTS → "Avisos de venta". Lo que no es obvio:
+- **Web Push sin librerías:** el panel no agrega dependencias sin permiso, así
+  que VAPID y el cifrado aes128gcm (RFC 8291) están hechos con `crypto` de Node
+  en `server/lib/avisos.js`. El cifrado se verificó byte a byte con el ejemplo
+  del RFC 8291 §5 (`_cifrar` acepta llave y sal fijas solo para esa prueba).
+- **iPhone:** el push solo llega a la app instalada desde Safari ("Agregar a
+  inicio") con el manifiesto nuevo; un ícono agregado ANTES de este cambio abre
+  como página normal y hay que borrarlo y volver a agregarlo.
+- El service worker no cachea nada (no intercepta pedidos) para no romper el
+  panel; vive en `/x/` para que su alcance cubra `/x/<slug>` y pueda pasarle el
+  aviso a la ventana visible (así no sale dos veces con el sonido).
+- El número de orden (1000 + id) es nuevo: antes las órdenes no tenían número
+  visible.
+- El sonido es propio (Web Audio): cajón, campanita y monedas. No copiar el de
+  Shopify.

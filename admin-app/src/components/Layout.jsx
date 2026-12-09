@@ -5,6 +5,7 @@ import { api, apiRoot } from '../api.js';
 import './MenuTel.css';
 import './MenuPC.css';
 import Asistente from './asistente/Asistente.jsx';
+import AvisosVenta from '../avisos/AvisosVenta.jsx';
 
 /* Shell del panel: menú lateral agrupado por el día de trabajo (Taller,
    Tienda, Equipo) con numeritos de pendientes y botón "+ Nuevo" para crear
@@ -255,6 +256,7 @@ export default function Layout({ children }) {
       </div>
 
       <Asistente menuAbierto={menuAbierto} />
+      <AvisosVenta />
       <>
           {/* Teléfono, como la app de Shopify: círculo "+", píldora de íconos y En vivo. */}
           <nav className="sb-bar" aria-label="Accesos rápidos">

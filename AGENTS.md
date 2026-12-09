@@ -793,6 +793,37 @@ ventas usan la MISMA definición que `Sales.jsx` (3 fuentes). De arriba abajo:
 - Las vistas previas de cambios visuales para el dueño van SIEMPRE en la
   misma página de muestra (artifact "Nuevo Dashboard ElectronicST").
 
+### Avisos de venta (como Shopify, 2026-12-07/08)
+Dueño: "el panel debe avisar con una notificación como Shopify cuando llegó una
+venta, con sonido de dinero"; "es para cuando esté afuera del panel, en mi
+teléfono (lo puse en mi pantalla de inicio)"; "más moderno, más pequeño, que diga
+Orden nueva #2953 y a la derecha el precio en blanco pero pequeño".
+- **Número de orden** = 1000 + id (como REP-1xxx): sale en los avisos y en la
+  tarjeta de cada orden (`Orders.jsx`).
+- **Panel abierto:** `admin-app/src/avisos/AvisosVenta.jsx` (en `Layout`) pregunta
+  cada 20 s `GET /x/s/avisos?desde=` (pedidos de la página/FB y ventas de mostrador
+  de OTRA persona; `desde` = el `ahora` de la base que devolvió la llamada
+  anterior) y muestra la tarjeta de vidrio oscuro (`avisos.css`, prefijo `av-`:
+  logo de la app, "Orden nueva #1012", precio pequeño en blanco a la derecha) con
+  la caja registradora (`sonido.js`, sintetizada con Web Audio: NO es el sonido
+  de Shopify). Cada venta sale una vez (`sessionStorage['est_avisos_vistos']`).
+- **Panel cerrado (push):** `server/lib/avisos.js` hace Web Push SIN librerías
+  (VAPID ES256 + cifrado aes128gcm del RFC 8291, probado contra el ejemplo
+  oficial); llaves VAPID creadas solas en `shop_settings` ('vapid'); aparatos en
+  la tabla `push_subs`. Se dispara en `orders.createFromStripe` (Stripe y PayPal;
+  no avisa órdenes de más de 2 h recuperadas por la sincronización). Rutas en
+  `server/routes/adminAvisos.js` (`/x/s/avisos`, `/push/clave|aparatos|suscribir|
+  quitar|probar`). Service worker `admin-app/public/sw-avisos.js` servido en
+  `/x/sw-avisos.js` (alcance `/x/`): si el panel está a la vista le pasa el aviso
+  (no sale doble); si no, notificación del sistema que al tocarla abre la orden.
+- **Instalar como app:** manifiesto dinámico `/x/<slug>/app.webmanifest` (lo pone
+  `src/main.jsx`; lleva el slug, por eso no es archivo fijo), íconos
+  `public/img/app-192|512.png` y `apple-touch-icon.png`. En iPhone el push solo
+  llega a la app agregada a la pantalla de inicio (iOS 16.4+): Safari → Compartir →
+  Agregar a inicio, abrirla desde el ícono y en **Ajustes → Avisos de ventas →
+  "Recibir avisos en este aparato"**. Ahí también: sonido sí/no, "Probar aviso" y
+  "Mandar aviso de prueba".
+
 ### Asistente del panel (la burbuja, 2026-12-07)
 El bot de `accountingplatform` portado al panel (dueño: "ese bot lo quiero
 igual pero para mi panel completamente y que pueda hacer todo lo que le

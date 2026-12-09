@@ -50,6 +50,8 @@ async function createFromStripe(order) {
     ]
   );
   await autoInvoice(r.rows[0]);
+  // Aviso "¡Cha-ching! Nueva venta" a los aparatos del dueño (solo si se insertó).
+  if (r.rows[0]) require('../lib/avisos').ordenNueva(r.rows[0]);
   return r.rows[0] || null;
 }
 

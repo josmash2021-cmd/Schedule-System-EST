@@ -474,7 +474,7 @@ export default function Orders() {
         <span className="av">{iniciales(o.customer_name)}</span>
         <div className="lcard-main">
           <div className="lcard-title">{o.customer_name || '—'}</div>
-          <div className="lcard-sub">{articuloPrincipal(o)} · {origenTxt(o)} · {cuando(o.created_at)}</div>
+          <div className="lcard-sub">#{1000 + Number(o.id)} · {articuloPrincipal(o)} · {origenTxt(o)} · {cuando(o.created_at)}</div>
         </div>
         {o.ship_status === 'pendiente' && trackForm(o)}
         {o.ship_status === 'enviado' && (
