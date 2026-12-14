@@ -47,7 +47,7 @@ router.get('/:id/pdf', requireRole('admin'), async (req, res) => {
     if (!inv) return res.status(404).json({ error: 'Factura no encontrada.' });
     const pdf = await buildInvoicePdf(inv);
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="Receipt-${inv.invoice_number || id}.pdf"`);
+    res.setHeader('Content-Disposition', `inline; filename="${inv.doc_kind === 'invoice' ? 'Invoice' : 'Receipt'}-${inv.invoice_number || id}.pdf"`);
     res.send(pdf);
   } catch (err) {
     console.error('invoice pdf error:', err.message);

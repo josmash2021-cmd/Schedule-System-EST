@@ -507,6 +507,9 @@ async function initDb() {
     // eliminarla la anula (repone stock). FALSE cuando la factura se hizo
     // DESDE una venta ya existente (botón Facturar de Ventas): esa venta manda.
     await client.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS sale_generated BOOLEAN NOT NULL DEFAULT FALSE;`);
+    // 'receipt' = recibo de una venta (el de siempre) · 'invoice' = factura de
+    // servicios (horas, secciones). Solo cambia el título del documento.
+    await client.query(`ALTER TABLE invoices ADD COLUMN IF NOT EXISTS doc_kind TEXT NOT NULL DEFAULT 'receipt';`);
 
     // Sembrar el primer admin desde ADMIN_PASSWORD (idempotente): solo si aún
     // no existe ningún admin. Nace con must_change_password para forzar rotación.

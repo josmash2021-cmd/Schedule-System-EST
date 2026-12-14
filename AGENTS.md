@@ -422,7 +422,15 @@ cambies estructura, flujos o convenciones.
   ficha del producto con `PATCH /x/s/inventory/movements/:id`; sin ella cuenta
   la fecha de registro — TODAS las entradas cuentan, incluidas las
   retroactivas de stock inicial),
-  `Invoices.jsx` (Facturas: Bill of Sale por venta/reparación, formulario +
+  `Invoices.jsx` (Facturas: **diseño moderno 2026-12-14** — franja negra con
+  logo blanco/dorado, filo dorado, De/Para sin cajas, total grande, secciones
+  en dorado con subtotal; el documento del panel (`InvoiceDoc`) y el PDF
+  (`server/lib/invoicePdf.js`) son el MISMO diseño, en inglés: si cambias uno,
+  cambia el otro. "Documento" Recibo/Factura (`invoices.doc_kind` receipt|
+  invoice, solo cambia el título); cada línea puede llevar sección, detalle
+  (`desc`, gris debajo) y "Por hora" (`unit:'hr'`, qty = horas en cuartos,
+  price = tarifa; la venta generada lleva qty entero o 1 línea por el importe);
+  Bill of Sale por venta/reparación, formulario +
   documento imprimible con `window.print()`, sin librerías de PDF; datos del
   vendedor recordados en localStorage `est_invoice_seller`; **vista previa en
   vivo** del documento al lado del formulario, layout `.inv-editor` a ancho

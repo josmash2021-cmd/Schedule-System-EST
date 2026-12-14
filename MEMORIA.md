@@ -2134,3 +2134,25 @@ Mapa en AGENTS → "Avisos de venta". Lo que no es obvio:
   visible.
 - El sonido es propio (Web Audio): cajón, campanita y monedas. No copiar el de
   Shopify.
+
+## 33. Facturas modernas + facturas de servicios por hora — 2026-12-14
+
+Dueño: "moderniza los invoices" y "créame un invoice de que hice un panel
+administrativo de productos de la página: $100, colócalo por hora y desglosa
+el desarrollo y la integración". Cliente: CCS58IMPORT (lo dijo él; la emite
+ElectronicST, LLC).
+- Diseño nuevo igual en el panel (`InvoiceDoc`) y en el PDF (`invoicePdf.js`):
+  franja negra + logo blanco (`logo-cruise.png`) + filo dorado degradado,
+  título RECEIPT/INVOICE en dorado, De / Para, total grande con Date/Time/
+  Payment/Serial, tabla con líneas finas, totales a la derecha y garantía/
+  términos/notas a la izquierda; pie con la web y el (385) 461-2042. Si el
+  vendedor NO es ElectronicST no sale el logo (sale su nombre).
+- El PDF ya salta de página (repite la cabecera de la tabla y el pie en cada
+  hoja: `bufferPages`).
+- `doc_kind` nuevo (columna con DEFAULT 'receipt': las viejas siguen igual).
+  Al pasar a Factura se quita la garantía de 90 días por defecto.
+- Las facturas automáticas (órdenes y reparaciones) ahora ponen el teléfono
+  (385) 461-2042; antes ponían el viejo (205) 573-7840.
+- Los $100 del panel de CCS58IMPORT: el dueño dijo "$100 en total" y que yo
+  decidiera las horas → 5 h a $20/h (Development 3 h, Integration 2 h).
+

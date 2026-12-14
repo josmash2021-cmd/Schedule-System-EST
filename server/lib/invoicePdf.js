@@ -1,38 +1,49 @@
-/* Generador del PDF del Bill of Sale con pdfkit: replica el diseño del
-   documento del panel (InvoiceDoc): header con logo, cajas Service Provider /
-   Client Information con cada dato identificado por su etiqueta (NAME /
-   PHONE NUMBER / ADDRESS / EMAIL), Sale Information, tabla de artículos,
-   totales, garantía y términos.
-   Letter (612×792 pt), monocromo, fuentes Helvetica de serie. */
+/* Generador del PDF de recibos y facturas con pdfkit. Replica el documento
+   del panel (InvoiceDoc en admin-app/src/pages/Invoices.jsx).
+   Diseño moderno (2026-12-14, pedido del dueño: "moderniza los invoices"):
+   franja negra arriba con el logo blanco/dorado y el título, filo dorado,
+   De / Para sin cajas, total grande con fecha y pago, tabla limpia con
+   líneas finas, secciones con subtotal (Development, Integration…), líneas
+   por hora ("3 h · $20.00/h"), totales a la derecha y garantía/términos/
+   notas en renglones. Todo en inglés. Letter (612×792 pt), Helvetica. */
 const fs = require('fs');
 const path = require('path');
 const PDFDocument = require('pdfkit');
 
-// Logo EST negro + brazo dorado (fondo transparente): la versión normal es
-// blanca y no se ve sobre el papel blanco del documento.
-const LOGO = path.resolve(__dirname, '..', 'public', 'assets', 'img', 'logo-receipt.png');
+// Logo blanco con el brazo dorado: va sobre la franja negra.
+const LOGO = path.resolve(__dirname, '..', 'public', 'assets', 'img', 'logo-cruise.png');
 
-const money = (n) => `$${Number(n || 0).toFixed(2)}`;
+const INK = '#111111';
+const SUB = '#55555c';
+const MUTED = '#8a8a92';
+const LINE = '#e4e4e8';
+const GOLD = '#c8a24b';
+const BAND = '#0b0b0c';
 
-// pg devuelve sale_date (tipo DATE) como Date y sale_time como "HH:MM:SS";
-// en el PDF van formateados en inglés (MM/DD/YYYY y HH:MM), nunca el crudo.
-function fmtDate(v) {
-  if (!v) return '—';
-  if (v instanceof Date) {
-    const iso = v.toISOString().slice(0, 10); // YYYY-MM-DD
-    const [y, m, d] = iso.split('-');
-    return `${m}/${d}/${y}`;
-  }
-  const s = String(v);
+const money = (n) => {
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+const horas = (n) => `${Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 })} h`;
+
+const MESES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+// pg devuelve sale_date (DATE) como Date y sale_time como "HH:MM:SS"; el
+// panel manda 'YYYY-MM-DD'. En el PDF: "December 14, 2026" y "3:20 PM".
+function partesFecha(v) {
+  if (!v) return null;
+  const s = v instanceof Date ? v.toISOString().slice(0, 10) : String(v);
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${m[2]}/${m[3]}/${m[1]}` : s;
+  return m ? { y: m[1], m: Number(m[2]), d: Number(m[3]) } : null;
 }
-// Hora en formato 12h (5:44 PM), no 24h.
+function fechaCorta(v) {
+  const p = partesFecha(v);
+  return p ? `${MESES[p.m - 1].slice(0, 3)} ${p.d}, ${p.y}` : (v ? String(v) : '—');
+}
 function fmtTime(v) {
-  if (!v) return '—';
-  const s = String(v);
-  const m = s.match(/^(\d{2}):(\d{2})/);
-  if (!m) return s;
+  if (!v) return null;
+  const m = String(v).match(/^(\d{2}):(\d{2})/);
+  if (!m) return String(v);
   let h = Number(m[1]);
   const ampm = h >= 12 ? 'PM' : 'AM';
   h = h % 12 || 12;
@@ -40,30 +51,10 @@ function fmtTime(v) {
 }
 
 // El método de pago se guarda en español en la DB; el PDF va en inglés.
-const PAYMENT_EN = { tarjeta: 'Card', efectivo: 'Cash', transferencia: 'Transfer', otro: 'Other' };
-const fmtPayment = (v) => PAYMENT_EN[String(v || '').toLowerCase()] || v || '—';
+const PAYMENT_EN = { tarjeta: 'Card', efectivo: 'Cash', transferencia: 'Bank transfer', otro: 'Other' };
+const fmtPayment = (v) => PAYMENT_EN[String(v || '').toLowerCase()] || v || null;
 
-// Dimensiones de un PNG leyendo su cabecera IHDR (sin dependencias).
-function pngSize(file) {
-  try {
-    const buf = fs.readFileSync(file);
-    if (buf.length > 24 && buf.toString('ascii', 12, 16) === 'IHDR') {
-      return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
-    }
-  } catch (_) { /* sin logo */ }
-  return null;
-}
-
-function caja(doc, x, y, w, h) {
-  doc.roundedRect(x, y, w, h, 6).lineWidth(0.8).strokeColor('#bbbbbb').stroke();
-}
-
-function tituloCaja(doc, text, x, y, w) {
-  doc.font('Helvetica-Bold').fontSize(7.5).fillColor('#55555c')
-    .text(text, x + 14, y + 12, { width: w - 28, characterSpacing: 1.2 });
-  doc.moveTo(x + 14, y + 24).lineTo(x + w - 14, y + 24)
-    .lineWidth(0.5).strokeColor('#dddddd').stroke();
-}
+const esEST = (nombre) => !nombre || /electronic\s*st/i.test(nombre);
 
 // Número de serie / IMEI del equipo de la orden (protección contra reclamos):
 // lo escribe el dueño en el pedido y sale impreso en el recibo.
@@ -79,241 +70,271 @@ async function serieDeOrden(inv) {
   }
 }
 
+// Artículos agrupados por sección (en el orden en que vienen: las líneas
+// seguidas con la misma sección forman un grupo; sin sección = grupo suelto).
+function agrupar(items) {
+  const grupos = [];
+  for (const it of items) {
+    const sec = it.section || '';
+    const ult = grupos[grupos.length - 1];
+    if (ult && ult.section === sec) ult.items.push(it);
+    else grupos.push({ section: sec, items: [it] });
+  }
+  return grupos;
+}
+
 // invoice: fila de `invoices` (campos texto + items JSONB).
 // Devuelve un Buffer con el PDF listo para descargar o adjuntar por correo.
 async function buildInvoicePdf(inv) {
   const serie = await serieDeOrden(inv);
-  return dibujarRecibo(inv, serie);
+  return dibujar(inv, serie);
 }
 
-function dibujarRecibo(inv, serie) {
+function dibujar(inv, serie) {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'LETTER', margin: 0 });
+    const doc = new PDFDocument({ size: 'LETTER', margin: 0, bufferPages: true, info: { Title: `${inv.doc_kind === 'invoice' ? 'Invoice' : 'Receipt'} ${inv.invoice_number || ''}`.trim(), Author: inv.seller_name || 'ElectronicST, LLC' } });
     const chunks = [];
     doc.on('data', (c) => chunks.push(c));
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
 
     const PW = 612;
-    const M = 48;         // margen lateral
-    const CW = PW - M * 2; // ancho de contenido
-    let y = M;
+    const PH = 792;
+    const M = 48;
+    const CW = PW - M * 2;
+    const FONDO = PH - 64; // lo que queda arriba del pie
+    const vendedor = inv.seller_name || 'ElectronicST, LLC';
+    const titulo = inv.doc_kind === 'invoice' ? 'INVOICE' : 'RECEIPT';
 
-    // ---------- Header ----------
-    const logoH = 54;
-    let brandX = M;
-    if (fs.existsSync(LOGO)) {
+    const raya = (x1, y1, x2, color = LINE, w = 0.6) => {
+      doc.moveTo(x1, y1).lineTo(x2, y1).lineWidth(w).strokeColor(color).stroke();
+    };
+    const etiqueta = (t, x, y, opts = {}) => {
+      doc.font('Helvetica-Bold').fontSize(6.8).fillColor(opts.color || MUTED)
+        .text(t.toUpperCase(), x, y, { characterSpacing: 1.4, lineBreak: false, ...opts });
+    };
+
+    // ---------- Franja negra ----------
+    const BH = 118;
+    doc.rect(0, 0, PW, BH).fill(BAND);
+    const filo = doc.linearGradient(0, 0, PW, 0);
+    filo.stop(0, '#7d6326').stop(0.5, '#e6c97c').stop(1, '#7d6326');
+    doc.rect(0, BH, PW, 2).fill(filo);
+
+    let logoOk = false;
+    if (esEST(inv.seller_name) && fs.existsSync(LOGO)) {
       try {
-        doc.image(LOGO, M, y, { height: logoH });
-        const dims = pngSize(LOGO);
-        const logoW = dims ? (logoH * dims.w / dims.h) : logoH;
-        brandX = M + logoW + 14;
-      } catch (_) { /* si el logo falla, solo texto */ }
+        const lh = 46;
+        doc.image(LOGO, M, (BH - lh) / 2, { height: lh });
+        logoOk = true;
+      } catch (_) { /* solo texto */ }
     }
-    doc.font('Helvetica-Bold').fontSize(17).fillColor('#111')
-      .text(inv.seller_name || 'ElectronicST, LLC', brandX, y + 8, { width: 250 });
-    doc.font('Helvetica').fontSize(8).fillColor('#55555c')
-      .text('S A L E S   &   R E P A I R   S E R V I C E', brandX, y + 30, { characterSpacing: 1 });
-
-    doc.font('Helvetica-Bold').fontSize(21).fillColor('#111')
-      .text('RECEIPT', M, y + 10, { width: CW, align: 'right' });
-    if (inv.invoice_number) {
-      doc.font('Helvetica').fontSize(9).fillColor('#55555c')
-        .text(inv.invoice_number, M, y + 36, { width: CW, align: 'right' });
+    if (!logoOk) {
+      doc.font('Helvetica-Bold').fontSize(18).fillColor('#ffffff')
+        .text(vendedor, M, 48, { width: 300, lineBreak: false, ellipsis: true });
     }
-    y += logoH + 14;
-    doc.moveTo(M, y).lineTo(PW - M, y).lineWidth(1.6).strokeColor('#111111').stroke();
-    y += 18;
+    // Título, número y fecha a la derecha.
+    // Título y número a la derecha.
+    doc.font('Helvetica-Bold').fontSize(7.5).fillColor(GOLD)
+      .text(titulo, M, 40, { width: CW, align: 'right', characterSpacing: 2.6 });
+    doc.font('Helvetica').fontSize(21).fillColor('#ffffff')
+      .text(inv.invoice_number || 'Draft', M, 54, { width: CW, align: 'right' });
 
-    // ---------- Seller / Buyer ----------
-    // Cada dato va identificado con su etiqueta en gris encima del valor
-    // (NAME / PHONE NUMBER / ADDRESS / EMAIL), en dos columnas de campos por
-    // caja como el recibo de referencia. Lo que no cabe en media columna
-    // (dirección o correo largos) baja a su propia fila a ancho completo.
-    const colGap = 14;
+    let y = BH + 34;
+
+    // ---------- De / Para ----------
+    const colGap = 28;
     const colW = (CW - colGap) / 2;
-    const infoPad = 14;
-    const infoGap = 16;
-    const LBL_H = 9.5;  // altura de la etiqueta sobre el valor
-    const ROW_GAP = 9;  // aire entre filas de campos
-
-    function layoutInfo(d, w) {
-      const cw2 = (w - infoPad * 2 - infoGap) / 2;
-      doc.font('Helvetica').fontSize(10);
-      const fits = (v) => !v || doc.widthOfString(String(v)) <= cw2;
-      const filas = [
-        [{ l: 'NAME', v: d.name, b: true }, { l: 'PHONE NUMBER', v: d.phone }],
-      ];
-      if (fits(d.address) && fits(d.email)) {
-        filas.push([{ l: 'ADDRESS', v: d.address }, { l: 'EMAIL', v: d.email }]);
-      } else {
-        if (d.address) filas.push([{ l: 'ADDRESS', v: d.address, fw: true }]);
-        if (d.email) filas.push([{ l: 'EMAIL', v: d.email, fw: true }]);
+    function parte(lbl, d, x, y0) {
+      etiqueta(lbl, x, y0);
+      let cy = y0 + 14;
+      if (!d.name && !d.lines.length) {
+        doc.font('Helvetica').fontSize(10.5).fillColor(MUTED).text('—', x, cy);
+        return 30;
       }
-      return { cw2, fullW: w - infoPad * 2, filas };
+      if (d.name) {
+        doc.font('Helvetica-Bold').fontSize(11).fillColor(INK);
+        doc.text(d.name, x, cy, { width: colW });
+        cy += doc.heightOfString(d.name, { width: colW }) + 3;
+      }
+      doc.font('Helvetica').fontSize(9.5).fillColor(SUB);
+      for (const l of d.lines) {
+        doc.text(l, x, cy, { width: colW });
+        cy += doc.heightOfString(l, { width: colW }) + 2;
+      }
+      return cy - y0;
     }
+    const lineas = (o) => [o.address, o.phone, o.email].filter(Boolean).map(String);
+    const hA = parte('From', { name: vendedor, lines: lineas({ address: inv.seller_address, phone: inv.seller_phone, email: inv.seller_email }) }, M, y);
+    const hB = parte(inv.doc_kind === 'invoice' ? 'Billed to' : 'Customer', { name: inv.buyer_name, lines: lineas({ address: inv.buyer_address, phone: inv.buyer_phone, email: inv.buyer_email }) }, M + colW + colGap, y);
+    y += Math.max(hA, hB) + 18;
 
-    const altoValor = (f, w) => {
-      doc.font(f.b ? 'Helvetica-Bold' : 'Helvetica').fontSize(10);
-      return LBL_H + doc.heightOfString(String(f.v), { width: w });
-    };
-
-    function altoInfo(d, w) {
-      const { cw2, fullW, filas } = layoutInfo(d, w);
-      let h = 33; // título de la caja
-      let alguna = false;
-      for (const fila of filas) {
-        let altoFila = 0;
-        for (const f of fila) if (f.v) altoFila = Math.max(altoFila, altoValor(f, f.fw ? fullW : cw2));
-        if (altoFila) { alguna = true; h += altoFila + ROW_GAP; }
-      }
-      if (!alguna) h += 14;
-      return h + 6; // aire inferior
-    }
-
-    function cajaInfo(titulo, d, x, y, w, h) {
-      caja(doc, x, y, w, h);
-      tituloCaja(doc, titulo, x, y, w);
-      const { cw2, fullW, filas } = layoutInfo(d, w);
-      const xL = x + infoPad;
-      const xR = xL + cw2 + infoGap;
-      let cy = y + 33;
-      let alguna = false;
-      for (const fila of filas) {
-        let altoFila = 0;
-        for (let i = 0; i < fila.length; i++) {
-          const f = fila[i];
-          if (!f.v) continue;
-          alguna = true;
-          const fx = f.fw ? xL : (i === 0 ? xL : xR);
-          const fw = f.fw ? fullW : cw2;
-          doc.font('Helvetica-Bold').fontSize(6.5).fillColor('#8a8a92')
-            .text(f.l, fx, cy, { width: fw, characterSpacing: 0.8 });
-          doc.font(f.b ? 'Helvetica-Bold' : 'Helvetica').fontSize(10).fillColor('#111')
-            .text(String(f.v), fx, cy + LBL_H, { width: fw });
-          altoFila = Math.max(altoFila, altoValor(f, fw));
-        }
-        if (altoFila) cy += altoFila + ROW_GAP;
-      }
-      if (!alguna) {
-        doc.font('Helvetica').fontSize(10).fillColor('#55555c').text('—', xL, cy);
-      }
-    }
-
-    const seller = {
-      name: inv.seller_name || 'ElectronicST, LLC',
-      phone: inv.seller_phone, address: inv.seller_address, email: inv.seller_email,
-    };
-    const buyer = {
-      name: inv.buyer_name,
-      phone: inv.buyer_phone, address: inv.buyer_address, email: inv.buyer_email,
-    };
-    const infoH = Math.max(altoInfo(seller, colW), altoInfo(buyer, colW));
-    cajaInfo('SERVICE PROVIDER', seller, M, y, colW, infoH);
-    cajaInfo('CLIENT INFORMATION', buyer, M + colW + colGap, y, colW, infoH);
-    y += infoH + 14;
-
-    // ---------- Sale information ----------
-    const saleH = 74;
-    caja(doc, M, y, CW, saleH);
-    tituloCaja(doc, 'SALE INFORMATION', M, y, CW);
-    const rowY = y + 34;
-    const halfW = CW / 2;
-    const saleRows = [
-      ['Date:', fmtDate(inv.sale_date), 'Time:', fmtTime(inv.sale_time)],
-      ['Payment Method:', fmtPayment(inv.payment_method), serie ? 'Serial / IMEI:' : '', serie || ''],
-    ];
-    saleRows.forEach((r, i) => {
-      const ry = rowY + i * 16;
-      doc.font('Helvetica-Bold').fontSize(9.5).fillColor('#111').text(r[0], M + 14, ry, { continued: true });
-      doc.font('Helvetica').text(' ' + r[1]);
-      doc.font('Helvetica-Bold').text(r[2], M + 14 + halfW, ry, { continued: true });
-      doc.font('Helvetica').text(' ' + r[3]);
-    });
-    y += saleH + 14;
-
-    // ---------- Items ----------
+    // ---------- Total grande + datos ----------
     const items = (inv.items || []).filter((i) => i && (i.description || i.name));
-    const conDesc = items.some((i) => i.desc);
-    const tableTop = y;
-    const headH = 24;
-    const rowH = conDesc ? 34 : 20; // filas más altas cuando hay descripción
     const subtotal = Number(inv.subtotal) || items.reduce((a, i) => a + (Number(i.qty) || 1) * (Number(i.price) || 0), 0);
     const taxTotal = Number(inv.tax_total) || 0;
     const shipTotal = Number(inv.shipping_total) || 0;
     const total = Number(inv.total) || (subtotal + taxTotal + shipTotal);
-    const totalsH = (shipTotal > 0 ? 4 : 3) * 18 + 14;
-    const boxH2 = 34 + headH + items.length * rowH + totalsH + 16;
+    const rate = Number(inv.tax_rate) || 0;
 
-    caja(doc, M, y, CW, boxH2);
-    tituloCaja(doc, 'ITEM DESCRIPTION', M, y, CW);
-
-    // Encabezados de tabla
-    const tY = y + 32;
-    const cQty = M + CW - 260, cPrice = M + CW - 190, cAmt = M + CW - 100;
-    doc.font('Helvetica-Bold').fontSize(7.5).fillColor('#55555c');
-    doc.text('DESCRIPTION', M + 14, tY, { characterSpacing: 1 });
-    doc.text('QTY', cQty, tY, { width: 50, align: 'center', characterSpacing: 1 });
-    doc.text('PRICE', cPrice, tY, { width: 80, align: 'right', characterSpacing: 1 });
-    doc.text('AMOUNT', cAmt, tY, { width: 86, align: 'right', characterSpacing: 1 });
-    doc.moveTo(M + 14, tY + 12).lineTo(PW - M - 14, tY + 12).lineWidth(0.7).strokeColor('#999999').stroke();
-
-    // Filas: título del artículo en negrita y descripción debajo en gris.
-    let ry = tY + headH;
-    for (const i of items) {
-      const qty = Number(i.qty) || 1;
-      const price = Number(i.price) || 0;
-      doc.font('Helvetica-Bold').fontSize(10).fillColor('#111');
-      doc.text(String(i.description || i.name), M + 14, ry, { width: cQty - M - 30 });
-      if (i.desc) {
-        doc.font('Helvetica').fontSize(8.5).fillColor('#8a8a92');
-        doc.text(String(i.desc), M + 14, ry + 13, { width: cQty - M - 30 });
-      }
-      doc.font('Helvetica').fontSize(10).fillColor('#111');
-      doc.text(String(qty), cQty, ry, { width: 50, align: 'center' });
-      doc.text(money(price), cPrice, ry, { width: 80, align: 'right' });
-      doc.text(money(qty * price), cAmt, ry, { width: 86, align: 'right' });
-      doc.moveTo(M + 14, ry + rowH - 6).lineTo(PW - M - 14, ry + rowH - 6).lineWidth(0.4).strokeColor('#e2e2e6').stroke();
-      ry += rowH;
-    }
-
-    // Totales
-    ry += 8;
-    const totX = cPrice - 20;
-    doc.font('Helvetica').fontSize(10).fillColor('#111');
-    doc.text('Subtotal', totX, ry, { width: 100, align: 'right' });
-    doc.text(money(subtotal), cAmt, ry, { width: 86, align: 'right' }); ry += 18;
-    doc.text('Tax', totX, ry, { width: 100, align: 'right' });
-    doc.text(money(taxTotal), cAmt, ry, { width: 86, align: 'right' }); ry += 18;
-    if (shipTotal > 0) {
-      doc.text('Shipping', totX, ry, { width: 100, align: 'right' });
-      doc.text(money(shipTotal), cAmt, ry, { width: 86, align: 'right' }); ry += 18;
-    }
-    doc.moveTo(totX, ry).lineTo(PW - M - 14, ry).lineWidth(1.2).strokeColor('#111111').stroke();
-    ry += 6;
-    doc.font('Helvetica-Bold').fontSize(13).fillColor('#111');
-    doc.text('Total', totX, ry, { width: 100, align: 'right' });
-    doc.text(money(total), cAmt, ry, { width: 86, align: 'right' });
-    y += boxH2 + 14;
-
-    // ---------- Warranty / Terms / Notes ----------
-    const extras = [
-      ['WARRANTY', inv.warranty_text],
-      ['TERMS', inv.terms_text],
-      ['NOTES', inv.notes],
+    raya(M, y, M + CW);
+    y += 18;
+    etiqueta('Total', M, y);
+    doc.font('Helvetica').fontSize(28).fillColor(INK).text(money(total), M, y + 12, { lineBreak: false });
+    const meta = [
+      ['Date', fechaCorta(inv.sale_date)],
+      ['Time', fmtTime(inv.sale_time)],
+      ['Payment', fmtPayment(inv.payment_method)],
+      ['Serial / IMEI', serie],
     ].filter(([, v]) => v);
-    for (const [t, v] of extras) {
-      const h = 46 + Math.ceil(String(v).length / 95) * 12;
-      caja(doc, M, y, CW, h);
-      tituloCaja(doc, t, M, y, CW);
-      doc.font('Helvetica').fontSize(9.5).fillColor('#333338')
-        .text(String(v), M + 14, y + 32, { width: CW - 28 });
-      y += h + 12;
+    const metaW = 92;
+    meta.forEach(([l, v], i) => {
+      const x = M + CW - (meta.length - i) * metaW;
+      etiqueta(l, x, y + 4);
+      doc.font('Helvetica').fontSize(10).fillColor(INK).text(String(v), x, y + 18, { width: metaW - 8, lineBreak: false, ellipsis: true });
+    });
+    y += 58;
+
+    // ---------- Tabla ----------
+    const hayHoras = items.some((i) => i.unit === 'hr');
+    const todoHoras = hayHoras && items.every((i) => i.unit === 'hr');
+    const cQty = M + CW - 236;
+    const cPrice = M + CW - 168;
+    const cAmt = M + CW - 86;
+    const descW = cQty - M - 14;
+
+    function cabecera() {
+      etiqueta('Description', M, y, { color: SUB });
+      etiqueta(todoHoras ? 'Hours' : 'Qty', cQty, y, { width: 56, align: 'center', color: SUB });
+      etiqueta(todoHoras ? 'Rate' : 'Price', cPrice, y, { width: 74, align: 'right', color: SUB });
+      etiqueta('Amount', cAmt, y, { width: 86, align: 'right', color: SUB });
+      y += 13;
+      raya(M, y, M + CW, INK, 0.9);
+      y += 4;
+    }
+    function nuevaPagina() {
+      doc.addPage({ size: 'LETTER', margin: 0 });
+      doc.rect(0, 0, PW, 4).fill(BAND);
+      y = M;
+    }
+    function asegurar(h, conCabecera) {
+      if (y + h <= FONDO) return;
+      nuevaPagina();
+      if (conCabecera) cabecera();
     }
 
-    // ---------- Footer ----------
-    doc.font('Helvetica').fontSize(8.5).fillColor('#8a8a92')
-      .text(`Thank you for your purchase — ${inv.seller_name || 'ElectronicST, LLC'}`, M, 736, { width: CW, align: 'center' });
+    cabecera();
+    for (const g of agrupar(items)) {
+      if (g.section) {
+        asegurar(30, true);
+        y += 12;
+        const subG = g.items.reduce((a, i) => a + (Number(i.qty) || 1) * (Number(i.price) || 0), 0);
+        const hG = g.items.filter((i) => i.unit === 'hr').reduce((a, i) => a + (Number(i.qty) || 0), 0);
+        etiqueta(g.section, M, y, { color: GOLD, width: descW });
+        if (hG) doc.font('Helvetica').fontSize(8.5).fillColor(MUTED).text(horas(hG), cQty, y - 1, { width: 56, align: 'center', lineBreak: false });
+        doc.font('Helvetica-Bold').fontSize(9).fillColor(INK).text(money(subG), cAmt, y - 1.5, { width: 86, align: 'right', lineBreak: false });
+        y += 12;
+      }
+      for (const i of g.items) {
+        const qty = Number(i.qty) || 1;
+        const price = Number(i.price) || 0;
+        const nombre = String(i.description || i.name);
+        doc.font('Helvetica').fontSize(10.5);
+        const hT = doc.heightOfString(nombre, { width: descW });
+        let hD = 0;
+        if (i.desc) {
+          doc.font('Helvetica').fontSize(8.5);
+          hD = doc.heightOfString(String(i.desc), { width: descW, lineGap: 1 }) + 3;
+        }
+        const rowH = Math.max(hT + hD, 13) + 16;
+        asegurar(rowH, true);
+        const ty = y + 8;
+        doc.font('Helvetica').fontSize(10.5).fillColor(INK).text(nombre, M, ty, { width: descW });
+        if (i.desc) {
+          doc.font('Helvetica').fontSize(8.5).fillColor(MUTED).text(String(i.desc), M, ty + hT + 3, { width: descW, lineGap: 1 });
+        }
+        doc.font('Helvetica').fontSize(10).fillColor(INK);
+        doc.text(i.unit === 'hr' ? horas(qty) : String(qty), cQty, ty, { width: 56, align: 'center', lineBreak: false });
+        doc.fillColor(SUB).text(i.unit === 'hr' ? `${money(price)}/h` : money(price), cPrice, ty, { width: 74, align: 'right', lineBreak: false });
+        doc.fillColor(INK).text(money(qty * price), cAmt, ty, { width: 86, align: 'right', lineBreak: false });
+        y += rowH;
+        raya(M, y, M + CW);
+      }
+    }
+
+    // ---------- Totales (derecha) + garantía/términos/notas (izquierda) ----------
+    const filas = [];
+    if (hayHoras) {
+      const hT = items.filter((i) => i.unit === 'hr').reduce((a, i) => a + (Number(i.qty) || 0), 0);
+      filas.push(['Total hours', horas(hT)]);
+    }
+    filas.push(['Subtotal', money(subtotal)]);
+    filas.push([rate > 0 ? `Tax (${rate}%)` : 'Tax', money(taxTotal)]);
+    if (shipTotal > 0) filas.push(['Shipping', money(shipTotal)]);
+    const totX = M + CW - 230;
+    const altoTot = filas.length * 18 + 2 + 11 + 26;
+
+    const extras = [
+      ['Warranty', inv.warranty_text],
+      ['Terms', inv.terms_text],
+      ['Notes', inv.notes],
+    ].filter(([, v]) => v).map(([t, v]) => [t, String(v)]);
+    const exW = totX - M - 36;
+    const altoEx = (w) => extras.reduce((a, [, v]) => {
+      doc.font('Helvetica').fontSize(9.5);
+      return a + 13 + doc.heightOfString(v, { width: w, lineGap: 1.5 }) + 12;
+    }, 0);
+    const alLado = extras.length && altoEx(exW) <= 260;
+    function pintarExtras(x, w) {
+      for (const [t, v] of extras) {
+        doc.font('Helvetica').fontSize(9.5);
+        const h = 13 + doc.heightOfString(v, { width: w, lineGap: 1.5 }) + 12;
+        asegurar(h, false);
+        etiqueta(t, x, y);
+        doc.font('Helvetica').fontSize(9.5).fillColor(SUB).text(v, x, y + 13, { width: w, lineGap: 1.5 });
+        y += h;
+      }
+    }
+
+    asegurar(16 + Math.max(altoTot, alLado ? altoEx(exW) : 0), false);
+    y += 16;
+    const y0 = y;
+    let ty = y;
+    for (const [l, v] of filas) {
+      doc.font('Helvetica').fontSize(9.5).fillColor(SUB).text(l, totX, ty, { width: 120, lineBreak: false });
+      doc.fillColor(INK).text(v, M + CW - 140, ty, { width: 140, align: 'right', lineBreak: false });
+      ty += 18;
+    }
+    ty += 2;
+    doc.rect(totX, ty, M + CW - totX, 1.2).fill(GOLD);
+    ty += 11;
+    doc.font('Helvetica-Bold').fontSize(11).fillColor(INK).text('Total', totX, ty + 3, { width: 120, lineBreak: false });
+    doc.font('Helvetica-Bold').fontSize(16).fillColor(INK).text(money(total), M + CW - 160, ty, { width: 160, align: 'right', lineBreak: false });
+    ty += 26;
+
+    if (alLado) {
+      y = y0;
+      pintarExtras(M, exW);
+      y = Math.max(y, ty);
+    } else {
+      y = ty + 20;
+      if (extras.length) { raya(M, y - 10, M + CW); pintarExtras(M, CW); }
+    }
+
+    // ---------- Pie (en cada página) ----------
+    const pie = `Thank you for your business — ${vendedor}`;
+    const contacto = esEST(inv.seller_name) ? 'electronicservicetechnology.com  ·  (385) 461-2042' : '';
+    const rango = doc.bufferedPageRange();
+    for (let p = rango.start; p < rango.start + rango.count; p++) {
+      doc.switchToPage(p);
+      raya(M, PH - 52, M + CW);
+      doc.font('Helvetica').fontSize(8.5).fillColor(MUTED)
+        .text(pie, M, PH - 42, { width: CW, align: 'center', lineBreak: false });
+      if (contacto) {
+        doc.font('Helvetica').fontSize(7.5).fillColor('#a8a8b0')
+          .text(contacto, M, PH - 29, { width: CW, align: 'center', lineBreak: false });
+      }
+    }
 
     doc.end();
   });

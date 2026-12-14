@@ -27,15 +27,27 @@ function num(v) {
 // item_id (opcional): producto del inventario elegido en el dropdown — la
 // venta generada descuenta su stock y guarda su costo. qty entero 1–999
 // (sale_items.qty es INTEGER).
+// Servicios (2026-12-14): unit 'hr' = la línea se cobra por hora (qty son
+// horas, admite fracciones de 0.25; price es la tarifa por hora); section
+// agrupa líneas en el documento ("Development", "Integration"…) con su
+// subtotal; desc es el detalle en gris debajo del título.
 function normalizeItems(raw) {
   const arr = Array.isArray(raw) ? raw : [];
-  return arr.slice(0, 50).map((it) => ({
-    description: trim(it.description, 200) || '',
-    ...(it.desc ? { desc: trim(it.desc, 200) } : {}),
-    ...(/^\d+$/.test(String(it.item_id ?? '')) ? { item_id: Number(it.item_id) } : {}),
-    qty: Math.min(999, Math.max(1, Math.round(Number(it.qty) || 1))),
-    price: num(it.price) || 0,
-  })).filter((it) => it.description || it.qty !== 1 || it.price !== 0);
+  return arr.slice(0, 50).map((it) => {
+    const hr = it.unit === 'hr';
+    const q = Number(it.qty) || 1;
+    return {
+      description: trim(it.description, 200) || '',
+      ...(it.desc ? { desc: trim(it.desc, 400) } : {}),
+      ...(trim(it.section, 60) ? { section: trim(it.section, 60) } : {}),
+      ...(hr ? { unit: 'hr' } : {}),
+      ...(/^\d+$/.test(String(it.item_id ?? '')) ? { item_id: Number(it.item_id) } : {}),
+      qty: hr
+        ? Math.min(999, Math.max(0.25, Math.round(q * 4) / 4))
+        : Math.min(999, Math.max(1, Math.round(q))),
+      price: num(it.price) || 0,
+    };
+  }).filter((it) => it.description || it.qty !== 1 || it.price !== 0);
 }
 
 function normalizeFields(body) {
@@ -59,6 +71,8 @@ function normalizeFields(body) {
   if (b.shipping_total !== undefined) fields.shipping_total = num(b.shipping_total) || 0;
   if (b.total !== undefined) fields.total = num(b.total) || 0;
   if (b.items !== undefined) fields.items = JSON.stringify(normalizeItems(b.items));
+  // Recibo (venta pagada, el de siempre) o Factura (servicios).
+  if (b.doc_kind !== undefined) fields.doc_kind = b.doc_kind === 'invoice' ? 'invoice' : 'receipt';
   return fields;
 }
 
@@ -146,8 +160,14 @@ function saleFromInvoice(inv) {
   const items = (typeof inv.items === 'string' ? JSON.parse(inv.items) : inv.items) || [];
   const lines = [];
   for (const it of items) {
-    const qty = Math.min(999, Math.max(1, Math.round(Number(it.qty) || 1)));
-    const price = Math.round((Number(it.price) || 0) * 100) / 100;
+    let qty = Math.min(999, Math.max(1, Math.round(Number(it.qty) || 1)));
+    let price = Math.round((Number(it.price) || 0) * 100) / 100;
+    // Horas con fracción (1.5 h): la venta lleva qty entero, así que va como
+    // una sola línea por el importe de esas horas.
+    if (Number(it.qty) !== qty) {
+      price = Math.round((Number(it.qty) || 0) * (Number(it.price) || 0) * 100) / 100;
+      qty = 1;
+    }
     if (it.item_id) lines.push({ item_id: Number(it.item_id), qty, price });
     else if (it.description) lines.push({ item_id: null, name: String(it.description).slice(0, 160), qty, price });
   }
@@ -281,7 +301,7 @@ async function createFromRepair(t) {
     repair_id: t.id,
     seller_name: 'ElectronicST, LLC',
     seller_address: '3659 Lorna Rd Suite 157, Hoover, AL 35216',
-    seller_phone: '(205) 573-7840',
+    seller_phone: '(385) 461-2042',
     seller_email: 'ventas@electronicservicetechnology.com',
     buyer_name: t.customer_name || null,
     buyer_phone: t.customer_phone || null,
@@ -348,7 +368,7 @@ async function createFromOrder(order) {
     order_id: order.id,
     seller_name: 'ElectronicST, LLC',
     seller_address: '3659 Lorna Rd Suite 157, Hoover, AL 35216',
-    seller_phone: '(205) 573-7840',
+    seller_phone: '(385) 461-2042',
     seller_email: 'ventas@electronicservicetechnology.com',
     buyer_name: order.customer_name || null,
     buyer_address: address,

@@ -33,7 +33,16 @@ function chicagoNow() {
 let SEQ = 1;
 // item_id: producto del inventario elegido en el dropdown (la venta generada
 // descuenta su stock); null en líneas de texto libre.
-const nuevaLinea = () => ({ uid: SEQ++, item_id: null, description: '', qty: 1, price: '' });
+// Servicios: section agrupa líneas ("Development", "Integration"), desc es el
+// detalle en gris y unit 'hr' cobra por hora (qty = horas, price = tarifa).
+// Una línea nueva hereda la sección y, si va por hora, la tarifa de la anterior.
+const nuevaLinea = (base) => ({
+  uid: SEQ++, item_id: null, description: '', qty: 1,
+  price: base && base.unit === 'hr' ? base.price : '',
+  section: (base && base.section) || '', desc: '', unit: (base && base.unit) || '',
+});
+const SECCIONES = ['Development', 'Integration', 'Design', 'Labor', 'Parts'];
+const GARANTIA = '90-Day Limited Warranty';
 
 function vacio() {
   const t = chicagoNow();
@@ -47,133 +56,176 @@ function vacio() {
     buyer_name: '', buyer_address: '', buyer_phone: '', buyer_email: '',
     sale_date: t.date, sale_time: t.time,
     payment_method: 'efectivo', tax_rate: '0',
+    doc_kind: 'receipt',
     items: [nuevaLinea()],
-    warranty_text: '90-Day Limited Warranty',
+    warranty_text: GARANTIA,
     terms_text: '',
     notes: '',
   };
 }
 
-/* ---------- Documento imprimible (el "papel") ---------- */
-// Campo etiquetado: la etiqueta gris arriba identifica cada dato (como en el
-// PDF). La celda se renderiza siempre para conservar la grilla 2×2; los valores
-// largos (dirección, correo) ocupan la fila completa para no cortarse.
-function IdocField({ label, value, bold }) {
-  const full = (value || '').length > 26;
+/* ---------- Documento imprimible (el "papel") ----------
+   Diseño moderno (2026-12-14, "moderniza los invoices"): franja negra con
+   el logo blanco/dorado y el título, filo dorado, De / Para sin cajas, total
+   grande con fecha y pago, tabla limpia con secciones y líneas por hora,
+   totales a la derecha con garantía/términos/notas a la izquierda. Es el
+   mismo diseño del PDF (server/lib/invoicePdf.js): si cambias uno, cambia
+   el otro. Todo en inglés, como el PDF. */
+const PAGO_EN = { efectivo: 'Cash', tarjeta: 'Card', transferencia: 'Bank transfer', otro: 'Other' };
+const MESES_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fechaEn = (d) => {
+  const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${MESES_EN[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}` : null;
+};
+const hora12 = (t) => {
+  const m = String(t || '').match(/^(\d{2}):(\d{2})/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  return `${h % 12 || 12}:${m[2]} ${h >= 12 ? 'PM' : 'AM'}`;
+};
+const horasTxt = (n) => `${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} h`;
+const esEST = (nombre) => !nombre || /electronic\s*st/i.test(nombre);
+const importe = (it) => (Number(it.qty) || 0) * (Number(it.price) || 0);
+
+// Líneas seguidas con la misma sección forman un grupo (con su subtotal).
+function agrupar(items) {
+  const grupos = [];
+  for (const it of items) {
+    const sec = (it.section || '').trim();
+    const ult = grupos[grupos.length - 1];
+    if (ult && ult.section === sec) ult.items.push(it);
+    else grupos.push({ section: sec, items: [it] });
+  }
+  return grupos;
+}
+
+function IdocParte({ label, name, lines }) {
   return (
-    <div className="idoc-field" style={full ? { gridColumn: '1 / -1' } : undefined}>
-      {value ? (
-        <>
-          <div className="idoc-flabel">{label}</div>
-          <div className="idoc-fvalue" style={bold ? { fontWeight: 700 } : undefined}>{value}</div>
-        </>
-      ) : null}
+    <div className="idoc-parte">
+      <div className="idoc-lbl">{label}</div>
+      {name && <div className="idoc-nombre">{name}</div>}
+      {lines.map((l) => <div key={l} className="idoc-linea">{l}</div>)}
+      {!name && !lines.length && <div className="idoc-linea">—</div>}
     </div>
   );
 }
 
 function InvoiceDoc({ inv, items }) {
-  const subtotal = items.reduce((a, it) => a + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+  const lineas = items.filter((it) => it.description || Number(it.price));
+  const subtotal = lineas.reduce((a, it) => a + importe(it), 0);
   const rate = Number(inv.tax_rate) || 0;
   // Facturas de órdenes: tax_rate 0 y el impuesto viene en tax_total (la
   // línea "Tax" de Stripe se extrae a su columna al crear la factura).
   const taxTotal = rate > 0 ? Math.round(subtotal * rate) / 100 : (Number(inv.tax_total) || 0);
   const shipTotal = Number(inv.shipping_total) || 0;
   const total = Math.round((subtotal + taxTotal + shipTotal) * 100) / 100;
-  const pago = PAGOS.find(([v]) => v === inv.payment_method)?.[1] || inv.payment_method || '—';
+  const factura = inv.doc_kind === 'invoice';
+  const vendedor = inv.seller_name || 'ElectronicST, LLC';
+  const hr = (it) => it.unit === 'hr';
+  const hayHoras = lineas.some(hr);
+  const todoHoras = hayHoras && lineas.every(hr);
+  const horasDe = (arr) => arr.filter(hr).reduce((a, it) => a + (Number(it.qty) || 0), 0);
+  const meta = [
+    ['Date', fechaEn(inv.sale_date)],
+    ['Time', hora12(inv.sale_time)],
+    ['Payment', PAGO_EN[inv.payment_method] || inv.payment_method],
+    ['Serial / IMEI', inv.order_serie],
+  ].filter(([, v]) => v);
+  const extras = [['Warranty', inv.warranty_text], ['Terms', inv.terms_text], ['Notes', inv.notes]].filter(([, v]) => v);
+  const datos = (o) => [o.address, o.phone, o.email].filter(Boolean);
+
   return (
     <div className="invoice-doc">
-      <div className="idoc-head">
-        {/* Logo EST negro + brazo dorado: el normal es blanco y no se ve sobre el papel. */}
-        <img className="idoc-logo" src="/x/static/img/logo-receipt.png" alt="ElectronicST" />
-        <div className="idoc-brand">
-          <div className="idoc-brand-name">{inv.seller_name || 'ElectronicST, LLC'}</div>
-          <div className="idoc-brand-sub">SALES &amp; REPAIR SERVICE</div>
-        </div>
+      <div className="idoc-band">
+        {esEST(inv.seller_name)
+          ? <img className="idoc-logo" src="/x/static/img/logo-cruise.png" alt="ElectronicST" />
+          : <div className="idoc-band-name">{vendedor}</div>}
         <div className="idoc-title">
-          <div className="idoc-title-main">RECEIPT</div>
-          {inv.invoice_number && <div className="idoc-title-num">{inv.invoice_number}</div>}
+          <div className="idoc-kind">{factura ? 'Invoice' : 'Receipt'}</div>
+          <div className="idoc-num">{inv.invoice_number || 'Draft'}</div>
         </div>
       </div>
 
-      <div className="idoc-cols">
-        <div className="idoc-box">
-          <div className="idoc-box-title">Service Provider</div>
-          <div className="idoc-fields">
-            <IdocField label="Name" value={inv.seller_name || 'ElectronicST, LLC'} bold />
-            <IdocField label="Phone Number" value={inv.seller_phone} />
-            <IdocField label="Address" value={inv.seller_address} />
-            <IdocField label="Email" value={inv.seller_email} />
+      <div className="idoc-body">
+        <div className="idoc-partes">
+          <IdocParte label="From" name={vendedor}
+            lines={datos({ address: inv.seller_address, phone: inv.seller_phone, email: inv.seller_email })} />
+          <IdocParte label={factura ? 'Billed to' : 'Customer'} name={inv.buyer_name}
+            lines={datos({ address: inv.buyer_address, phone: inv.buyer_phone, email: inv.buyer_email })} />
+        </div>
+
+        <div className="idoc-resumen">
+          <div>
+            <div className="idoc-lbl">Total</div>
+            <div className="idoc-grande">{usd.format(total)}</div>
+          </div>
+          <div className="idoc-meta">
+            {meta.map(([l, v]) => (
+              <div key={l}><div className="idoc-lbl">{l}</div><div className="idoc-meta-v">{v}</div></div>
+            ))}
           </div>
         </div>
-        <div className="idoc-box">
-          <div className="idoc-box-title">Client Information</div>
-          {(inv.buyer_name || inv.buyer_phone || inv.buyer_address || inv.buyer_email) ? (
-            <div className="idoc-fields">
-              <IdocField label="Name" value={inv.buyer_name} bold />
-              <IdocField label="Phone Number" value={inv.buyer_phone} />
-              <IdocField label="Address" value={inv.buyer_address} />
-              <IdocField label="Email" value={inv.buyer_email} />
-            </div>
-          ) : <div className="idoc-line"><span>—</span></div>}
-        </div>
-      </div>
 
-      <div className="idoc-box">
-        <div className="idoc-box-title">Sale Information</div>
-        <div className="idoc-grid">
-          <div className="idoc-line"><b>Date:</b> <span>{inv.sale_date ? inv.sale_date.split('-').reverse().join('/') : '—'}</span></div>
-          <div className="idoc-line"><b>Time:</b> <span>{inv.sale_time || '—'}</span></div>
-          <div className="idoc-line"><b>Payment Method:</b> <span>{pago}</span></div>
-          {inv.order_serie && <div className="idoc-line"><b>Serial / IMEI:</b> <span>{inv.order_serie}</span></div>}
-        </div>
-      </div>
-
-      <div className="idoc-box">
-        <div className="idoc-box-title">Item Description</div>
         <table className="idoc-table">
           <thead>
-            <tr><th>Description</th><th className="c">Qty</th><th className="r">Price</th><th className="r">Amount</th></tr>
+            <tr>
+              <th>Description</th>
+              <th className="c">{todoHoras ? 'Hours' : 'Qty'}</th>
+              <th className="r">{todoHoras ? 'Rate' : 'Price'}</th>
+              <th className="r">Amount</th>
+            </tr>
           </thead>
-          <tbody>
-            {items.filter((it) => it.description || Number(it.price)).map((it) => (
-              <tr key={it.uid ?? it.description}>
-                <td>{it.description || '—'}{it.desc && <div style={{ fontSize: 12, color: '#8a8a92', marginTop: 2 }}>{it.desc}</div>}</td>
-                <td className="c">{it.qty}</td>
-                <td className="r">{usd.format(Number(it.price) || 0)}</td>
-                <td className="r">{usd.format((Number(it.qty) || 0) * (Number(it.price) || 0))}</td>
-              </tr>
-            ))}
-          </tbody>
+          {agrupar(lineas).map((g, gi) => {
+            const hG = horasDe(g.items);
+            return (
+              <tbody key={gi}>
+                {g.section && (
+                  <tr className="idoc-sec">
+                    <td>{g.section}</td>
+                    <td className="c">{hG ? horasTxt(hG) : ''}</td>
+                    <td />
+                    <td className="r">{usd.format(g.items.reduce((a, it) => a + importe(it), 0))}</td>
+                  </tr>
+                )}
+                {g.items.map((it) => (
+                  <tr key={it.uid ?? it.description} className="idoc-row">
+                    <td>
+                      <div className="idoc-item">{it.description || '—'}</div>
+                      {it.desc && <div className="idoc-desc">{it.desc}</div>}
+                    </td>
+                    <td className="c">{hr(it) ? horasTxt(it.qty) : it.qty}</td>
+                    <td className="r idoc-gris">{hr(it) ? `${usd.format(Number(it.price) || 0)}/h` : usd.format(Number(it.price) || 0)}</td>
+                    <td className="r">{usd.format(importe(it))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            );
+          })}
         </table>
-        <div className="idoc-totals">
-          <div className="idoc-trow"><span>Subtotal</span><span>{usd.format(subtotal)}</span></div>
-          <div className="idoc-trow"><span>Tax{rate > 0 ? ` (${rate}%)` : ''}</span><span>{usd.format(taxTotal)}</span></div>
-          {shipTotal > 0 && <div className="idoc-trow"><span>Shipping</span><span>{usd.format(shipTotal)}</span></div>}
-          <div className="idoc-trow idoc-grand"><span>Total</span><span>{usd.format(total)}</span></div>
+
+        <div className="idoc-cierre">
+          <div className="idoc-extras">
+            {extras.map(([t, v]) => (
+              <div key={t} className="idoc-extra">
+                <div className="idoc-lbl">{t}</div>
+                <div className="idoc-extra-txt">{v}</div>
+              </div>
+            ))}
+          </div>
+          <div className="idoc-totals">
+            {hayHoras && <div className="idoc-trow"><span>Total hours</span><span>{horasTxt(horasDe(lineas))}</span></div>}
+            <div className="idoc-trow"><span>Subtotal</span><span>{usd.format(subtotal)}</span></div>
+            <div className="idoc-trow"><span>Tax{rate > 0 ? ` (${rate}%)` : ''}</span><span>{usd.format(taxTotal)}</span></div>
+            {shipTotal > 0 && <div className="idoc-trow"><span>Shipping</span><span>{usd.format(shipTotal)}</span></div>}
+            <div className="idoc-trow idoc-grand"><span>Total</span><span>{usd.format(total)}</span></div>
+          </div>
+        </div>
+
+        <div className="idoc-foot">
+          Thank you for your business — {vendedor}
+          {esEST(inv.seller_name) && <small>electronicservicetechnology.com · (385) 461-2042</small>}
         </div>
       </div>
-
-      {inv.warranty_text && (
-        <div className="idoc-box">
-          <div className="idoc-box-title">Warranty</div>
-          <div className="idoc-line"><span>{inv.warranty_text}</span></div>
-        </div>
-      )}
-      {inv.terms_text && (
-        <div className="idoc-box">
-          <div className="idoc-box-title">Terms</div>
-          <div className="idoc-line"><span style={{ whiteSpace: 'pre-wrap' }}>{inv.terms_text}</span></div>
-        </div>
-      )}
-      {inv.notes && (
-        <div className="idoc-box">
-          <div className="idoc-box-title">Notes</div>
-          <div className="idoc-line"><span style={{ whiteSpace: 'pre-wrap' }}>{inv.notes}</span></div>
-        </div>
-      )}
-
-      <div className="idoc-foot">Gracias por su compra — ElectronicST, LLC</div>
     </div>
   );
 }
@@ -186,6 +238,8 @@ function InvoiceForm({ form, setForm, onSave, onCancel, saving, err, isNew, prod
   // uid → true cuando la línea es texto libre (servicios, reparaciones) en
   // vez de un producto elegido del inventario.
   const [customDesc, setCustomDesc] = useState({});
+  // uid → true cuando se abrió "+ Sección, detalle u horas" de esa línea.
+  const [abiertas, setAbiertas] = useState({});
 
   // Al editar una factura vieja: las líneas cuyo texto no coincide con un
   // producto del inventario arrancan en modo texto libre; las que sí
@@ -249,13 +303,29 @@ function InvoiceForm({ form, setForm, onSave, onCancel, saving, err, isNew, prod
 
       <div className="inv-sec">Venta</div>
       <div className="rd-grid">
+        {/* Recibo = venta pagada (el de siempre). Factura = servicios (horas,
+            secciones): solo cambia el título del documento. La garantía de 90
+            días por defecto se quita al pasar a factura y vuelve al regresar. */}
+        <label className="field"><span>Documento</span>
+          <select value={form.doc_kind || 'receipt'} onChange={(e) => {
+            const v = e.target.value;
+            set({
+              doc_kind: v,
+              ...(v === 'invoice' && form.warranty_text === GARANTIA ? { warranty_text: '' } : {}),
+              ...(v === 'receipt' && !form.warranty_text ? { warranty_text: GARANTIA } : {}),
+            });
+          }}>
+            <option value="receipt">Recibo (venta)</option>
+            <option value="invoice">Factura (servicios)</option>
+          </select></label>
         <label className="field"><span>Fecha</span>
           <input type="date" value={form.sale_date} onChange={(e) => set({ sale_date: e.target.value })} /></label>
         <label className="field"><span>Hora</span>
           <input type="time" value={form.sale_time} onChange={(e) => set({ sale_time: e.target.value })} /></label>
         <label className="field"><span>Método de pago</span>
-          <select value={form.payment_method} onChange={(e) => set({ payment_method: e.target.value })}>
+          <select value={form.payment_method || ''} onChange={(e) => set({ payment_method: e.target.value })}>
             {PAGOS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            <option value="">Sin especificar</option>
           </select></label>
         <label className="field"><span>Impuesto (%)</span>
           <input type="number" min="0" max="100" step="0.01" value={form.tax_rate} onChange={(e) => set({ tax_rate: e.target.value })} /></label>
@@ -282,8 +352,16 @@ function InvoiceForm({ form, setForm, onSave, onCancel, saving, err, isNew, prod
       )}
 
       <div className="inv-sec">Artículos</div>
-      {form.items.map((l) => (
-        <div key={l.uid} className="venta-linea">
+      <datalist id="inv-secciones">
+        {[...new Set([...form.items.map((x) => (x.section || '').trim()).filter(Boolean), ...SECCIONES])]
+          .map((x) => <option key={x} value={x} />)}
+      </datalist>
+      {form.items.map((l) => {
+        const porHora = l.unit === 'hr';
+        const extrasVis = abiertas[l.uid] || !!(l.section || l.desc || porHora);
+        return (
+        <div key={l.uid} className="inv-linea">
+        <div className="venta-linea">
           <label className="field vl-prod"><span>Descripción</span>
             {productos.length > 0 && !customDesc[l.uid] ? (
               <select
@@ -321,16 +399,41 @@ function InvoiceForm({ form, setForm, onSave, onCancel, saving, err, isNew, prod
               </div>
             )}
           </label>
-          <label className="field vl-qty"><span>Cant.</span>
-            <input type="number" min="1" max="999" value={l.qty} onChange={(e) => setLinea(l.uid, { qty: e.target.value })} /></label>
-          <label className="field vl-precio"><span>Precio</span>
+          <label className="field vl-qty"><span>{porHora ? 'Horas' : 'Cant.'}</span>
+            <input type="number" min={porHora ? '0.25' : '1'} max="999" step={porHora ? '0.25' : '1'} value={l.qty}
+              onChange={(e) => setLinea(l.uid, { qty: e.target.value })} /></label>
+          <label className="field vl-precio"><span>{porHora ? 'Tarifa / h' : 'Precio'}</span>
             <input type="number" min="0" step="0.01" value={l.price} onChange={(e) => setLinea(l.uid, { price: e.target.value })} placeholder="0.00" /></label>
           <button type="button" className="btn btn-ghost btn-sm vl-x" onClick={() => quitar(l.uid)}
             disabled={form.items.length === 1} title="Quitar línea">✕</button>
         </div>
-      ))}
+        {/* Servicios: sección (agrupa con subtotal), detalle en gris y cobro
+            por hora. Escondido hasta que se pide, para que una venta normal
+            siga siendo corta. */}
+        {extrasVis ? (
+          <div className="inv-linea-extra">
+            <label className="field"><span>Sección</span>
+              <input list="inv-secciones" value={l.section || ''} placeholder="ej. Development"
+                onChange={(e) => setLinea(l.uid, { section: e.target.value })} /></label>
+            <label className="field"><span>Detalle (sale en gris debajo)</span>
+              <input value={l.desc || ''} placeholder="Lo que incluye esta línea"
+                onChange={(e) => setLinea(l.uid, { desc: e.target.value })} /></label>
+            <label className="inv-hora">
+              <input type="checkbox" checked={porHora}
+                onChange={(e) => setLinea(l.uid, { unit: e.target.checked ? 'hr' : '', ...(e.target.checked ? {} : { qty: Math.max(1, Math.round(Number(l.qty) || 1)) }) })} />
+              <span>Por hora</span>
+            </label>
+          </div>
+        ) : (
+          <button type="button" className="inv-mas" onClick={() => setAbiertas((m) => ({ ...m, [l.uid]: true }))}>
+            + Sección, detalle u horas
+          </button>
+        )}
+        </div>
+        );
+      })}
       <button type="button" className="btn btn-secondary btn-sm"
-        onClick={() => setForm((f) => ({ ...f, items: [...f.items, nuevaLinea()] }))}>+ Agregar línea</button>
+        onClick={() => setForm((f) => ({ ...f, items: [...f.items, nuevaLinea(f.items[f.items.length - 1])] }))}>+ Agregar línea</button>
 
       <div className="inv-sec">Garantía y notas</div>
       <label className="field"><span>Garantía</span>
@@ -452,6 +555,9 @@ export default function Invoices() {
   const itemsFormToRows = (items) => items
     .map((l) => ({
       ...(l.item_id ? { item_id: l.item_id } : {}),
+      ...((l.desc || '').trim() ? { desc: l.desc.trim() } : {}),
+      ...((l.section || '').trim() ? { section: l.section.trim() } : {}),
+      ...(l.unit === 'hr' ? { unit: 'hr' } : {}),
       description: String(l.description || '').trim(), qty: Number(l.qty) || 1, price: l.price === '' ? 0 : Number(l.price),
     }))
     .filter((l) => l.description);
@@ -478,6 +584,7 @@ export default function Invoices() {
         sale_date: form.sale_date, sale_time: form.sale_time,
         payment_method: form.payment_method, tax_rate: Number(form.tax_rate) || 0,
         ...totales, items,
+        doc_kind: form.doc_kind || 'receipt',
         warranty_text: form.warranty_text, terms_text: form.terms_text, notes: form.notes,
       };
       const d = editId
@@ -505,10 +612,14 @@ export default function Invoices() {
       buyer_phone: inv.buyer_phone || '', buyer_email: inv.buyer_email || '',
       sale_date: inv.sale_date ? String(inv.sale_date).slice(0, 10) : vacio().sale_date,
       sale_time: inv.sale_time ? String(inv.sale_time).slice(0, 5) : vacio().sale_time,
-      payment_method: inv.payment_method || 'efectivo',
+      payment_method: inv.payment_method || '',
       tax_rate: String(inv.tax_rate ?? 0),
+      doc_kind: inv.doc_kind || 'receipt',
       items: (inv.items || []).length
-        ? inv.items.map((i) => ({ uid: SEQ++, item_id: i.item_id ?? null, description: i.description, qty: i.qty, price: String(i.price) }))
+        ? inv.items.map((i) => ({
+          uid: SEQ++, item_id: i.item_id ?? null, description: i.description, qty: i.qty, price: String(i.price),
+          section: i.section || '', desc: i.desc || '', unit: i.unit || '',
+        }))
         : [nuevaLinea()],
       warranty_text: inv.warranty_text || '', terms_text: inv.terms_text || '', notes: inv.notes || '',
     });
@@ -585,7 +696,7 @@ export default function Invoices() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Receipt-${viewInv.invoice_number || viewInv.id}.pdf`;
+      a.download = `${viewInv.doc_kind === 'invoice' ? 'Invoice' : 'Receipt'}-${viewInv.invoice_number || viewInv.id}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) { setErr(e.message); }
@@ -671,7 +782,7 @@ export default function Invoices() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Receipt-${inv.invoice_number || inv.id}.pdf`;
+      a.download = `${inv.doc_kind === 'invoice' ? 'Invoice' : 'Receipt'}-${inv.invoice_number || inv.id}.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) { setErr(e.message); }
