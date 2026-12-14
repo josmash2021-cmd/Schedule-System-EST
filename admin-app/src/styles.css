@@ -1012,71 +1012,54 @@ button.nav-item { background: none; border: none; width: 100%; font-family: inhe
 .inv-venta-check small { display: block; color: #8a8a92; font-size: 12px; margin-top: 2px; }
 .inv-venta-nota { margin: 4px 0 2px; padding: 10px 12px; border-radius: 10px; background: #f8f9fb; color: #55555c; font-size: 13px; }
 
-/* El documento (diseño moderno 2026-12-14, igual al PDF de
-   server/lib/invoicePdf.js): hoja blanca con franja negra arriba (logo blanco
-   y dorado + título), filo dorado, De / Para sin cajas, total grande, tabla
-   con líneas finas, secciones en dorado y totales a la derecha. */
+/* El documento: una hoja blanca tipo carta, monocroma como el sitio. */
 .invoice-doc {
-  --idoc-gold: #c8a24b;
   background: #fff; color: #111;
-  max-width: 820px; margin: 0 auto; overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 14px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  max-width: 820px; margin: 0 auto; padding: 40px 44px;
+  border: 1px solid rgba(0, 0, 0, 0.1); border-radius: 10px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.12);
   font-size: 13px; line-height: 1.45;
 }
-.idoc-band {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  background: #0b0b0c; color: #fff; padding: 34px 44px 32px;
-  border-bottom: 3px solid transparent;
-  border-image: linear-gradient(90deg, #7d6326, #e6c97c, #7d6326) 1;
-}
-.idoc-logo { height: 52px; width: auto; object-fit: contain; display: block; }
-.idoc-band-name { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+.idoc-head { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 2px solid #111; }
+.idoc-logo { height: 52px; width: auto; object-fit: contain; }
+.idoc-brand { flex: 1; min-width: 0; }
+.idoc-brand-name { font-size: 17px; font-weight: 800; letter-spacing: 0.01em; }
+.idoc-brand-sub { font-size: 10px; letter-spacing: 0.18em; color: #55555c; text-transform: uppercase; }
 .idoc-title { text-align: right; }
-.idoc-kind { font-size: 10px; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; color: var(--idoc-gold); margin-right: -0.32em; }
-.idoc-num { font-size: 27px; font-weight: 300; letter-spacing: -0.01em; line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.idoc-title-main { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; }
+.idoc-title-num { font-size: 12px; color: #55555c; margin-top: 2px; }
 
-.idoc-body { padding: 34px 44px 26px; }
-.idoc-lbl { font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #8a8a92; margin-bottom: 6px; }
-.idoc-partes { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding-bottom: 24px; border-bottom: 1px solid #e4e4e8; }
-.idoc-nombre { font-size: 15px; font-weight: 600; margin-bottom: 4px; overflow-wrap: anywhere; }
-.idoc-linea { color: #55555c; font-size: 12.5px; overflow-wrap: anywhere; }
-
-.idoc-resumen { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 28px; flex-wrap: wrap; padding: 22px 0 26px; }
-.idoc-grande { font-size: 38px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.idoc-meta { display: flex; gap: 18px 30px; flex-wrap: wrap; }
-.idoc-meta .idoc-lbl { margin-bottom: 4px; }
-.idoc-meta-v { font-size: 13.5px; }
-
-.idoc-table { width: 100%; border-collapse: collapse; }
-.idoc-table th { text-align: left; font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #55555c; border-bottom: 1.5px solid #111; padding: 0 0 8px; }
-.idoc-table td { padding: 12px 0; vertical-align: top; font-variant-numeric: tabular-nums; }
-.idoc-table th + th, .idoc-table td + td { padding-left: 12px; }
-.idoc-table .c { text-align: center; width: 70px; }
-.idoc-table .r { text-align: right; white-space: nowrap; }
-.idoc-table th.r, .idoc-table td.r { width: 96px; }
-.idoc-row td { border-bottom: 1px solid #ececf0; }
-.idoc-item { font-size: 14px; }
-.idoc-desc { font-size: 12px; color: #8a8a92; margin-top: 3px; line-height: 1.4; }
-.idoc-gris { color: #55555c; }
-.idoc-sec td { padding: 18px 0 2px; font-size: 13px; font-weight: 600; }
-.idoc-sec td:first-child { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--idoc-gold); }
-.idoc-sec td.c { font-size: 12px; font-weight: 400; color: #8a8a92; }
-
-.idoc-cierre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 290px); gap: 36px; padding-top: 22px; }
-.idoc-extra + .idoc-extra { margin-top: 16px; }
-.idoc-extra-txt { color: #55555c; font-size: 12.5px; white-space: pre-wrap; }
-.idoc-totals { width: 100%; }
-.idoc-trow { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; color: #55555c; font-variant-numeric: tabular-nums; }
-.idoc-trow span:last-child { color: #111; }
-.idoc-trow.idoc-grand { border-top: 1.5px solid var(--idoc-gold); margin-top: 8px; padding-top: 12px; color: #111; font-weight: 600; align-items: baseline; }
-.idoc-trow.idoc-grand span:last-child { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
-
+.idoc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.idoc-box { border: 1px solid rgba(0, 0, 0, 0.16); border-radius: 8px; padding: 12px 14px; margin-top: 14px; }
+.idoc-cols .idoc-box { margin-top: 0; }
+.idoc-box-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #55555c; border-bottom: 1px solid rgba(0, 0, 0, 0.12); padding-bottom: 6px; margin-bottom: 8px; }
+.idoc-line { margin: 3px 0; }
+.idoc-line b { font-weight: 700; }
+.idoc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; }
+.idoc-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 16px; }
+.idoc-flabel { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #8a8a92; margin-bottom: 2px; }
+.idoc-fvalue { font-size: 12.5px; overflow-wrap: anywhere; }
 .vl-desc-free { display: flex; gap: 6px; align-items: center; }
 .vl-desc-free input { flex: 1; min-width: 0; }
 
-.idoc-foot { text-align: center; font-size: 11.5px; color: #8a8a92; margin-top: 40px; padding-top: 16px; border-top: 1px solid #ececf0; }
-.idoc-foot small { display: block; font-size: 10.5px; color: #a8a8b0; margin-top: 2px; }
+.idoc-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.idoc-table th { text-align: left; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #55555c; border-bottom: 1px solid rgba(0, 0, 0, 0.2); padding: 5px 6px; }
+.idoc-table td { padding: 6px; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.idoc-table .c { text-align: center; }
+.idoc-table .r { text-align: right; }
+
+.idoc-totals { margin-top: 10px; margin-left: auto; width: min(260px, 100%); }
+.idoc-trow { display: flex; justify-content: space-between; padding: 4px 6px; }
+.idoc-trow.idoc-grand { border-top: 2px solid #111; margin-top: 4px; padding-top: 7px; font-size: 15px; font-weight: 800; }
+
+.idoc-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 42px; }
+.idoc-sign { text-align: center; font-size: 11px; color: #55555c; }
+.idoc-sign-line { border-bottom: 1px solid #111; margin-bottom: 6px; height: 26px; }
+.idoc-foot { text-align: center; font-size: 10.5px; color: #8a8a92; margin-top: 26px; letter-spacing: 0.04em; }
+/* Servicios: fila de sección (Development, Integration…) con su subtotal. */
+.idoc-table tr.idoc-sec td { padding: 12px 6px 4px; border-bottom: 0; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #55555c; }
+.idoc-table tr.idoc-sec td.c { font-weight: 400; letter-spacing: 0; text-transform: none; color: #8a8a92; font-size: 12px; }
+.idoc-table tr.idoc-sec td.r { color: #111; font-size: 12.5px; letter-spacing: 0; }
 
 /* Formulario: líneas con sección, detalle y cobro por hora. */
 .inv-linea + .inv-linea { border-top: 1px dashed rgba(0, 0, 0, 0.1); padding-top: 10px; }
@@ -1109,17 +1092,9 @@ button.nav-item { background: none; border: none; width: 100%; font-family: inhe
 }
 
 @media (max-width: 560px) {
-  .idoc-band { padding: 24px 20px 22px; }
-  .idoc-logo { height: 40px; }
-  .idoc-num { font-size: 22px; }
-  .idoc-body { padding: 24px 20px 20px; }
-  .idoc-partes { grid-template-columns: 1fr; gap: 18px; }
-  .idoc-grande { font-size: 32px; }
-  .idoc-table .c { width: 48px; }
-  .idoc-table th.r, .idoc-table td.r { width: auto; }
-  .idoc-table th:nth-child(3), .idoc-table td:nth-child(3) { display: none; }
-  .idoc-cierre { grid-template-columns: 1fr; gap: 20px; }
-  .idoc-totals { order: -1; }
+  .invoice-doc { padding: 22px 18px; }
+  .idoc-cols { grid-template-columns: 1fr; }
+  .idoc-grid { grid-template-columns: 1fr; }
 }
 
 /* Impresión: solo el documento, sin shell ni fondo de pelotitas. */
@@ -1134,7 +1109,7 @@ button.nav-item { background: none; border: none; width: 100%; font-family: inhe
   .inv-editor-preview { position: static; }
   .invoice-doc {
     max-width: none; margin: 0; border: none; border-radius: 0; box-shadow: none;
-    font-size: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    padding: 0; font-size: 12px;
   }
   @page { size: letter; margin: 14mm; }
 }

@@ -422,14 +422,17 @@ cambies estructura, flujos o convenciones.
   ficha del producto con `PATCH /x/s/inventory/movements/:id`; sin ella cuenta
   la fecha de registro — TODAS las entradas cuentan, incluidas las
   retroactivas de stock inicial),
-  `Invoices.jsx` (Facturas: **diseño moderno 2026-12-14** — franja negra con
-  logo blanco/dorado, filo dorado, De/Para sin cajas, total grande, secciones
-  en dorado con subtotal; el documento del panel (`InvoiceDoc`) y el PDF
-  (`server/lib/invoicePdf.js`) son el MISMO diseño, en inglés: si cambias uno,
-  cambia el otro. "Documento" Recibo/Factura (`invoices.doc_kind` receipt|
-  invoice, solo cambia el título); cada línea puede llevar sección, detalle
-  (`desc`, gris debajo) y "Por hora" (`unit:'hr'`, qty = horas en cuartos,
-  price = tarifa; la venta generada lleva qty entero o 1 línea por el importe);
+  `Invoices.jsx` (Facturas: el documento es el **diseño de recibo de
+  ElectronicST** de siempre (logo negro, cajas Service Provider / Client
+  Information / Sale Information / Item Description) — el 2026-12-14 se probó
+  uno "moderno" con franja negra y el dueño lo rechazó por genérico: NO
+  cambiarlo sin pedirlo. `InvoiceDoc` y el PDF (`server/lib/invoicePdf.js`)
+  son el mismo diseño. "Documento" Recibo/Factura (`invoices.doc_kind`
+  receipt|invoice: título RECEIPT o INVOICE); cada línea puede llevar sección
+  (fila con horas y subtotal), detalle (`desc`, gris debajo) y "Por hora"
+  (`unit:'hr'`, qty = horas en cuartos, price = tarifa; la venta generada
+  lleva qty entero o 1 línea por el importe); el PDF agranda cada fila según
+  su texto y pasa a otra hoja lo que no cabe;
   Bill of Sale por venta/reparación, formulario +
   documento imprimible con `window.print()`, sin librerías de PDF; datos del
   vendedor recordados en localStorage `est_invoice_seller`; **vista previa en

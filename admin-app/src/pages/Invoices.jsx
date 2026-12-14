@@ -65,26 +65,13 @@ function vacio() {
 }
 
 /* ---------- Documento imprimible (el "papel") ----------
-   Diseño moderno (2026-12-14, "moderniza los invoices"): franja negra con
-   el logo blanco/dorado y el título, filo dorado, De / Para sin cajas, total
-   grande con fecha y pago, tabla limpia con secciones y líneas por hora,
-   totales a la derecha con garantía/términos/notas a la izquierda. Es el
-   mismo diseño del PDF (server/lib/invoicePdf.js): si cambias uno, cambia
-   el otro. Todo en inglés, como el PDF. */
-const PAGO_EN = { efectivo: 'Cash', tarjeta: 'Card', transferencia: 'Bank transfer', otro: 'Other' };
-const MESES_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const fechaEn = (d) => {
-  const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${MESES_EN[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}` : null;
-};
-const hora12 = (t) => {
-  const m = String(t || '').match(/^(\d{2}):(\d{2})/);
-  if (!m) return null;
-  const h = Number(m[1]);
-  return `${h % 12 || 12}:${m[2]} ${h >= 12 ? 'PM' : 'AM'}`;
-};
+   Diseño de recibo de ElectronicST (el de siempre: logo negro, cajas Service
+   Provider / Client Information / Sale Information / Item Description). El
+   2026-12-14 se probó uno "moderno" y el dueño lo rechazó por genérico: este
+   es el que se queda. Igual que el PDF (server/lib/invoicePdf.js).
+   Servicios: líneas por hora ("1 h · $35.00/h"), secciones con su subtotal
+   (Development, Integration) y detalle en gris debajo del título. */
 const horasTxt = (n) => `${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} h`;
-const esEST = (nombre) => !nombre || /electronic\s*st/i.test(nombre);
 const importe = (it) => (Number(it.qty) || 0) * (Number(it.price) || 0);
 
 // Líneas seguidas con la misma sección forman un grupo (con su subtotal).
@@ -99,133 +86,139 @@ function agrupar(items) {
   return grupos;
 }
 
-function IdocParte({ label, name, lines }) {
+// Campo etiquetado: la etiqueta gris arriba identifica cada dato (como en el
+// PDF). La celda se renderiza siempre para conservar la grilla 2×2; los valores
+// largos (dirección, correo) ocupan la fila completa para no cortarse.
+function IdocField({ label, value, bold }) {
+  const full = (value || '').length > 26;
   return (
-    <div className="idoc-parte">
-      <div className="idoc-lbl">{label}</div>
-      {name && <div className="idoc-nombre">{name}</div>}
-      {lines.map((l) => <div key={l} className="idoc-linea">{l}</div>)}
-      {!name && !lines.length && <div className="idoc-linea">—</div>}
+    <div className="idoc-field" style={full ? { gridColumn: '1 / -1' } : undefined}>
+      {value ? (
+        <>
+          <div className="idoc-flabel">{label}</div>
+          <div className="idoc-fvalue" style={bold ? { fontWeight: 700 } : undefined}>{value}</div>
+        </>
+      ) : null}
     </div>
   );
 }
 
 function InvoiceDoc({ inv, items }) {
-  const lineas = items.filter((it) => it.description || Number(it.price));
-  const subtotal = lineas.reduce((a, it) => a + importe(it), 0);
+  const subtotal = items.reduce((a, it) => a + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
   const rate = Number(inv.tax_rate) || 0;
   // Facturas de órdenes: tax_rate 0 y el impuesto viene en tax_total (la
   // línea "Tax" de Stripe se extrae a su columna al crear la factura).
   const taxTotal = rate > 0 ? Math.round(subtotal * rate) / 100 : (Number(inv.tax_total) || 0);
   const shipTotal = Number(inv.shipping_total) || 0;
   const total = Math.round((subtotal + taxTotal + shipTotal) * 100) / 100;
-  const factura = inv.doc_kind === 'invoice';
-  const vendedor = inv.seller_name || 'ElectronicST, LLC';
+  const pago = PAGOS.find(([v]) => v === inv.payment_method)?.[1] || inv.payment_method || '—';
+  const lineas = items.filter((it) => it.description || Number(it.price));
   const hr = (it) => it.unit === 'hr';
-  const hayHoras = lineas.some(hr);
-  const todoHoras = hayHoras && lineas.every(hr);
+  const todoHoras = lineas.length > 0 && lineas.every(hr);
   const horasDe = (arr) => arr.filter(hr).reduce((a, it) => a + (Number(it.qty) || 0), 0);
-  const meta = [
-    ['Date', fechaEn(inv.sale_date)],
-    ['Time', hora12(inv.sale_time)],
-    ['Payment', PAGO_EN[inv.payment_method] || inv.payment_method],
-    ['Serial / IMEI', inv.order_serie],
-  ].filter(([, v]) => v);
-  const extras = [['Warranty', inv.warranty_text], ['Terms', inv.terms_text], ['Notes', inv.notes]].filter(([, v]) => v);
-  const datos = (o) => [o.address, o.phone, o.email].filter(Boolean);
-
   return (
     <div className="invoice-doc">
-      <div className="idoc-band">
-        {esEST(inv.seller_name)
-          ? <img className="idoc-logo" src="/x/static/img/logo-cruise.png" alt="ElectronicST" />
-          : <div className="idoc-band-name">{vendedor}</div>}
+      <div className="idoc-head">
+        {/* Logo EST negro + brazo dorado: el normal es blanco y no se ve sobre el papel. */}
+        <img className="idoc-logo" src="/x/static/img/logo-receipt.png" alt="ElectronicST" />
+        <div className="idoc-brand">
+          <div className="idoc-brand-name">{inv.seller_name || 'ElectronicST, LLC'}</div>
+          <div className="idoc-brand-sub">SALES &amp; REPAIR SERVICE</div>
+        </div>
         <div className="idoc-title">
-          <div className="idoc-kind">{factura ? 'Invoice' : 'Receipt'}</div>
-          <div className="idoc-num">{inv.invoice_number || 'Draft'}</div>
+          <div className="idoc-title-main">{inv.doc_kind === 'invoice' ? 'INVOICE' : 'RECEIPT'}</div>
+          {inv.invoice_number && <div className="idoc-title-num">{inv.invoice_number}</div>}
         </div>
       </div>
 
-      <div className="idoc-body">
-        <div className="idoc-partes">
-          <IdocParte label="From" name={vendedor}
-            lines={datos({ address: inv.seller_address, phone: inv.seller_phone, email: inv.seller_email })} />
-          <IdocParte label={factura ? 'Billed to' : 'Customer'} name={inv.buyer_name}
-            lines={datos({ address: inv.buyer_address, phone: inv.buyer_phone, email: inv.buyer_email })} />
-        </div>
-
-        <div className="idoc-resumen">
-          <div>
-            <div className="idoc-lbl">Total</div>
-            <div className="idoc-grande">{usd.format(total)}</div>
-          </div>
-          <div className="idoc-meta">
-            {meta.map(([l, v]) => (
-              <div key={l}><div className="idoc-lbl">{l}</div><div className="idoc-meta-v">{v}</div></div>
-            ))}
+      <div className="idoc-cols">
+        <div className="idoc-box">
+          <div className="idoc-box-title">Service Provider</div>
+          <div className="idoc-fields">
+            <IdocField label="Name" value={inv.seller_name || 'ElectronicST, LLC'} bold />
+            <IdocField label="Phone Number" value={inv.seller_phone} />
+            <IdocField label="Address" value={inv.seller_address} />
+            <IdocField label="Email" value={inv.seller_email} />
           </div>
         </div>
+        <div className="idoc-box">
+          <div className="idoc-box-title">Client Information</div>
+          {(inv.buyer_name || inv.buyer_phone || inv.buyer_address || inv.buyer_email) ? (
+            <div className="idoc-fields">
+              <IdocField label="Name" value={inv.buyer_name} bold />
+              <IdocField label="Phone Number" value={inv.buyer_phone} />
+              <IdocField label="Address" value={inv.buyer_address} />
+              <IdocField label="Email" value={inv.buyer_email} />
+            </div>
+          ) : <div className="idoc-line"><span>—</span></div>}
+        </div>
+      </div>
 
+      <div className="idoc-box">
+        <div className="idoc-box-title">Sale Information</div>
+        <div className="idoc-grid">
+          <div className="idoc-line"><b>Date:</b> <span>{inv.sale_date ? inv.sale_date.split('-').reverse().join('/') : '—'}</span></div>
+          <div className="idoc-line"><b>Time:</b> <span>{inv.sale_time || '—'}</span></div>
+          <div className="idoc-line"><b>Payment Method:</b> <span>{pago}</span></div>
+          {inv.order_serie && <div className="idoc-line"><b>Serial / IMEI:</b> <span>{inv.order_serie}</span></div>}
+        </div>
+      </div>
+
+      <div className="idoc-box">
+        <div className="idoc-box-title">Item Description</div>
         <table className="idoc-table">
           <thead>
-            <tr>
-              <th>Description</th>
-              <th className="c">{todoHoras ? 'Hours' : 'Qty'}</th>
-              <th className="r">{todoHoras ? 'Rate' : 'Price'}</th>
-              <th className="r">Amount</th>
-            </tr>
+            <tr><th>Description</th><th className="c">{todoHoras ? 'Hours' : 'Qty'}</th><th className="r">{todoHoras ? 'Rate' : 'Price'}</th><th className="r">Amount</th></tr>
           </thead>
-          {agrupar(lineas).map((g, gi) => {
-            const hG = horasDe(g.items);
-            return (
-              <tbody key={gi}>
-                {g.section && (
-                  <tr className="idoc-sec">
-                    <td>{g.section}</td>
-                    <td className="c">{hG ? horasTxt(hG) : ''}</td>
-                    <td />
-                    <td className="r">{usd.format(g.items.reduce((a, it) => a + importe(it), 0))}</td>
-                  </tr>
-                )}
-                {g.items.map((it) => (
-                  <tr key={it.uid ?? it.description} className="idoc-row">
-                    <td>
-                      <div className="idoc-item">{it.description || '—'}</div>
-                      {it.desc && <div className="idoc-desc">{it.desc}</div>}
-                    </td>
-                    <td className="c">{hr(it) ? horasTxt(it.qty) : it.qty}</td>
-                    <td className="r idoc-gris">{hr(it) ? `${usd.format(Number(it.price) || 0)}/h` : usd.format(Number(it.price) || 0)}</td>
-                    <td className="r">{usd.format(importe(it))}</td>
-                  </tr>
-                ))}
-              </tbody>
-            );
-          })}
+          {agrupar(lineas).map((g, gi) => (
+            <tbody key={gi}>
+              {g.section && (
+                <tr className="idoc-sec">
+                  <td>{g.section}</td>
+                  <td className="c">{horasDe(g.items) ? horasTxt(horasDe(g.items)) : ''}</td>
+                  <td />
+                  <td className="r">{usd.format(g.items.reduce((a, it) => a + importe(it), 0))}</td>
+                </tr>
+              )}
+              {g.items.map((it) => (
+                <tr key={it.uid ?? it.description}>
+                  <td>{it.description || '—'}{it.desc && <div style={{ fontSize: 12, color: '#8a8a92', marginTop: 2 }}>{it.desc}</div>}</td>
+                  <td className="c">{hr(it) ? horasTxt(it.qty) : it.qty}</td>
+                  <td className="r">{hr(it) ? `${usd.format(Number(it.price) || 0)}/h` : usd.format(Number(it.price) || 0)}</td>
+                  <td className="r">{usd.format(importe(it))}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
         </table>
-
-        <div className="idoc-cierre">
-          <div className="idoc-extras">
-            {extras.map(([t, v]) => (
-              <div key={t} className="idoc-extra">
-                <div className="idoc-lbl">{t}</div>
-                <div className="idoc-extra-txt">{v}</div>
-              </div>
-            ))}
-          </div>
-          <div className="idoc-totals">
-            {hayHoras && <div className="idoc-trow"><span>Total hours</span><span>{horasTxt(horasDe(lineas))}</span></div>}
-            <div className="idoc-trow"><span>Subtotal</span><span>{usd.format(subtotal)}</span></div>
-            <div className="idoc-trow"><span>Tax{rate > 0 ? ` (${rate}%)` : ''}</span><span>{usd.format(taxTotal)}</span></div>
-            {shipTotal > 0 && <div className="idoc-trow"><span>Shipping</span><span>{usd.format(shipTotal)}</span></div>}
-            <div className="idoc-trow idoc-grand"><span>Total</span><span>{usd.format(total)}</span></div>
-          </div>
-        </div>
-
-        <div className="idoc-foot">
-          Thank you for your business — {vendedor}
-          {esEST(inv.seller_name) && <small>electronicservicetechnology.com · (385) 461-2042</small>}
+        <div className="idoc-totals">
+          <div className="idoc-trow"><span>Subtotal</span><span>{usd.format(subtotal)}</span></div>
+          <div className="idoc-trow"><span>Tax{rate > 0 ? ` (${rate}%)` : ''}</span><span>{usd.format(taxTotal)}</span></div>
+          {shipTotal > 0 && <div className="idoc-trow"><span>Shipping</span><span>{usd.format(shipTotal)}</span></div>}
+          <div className="idoc-trow idoc-grand"><span>Total</span><span>{usd.format(total)}</span></div>
         </div>
       </div>
+
+      {inv.warranty_text && (
+        <div className="idoc-box">
+          <div className="idoc-box-title">Warranty</div>
+          <div className="idoc-line"><span>{inv.warranty_text}</span></div>
+        </div>
+      )}
+      {inv.terms_text && (
+        <div className="idoc-box">
+          <div className="idoc-box-title">Terms</div>
+          <div className="idoc-line"><span style={{ whiteSpace: 'pre-wrap' }}>{inv.terms_text}</span></div>
+        </div>
+      )}
+      {inv.notes && (
+        <div className="idoc-box">
+          <div className="idoc-box-title">Notes</div>
+          <div className="idoc-line"><span style={{ whiteSpace: 'pre-wrap' }}>{inv.notes}</span></div>
+        </div>
+      )}
+
+      <div className="idoc-foot">Gracias por su compra — ElectronicST, LLC</div>
     </div>
   );
 }

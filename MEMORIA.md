@@ -2135,24 +2135,24 @@ Mapa en AGENTS → "Avisos de venta". Lo que no es obvio:
 - El sonido es propio (Web Audio): cajón, campanita y monedas. No copiar el de
   Shopify.
 
-## 33. Facturas modernas + facturas de servicios por hora — 2026-12-14
+## 33. Facturas de servicios por hora (y el diseño que se queda) — 2026-12-14
 
 Dueño: "moderniza los invoices" y "créame un invoice de que hice un panel
 administrativo de productos de la página: $100, colócalo por hora y desglosa
-el desarrollo y la integración". Cliente: CCS58IMPORT (lo dijo él; la emite
-ElectronicST, LLC).
-- Diseño nuevo igual en el panel (`InvoiceDoc`) y en el PDF (`invoicePdf.js`):
-  franja negra + logo blanco (`logo-cruise.png`) + filo dorado degradado,
-  título RECEIPT/INVOICE en dorado, De / Para, total grande con Date/Time/
-  Payment/Serial, tabla con líneas finas, totales a la derecha y garantía/
-  términos/notas a la izquierda; pie con la web y el (385) 461-2042. Si el
-  vendedor NO es ElectronicST no sale el logo (sale su nombre).
-- El PDF ya salta de página (repite la cabecera de la tabla y el pie en cada
-  hoja: `bufferPages`).
-- `doc_kind` nuevo (columna con DEFAULT 'receipt': las viejas siguen igual).
-  Al pasar a Factura se quita la garantía de 90 días por defecto.
-- Las facturas automáticas (órdenes y reparaciones) ahora ponen el teléfono
-  (385) 461-2042; antes ponían el viejo (205) 573-7840.
-- Los $100 del panel de CCS58IMPORT: el dueño dijo "$100 en total" y que yo
-  decidiera las horas → 5 h a $20/h (Development 3 h, Integration 2 h).
-
+el desarrollo y la integración". Cliente: CCS58IMPORT (la emite ElectronicST).
+- Se probó un diseño "moderno" (franja negra arriba, De/Para sin cajas, total
+  grande; commit 18d77fa) y el dueño lo rechazó: "se ve muy genérico, mantén
+  el diseño de la factura que trabajamos con Electronic". Se volvió al
+  recibo de siempre (logo negro + cajas) en el panel y en el PDF; de lo nuevo
+  se quedaron solo las funciones: Recibo/Factura (`doc_kind`, título INVOICE),
+  secciones con horas y subtotal, detalle en gris y líneas por hora.
+- El PDF ahora mide cada fila (el detalle puede ocupar varias líneas; antes
+  eran 34 pt fijos y se encimaba) y pasa a otra hoja la caja de artículos o
+  las de garantía/notas si no caben.
+- `doc_kind` es columna con DEFAULT 'receipt' (las viejas siguen igual).
+- Las facturas automáticas (órdenes y reparaciones) ponen el teléfono
+  (385) 461-2042; antes el viejo (205) 573-7840.
+- EST-0037 (CCS58IMPORT, $100, registrada como venta): 3 horas a pedido del
+  dueño → Development 2 h a $35/h (panel de productos; inventario y stock) +
+  Integration 1 h a $30/h (integración con la página y publicación). Nota
+  "Paid in full."; pago sin especificar.
